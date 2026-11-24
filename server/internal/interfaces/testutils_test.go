@@ -421,8 +421,8 @@ type mediaRepositoryMock struct {
 }
 
 // Not needed.
-func (m *mediaRepositoryMock) ScanMediaFiles(path string, force bool, progress *int64) (int, int, error) {
-	return 0, 0, nil
+func (m *mediaRepositoryMock) ScanMediaFiles(path string, force bool, progress *int64) (int, int, []string, error) {
+	return 0, 0, nil, nil
 }
 func (m *mediaRepositoryMock) CountAudioFiles(path string) int                            { return 0 }
 func (m *mediaRepositoryMock) MediaFileExists(filepath string) bool                       { return true }

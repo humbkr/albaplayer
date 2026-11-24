@@ -80,6 +80,7 @@ func (r *mutationResolver) UpdateLibrary(ctx context.Context, force *bool) (*mod
 	}
 
 	r.Library.LibraryIsUpdating = true
+	r.Library.ResetScanProgress()
 
 	forceRescan := force != nil && *force
 	go func() {
@@ -453,7 +454,7 @@ func (r *queryResolver) Settings(ctx context.Context) (*model.Settings, error) {
 
 // ScanProgress is the resolver for the scanProgress field.
 func (r *queryResolver) ScanProgress(ctx context.Context) (*model.ScanProgress, error) {
-	filesProcessed, filesTotal := r.Library.ScanProgress()
+	step, filesProcessed, filesTotal := r.Library.ScanProgress()
 	isUpdating := r.Library.LibraryIsUpdating
 
 	fp := int(filesProcessed)
@@ -461,8 +462,10 @@ func (r *queryResolver) ScanProgress(ctx context.Context) (*model.ScanProgress, 
 
 	return &model.ScanProgress{
 		IsUpdating:     isUpdating,
+		Step:           convertScanStep(step),
 		FilesProcessed: fp,
 		FilesTotal:     ft,
+		Errors:         r.Library.ScanErrors(),
 	}, nil
 }
 

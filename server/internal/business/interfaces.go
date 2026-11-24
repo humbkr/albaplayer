@@ -174,7 +174,7 @@ type LibraryRepository interface {
 // MediaFileRepository is an interface describing the storage mechanism for media.
 type MediaFileRepository interface {
 	// TODO Not abstract enough yet, we should not need a path but a reader or something.
-	ScanMediaFiles(path string, force bool, progress *int64) (int, int, error)
+	ScanMediaFiles(path string, force bool, progress *int64) (processed int, added int, dirErrors []string, err error)
 	CountAudioFiles(path string) int
 	MediaFileExists(filepath string) bool
 	WriteCoverFile(file *domain.Cover, directory string) error

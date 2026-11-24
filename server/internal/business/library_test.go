@@ -1,6 +1,8 @@
 package business
 
 import (
+	"errors"
+
 	"github.com/humbkr/albaplayer/internal/domain"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/suite"
@@ -639,6 +641,80 @@ func (suite *MediaFilesInteractorTestSuite) SetupSuite() {
 
 func (suite *MediaFilesInteractorTestSuite) TestUpdateLibrary() {
 	suite.Library.UpdateLibrary(false)
+	assert.Empty(suite.T(), suite.Library.ScanErrors())
+	assert.False(suite.T(), suite.Library.LibraryIsUpdating)
+
+	// The scan ends on the clean up step, with every library track checked.
+	step, filesProcessed, filesTotal := suite.Library.ScanProgress()
+	assert.Equal(suite.T(), ScanStepCleaningUp, step)
+	assert.Equal(suite.T(), int64(3), filesProcessed)
+	assert.Equal(suite.T(), int64(3), filesTotal)
+}
+
+func (suite *MediaFilesInteractorTestSuite) TestResetScanProgress() {
+	library := createMockLibraryInteractor()
+	library.MediaFileRepository.(*MediaFileRepositoryMock).scanDirErrors = []string{"open /music/private: permission denied"}
+	library.UpdateLibrary(false)
+
+	// The previous scan's progress and errors are cleared.
+	library.ResetScanProgress()
+	step, filesProcessed, filesTotal := library.ScanProgress()
+	assert.Equal(suite.T(), ScanStepCounting, step)
+	assert.Equal(suite.T(), int64(0), filesProcessed)
+	assert.Equal(suite.T(), int64(0), filesTotal)
+	assert.Empty(suite.T(), library.ScanErrors())
+}
+
+func (suite *MediaFilesInteractorTestSuite) TestUpdateLibraryStopsAtFailedStep() {
+	library := createMockLibraryInteractor()
+	mediaRepository := library.MediaFileRepository.(*MediaFileRepositoryMock)
+
+	// A scan failure stops on the scanning step.
+	mediaRepository.scanErr = errors.New("database is locked")
+	library.UpdateLibrary(false)
+	step, _, filesTotal := library.ScanProgress()
+	assert.Equal(suite.T(), ScanStepScanning, step)
+	assert.Equal(suite.T(), int64(42), filesTotal)
+
+	// An empty library folder stops on the counting step.
+	mediaRepository.scanErr = nil
+	mediaRepository.audioFilesCount = 0
+	library.UpdateLibrary(false)
+	step, _, _ = library.ScanProgress()
+	assert.Equal(suite.T(), ScanStepCounting, step)
+}
+
+func (suite *MediaFilesInteractorTestSuite) TestUpdateLibraryReportsScanErrors() {
+	library := createMockLibraryInteractor()
+	mediaRepository := library.MediaFileRepository.(*MediaFileRepositoryMock)
+
+	// Unreadable directories are reported.
+	mediaRepository.scanDirErrors = []string{"open /music/private: permission denied"}
+	library.UpdateLibrary(false)
+	assert.Equal(suite.T(), []string{"open /music/private: permission denied"}, library.ScanErrors())
+
+	// A scan failure is reported after the unreadable directories.
+	mediaRepository.scanErr = errors.New("database is locked")
+	library.UpdateLibrary(false)
+	assert.Equal(suite.T(), []string{"open /music/private: permission denied", "Scan failed: database is locked"}, library.ScanErrors())
+	assert.False(suite.T(), library.LibraryIsUpdating)
+
+	// The scan is aborted when the library folder is empty but the library has tracks.
+	mediaRepository.audioFilesCount = 0
+	mediaRepository.scanErr = nil
+	library.UpdateLibrary(false)
+	scanErrors := library.ScanErrors()
+	assert.Len(suite.T(), scanErrors, 1)
+	assert.Contains(suite.T(), scanErrors[0], "Scan aborted: no audio files found")
+	assert.Contains(suite.T(), scanErrors[0], "the library contains 42 tracks")
+	assert.False(suite.T(), library.LibraryIsUpdating)
+
+	// Errors are reset by the next scan.
+	mediaRepository.audioFilesCount = 42
+	mediaRepository.scanDirErrors = nil
+	mediaRepository.scanErr = nil
+	library.UpdateLibrary(false)
+	assert.Empty(suite.T(), library.ScanErrors())
 }
 
 func (suite *MediaFilesInteractorTestSuite) TestEraseLibrary() {

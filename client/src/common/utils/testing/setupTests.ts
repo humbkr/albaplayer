@@ -1,4 +1,6 @@
 import '@testing-library/jest-dom/vitest'
+// Jsdom has no IndexedDB (used to persist the library).
+import 'fake-indexeddb/auto'
 import 'jest-styled-components'
 import type { ReactNode } from 'react'
 import React from 'react'
@@ -79,6 +81,7 @@ vi.mock('modules/library/api', () => ({
     getLibrary: vi.fn().mockResolvedValue({}),
     getLibraryLastUpdated: vi.fn().mockResolvedValue(null),
     scanLibrary: vi.fn().mockResolvedValue({}),
+    getScanProgress: vi.fn().mockResolvedValue({}),
     emptyLibrary: vi.fn().mockResolvedValue({}),
   },
 }))

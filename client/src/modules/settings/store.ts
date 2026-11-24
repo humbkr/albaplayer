@@ -14,7 +14,11 @@ type Settings = {
   libraryLastUpdated: string
 }
 
+export type ScanStep = 'COUNTING' | 'SCANNING' | 'CLEANING_UP'
+
 export type ScanProgress = {
+  step: ScanStep
+  // Progress of the current step.
   filesProcessed: number
   filesTotal: number
 }
@@ -22,17 +26,30 @@ export type ScanProgress = {
 export type SettingsStateType = {
   library: {
     isUpdating: boolean
+    // True while the updateLibrary mutation is in flight: the scan progress
+    // must not be polled before the server has registered the new scan.
+    isStartingScan: boolean
     scanProgress: ScanProgress
+    // Errors reported by the server for the last scan (e.g. unreadable folders).
+    scanErrors: string[]
     error: string
     config: Settings | object
   }
   theme: string
 }
 
+const initialScanProgress: ScanProgress = {
+  step: 'COUNTING',
+  filesProcessed: 0,
+  filesTotal: 0,
+}
+
 export const initialState: SettingsStateType = {
   library: {
     isUpdating: false,
-    scanProgress: { filesProcessed: 0, filesTotal: 0 },
+    isStartingScan: false,
+    scanProgress: initialScanProgress,
+    scanErrors: [],
     error: '',
     config: {},
   },
@@ -77,7 +94,10 @@ export const settingsSlice = createAppSlice({
     },
     setLibraryNotUpdating(state) {
       state.library.isUpdating = false
-      state.library.scanProgress = { filesProcessed: 0, filesTotal: 0 }
+      state.library.scanProgress = initialScanProgress
+    },
+    setScanErrors(state, action: PayloadAction<string[]>) {
+      state.library.scanErrors = action.payload
     },
   },
   extraReducers: (builder) => {
@@ -90,16 +110,20 @@ export const settingsSlice = createAppSlice({
     })
     builder.addCase(updateLibrary.pending, (state) => {
       state.library.error = ''
+      state.library.scanErrors = []
       state.library.isUpdating = true
+      state.library.isStartingScan = true
     })
     builder.addCase(updateLibrary.fulfilled, (state) => {
       state.library.error = ''
+      state.library.isStartingScan = false
       // IsUpdating stays true — the scan runs asynchronously on the server.
       // Polling will set it to false when the scan completes.
     })
     builder.addCase(updateLibrary.rejected, (state, action) => {
       state.library.error = processApiError(action.payload)
       state.library.isUpdating = false
+      state.library.isStartingScan = false
     })
     builder.addCase(eraseLibrary.pending, (state) => {
       state.library.error = ''
@@ -117,5 +141,9 @@ export const settingsSlice = createAppSlice({
 })
 
 export { initSettings, updateLibrary, eraseLibrary }
-export const { setTheme, setScanProgress, setLibraryNotUpdating } =
-  settingsSlice.actions
+export const {
+  setTheme,
+  setScanProgress,
+  setLibraryNotUpdating,
+  setScanErrors,
+} = settingsSlice.actions

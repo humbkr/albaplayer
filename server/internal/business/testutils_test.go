@@ -20,7 +20,7 @@ func createMockLibraryInteractor() *LibraryInteractor {
 	interactor.AlbumRepository = new(AlbumRepositoryMock)
 	interactor.TrackRepository = new(TrackRepositoryMock)
 	interactor.CoverRepository = new(CoverRepositoryMock)
-	interactor.MediaFileRepository = new(MediaFileRepositoryMock)
+	interactor.MediaFileRepository = &MediaFileRepositoryMock{audioFilesCount: 42}
 	interactor.LibraryRepository = new(LibraryRepositoryMock)
 	interactor.InternalVariableRepository = new(InternalVariableRepositoryMock)
 	interactor.CollectionRepository = new(CollectionRepositoryMock)
@@ -523,12 +523,17 @@ Mock for media file repository.
 */
 type MediaFileRepositoryMock struct {
 	mock.Mock
+	// Value returned by CountAudioFiles.
+	audioFilesCount int
+	// Values returned by ScanMediaFiles.
+	scanDirErrors []string
+	scanErr       error
 }
 
-func (m *MediaFileRepositoryMock) ScanMediaFiles(path string, force bool, progress *int64) (int, int, error) {
-	return 0, 0, nil
+func (m *MediaFileRepositoryMock) ScanMediaFiles(path string, force bool, progress *int64) (int, int, []string, error) {
+	return 0, 0, m.scanDirErrors, m.scanErr
 }
-func (m *MediaFileRepositoryMock) CountAudioFiles(path string) int { return 0 }
+func (m *MediaFileRepositoryMock) CountAudioFiles(path string) int { return m.audioFilesCount }
 func (m *MediaFileRepositoryMock) WriteCoverFile(file *domain.Cover, directory string) error {
 	return nil
 }

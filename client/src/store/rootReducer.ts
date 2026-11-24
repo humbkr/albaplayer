@@ -1,6 +1,7 @@
 import { combineSlices } from '@reduxjs/toolkit'
 import { persistReducer } from 'redux-persist'
 import storage from 'redux-persist/lib/storage'
+import indexedDBStorage from 'store/indexedDBStorage'
 import { playerSlice, queueSlice } from 'modules/player/store/store'
 import { graphqlAPISlice, restAPISlice } from 'api/api'
 import { librarySlice } from 'modules/library/store'
@@ -12,9 +13,10 @@ import { dashboardSlice } from 'modules/dashboard/store'
 // Only persist the library data: transient flags like `isFetching` must
 // always start from their initial values, otherwise a page reload during a
 // fetch would leave the app stuck on the loading screen.
+// Stored in IndexedDB: large libraries exceed the localStorage quota.
 const libraryPersistConfig = {
   key: 'library',
-  storage,
+  storage: indexedDBStorage,
   whitelist: ['lastScan', 'artists', 'albums', 'tracks'],
 }
 
@@ -33,9 +35,17 @@ const playerPersistConfig = {
   whitelist: ['volume', 'repeat', 'shuffle'],
 }
 
+// Only persist the theme: the library scan state (`isUpdating`,
+// `scanProgress`, ...) is transient and its shape changes with the app.
+const settingsPersistConfig = {
+  key: 'settings',
+  storage,
+  whitelist: ['theme'],
+}
+
 // `combineSlices` automatically combines the reducers using
 // their `reducerPath`s, therefore we don't need to call `combineReducers`.
-const combinedReducer = combineSlices(
+const rootReducer = combineSlices(
   browserSlice,
   {
     [dashboardSlice.reducerPath]: persistReducer(
@@ -50,20 +60,15 @@ const combinedReducer = combineSlices(
       playerPersistConfig,
       playerSlice.reducer
     ),
+    [settingsSlice.reducerPath]: persistReducer(
+      settingsPersistConfig,
+      settingsSlice.reducer
+    ),
   },
   playlistSlice,
   queueSlice,
-  settingsSlice,
   restAPISlice,
   graphqlAPISlice
 )
-
-const persistConfig = {
-  key: 'root',
-  storage,
-  whitelist: ['settings'],
-}
-
-const rootReducer = persistReducer(persistConfig, combinedReducer)
 
 export default rootReducer
