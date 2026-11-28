@@ -97,7 +97,7 @@ export default function usePlaylistItemContextualActions(): ContextualActionsIte
     {
       id: 'remove-from-playlist',
       type: 'item' as ContextualActionsItem['type'],
-      label: t('collections.playlists.actions.removeFromPlaylist'),
+      label: t('collections.playlists.actions.removeFromCollection'),
       action: handleRemoveFromPlaylist,
     },
   ]

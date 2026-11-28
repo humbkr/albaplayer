@@ -51,8 +51,8 @@ function PlaylistEditModal({ addMode, isOpen, onClose }: Props) {
 
   const isEditMode = !addMode && !!playlist
   const title = isEditMode
-    ? t('collections.playlists.actions.editPlaylist')
-    : t('collections.playlists.actions.createANewPlaylist')
+    ? t('collections.playlists.actions.editCollection')
+    : t('collections.playlists.actions.createANewCollection')
   const actionLabel = isEditMode ? t('common.edit') : t('common.create')
 
   return (
@@ -62,7 +62,7 @@ function PlaylistEditModal({ addMode, isOpen, onClose }: Props) {
       onClose={onClose}
       onValidate={onValidate}
       title={title}
-      cancelActionLabel={t('collections.playlists.actions.cancel')}
+      cancelActionLabel={t('common.cancel')}
       mainActionLabel={actionLabel}
     >
       <CollectionEditForm

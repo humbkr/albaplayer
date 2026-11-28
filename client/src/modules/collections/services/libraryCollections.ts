@@ -21,8 +21,8 @@ import {
 } from './api'
 
 /**
- * Album and artist collections share the same logic, only the way items are built from the
- * library and expanded into tracks differs.
+ * Track (playlists), album and artist collections share the same logic, only the way items are
+ * built from the library and expanded into tracks differs.
  */
 type CollectionItem = { position: number }
 
@@ -31,6 +31,8 @@ type LibraryCollectionConfig<TItem extends CollectionItem> = {
   defaultTitleKey: string
   getCollections: (collections?: Collections) => LibraryCollection<TItem>[]
   getItemId: (item: TItem) => string
+  // If true, the same library entity can be added several times to a collection.
+  allowDuplicates?: boolean
   // Returns undefined if the entity is not in the library.
   createItem: (
     id: string,
@@ -38,6 +40,34 @@ type LibraryCollectionConfig<TItem extends CollectionItem> = {
     library: LibraryStateType
   ) => TItem | undefined
   getTracks: (item: TItem, library: LibraryStateType) => Track[]
+}
+
+const trackCollectionConfig: LibraryCollectionConfig<PlaylistItem> = {
+  type: COLLECTION_TYPE.tracks,
+  defaultTitleKey: 'collections.playlists.defaultCollectionName',
+  getCollections: (collections) => collections?.playlists ?? [],
+  getItemId: (item) => item.track.id,
+  allowDuplicates: true,
+  createItem: (trackId, position, library) => {
+    const track = library.tracks[trackId]
+    if (!track) {
+      return undefined
+    }
+
+    // Tracks are stored with their artist and album, to be able to find them again after a
+    // library reset.
+    return {
+      track: {
+        ...track,
+        artist: library.artists[track.artistId as string],
+        album: library.albums[track.albumId as string],
+      },
+      position,
+    }
+  },
+  // Tracks missing from the library cannot be played.
+  getTracks: (item, library) =>
+    library.tracks[item.track.id] ? [library.tracks[item.track.id]] : [],
 }
 
 const albumCollectionConfig: LibraryCollectionConfig<AlbumCollectionItem> = {
@@ -152,40 +182,26 @@ function useCreateLibraryCollection<TItem extends CollectionItem>(
 }
 
 /**
- * Adds library entities to a given collection, or creates a new collection with them if no
- * collection id is provided. Entities already in the collection or missing from the library are
- * ignored.
+ * Adds items to a given collection, or creates a new collection with them if no collection id is
+ * provided. Items are added as is, even if their entity is missing from the library (e.g. when
+ * copying a de-synchronised playlist).
  */
-function useAddToLibraryCollection<TItem extends CollectionItem>(
+function useAddItemsToLibraryCollection<TItem extends CollectionItem>(
   config: LibraryCollectionConfig<TItem>
 ) {
   const { t } = useTranslation()
-  const library = useAppSelector((state) => state.library)
   const getCollection = useGetLibraryCollection(config)
   const [createCollection] = useCreateCollectionMutation()
   const [updateCollection] = useUpdateCollectionMutation()
 
-  return (ids: string[], collectionId: string | null) => {
+  return (newItems: TItem[], collectionId: string | null) => {
     const collection = getCollection(collectionId)
     // Unknown collection (stale id or collections not loaded yet): don't create a new one.
     if (collectionId !== null && !collection) {
       return
     }
 
-    const items = collection ? [...collection.items] : []
-    const existingIds = new Set(items.map(config.getItemId))
-
-    ids.forEach((id) => {
-      if (existingIds.has(id)) {
-        return
-      }
-
-      const item = config.createItem(id, items.length + 1, library)
-      if (item) {
-        items.push(item)
-        existingIds.add(id)
-      }
-    })
+    const items = computePositions([...(collection?.items ?? []), ...newItems])
 
     const apiCollection = {
       type: config.type,
@@ -198,6 +214,39 @@ function useAddToLibraryCollection<TItem extends CollectionItem>(
     } else {
       createCollection(apiCollection)
     }
+  }
+}
+
+/**
+ * Adds library entities to a given collection, or creates a new collection with them if no
+ * collection id is provided. Entities missing from the library are ignored, as well as the ones
+ * already in the collection unless the collection type allows duplicates.
+ */
+function useAddToLibraryCollection<TItem extends CollectionItem>(
+  config: LibraryCollectionConfig<TItem>
+) {
+  const library = useAppSelector((state) => state.library)
+  const getCollection = useGetLibraryCollection(config)
+  const addItems = useAddItemsToLibraryCollection(config)
+
+  return (ids: string[], collectionId: string | null) => {
+    const collection = getCollection(collectionId)
+    const existingIds = new Set(collection?.items.map(config.getItemId) ?? [])
+    const newItems: TItem[] = []
+
+    ids.forEach((id) => {
+      if (!config.allowDuplicates && existingIds.has(id)) {
+        return
+      }
+
+      const item = config.createItem(id, 0, library)
+      if (item) {
+        newItems.push(item)
+        existingIds.add(id)
+      }
+    })
+
+    addItems(newItems, collectionId)
   }
 }
 
@@ -309,6 +358,38 @@ export function useDeleteCollection() {
     deleteCollection(collectionId)
   }
 }
+
+// Track collections (playlists).
+
+export const useGetTrackCollection = () =>
+  useGetLibraryCollection(trackCollectionConfig)
+export const useGetTrackCollections = () =>
+  useGetLibraryCollections(trackCollectionConfig)
+export const useGetCurrentTrackCollection = () =>
+  useGetCurrentLibraryCollection(trackCollectionConfig)
+export const useCreateTrackCollection = () =>
+  useCreateLibraryCollection(trackCollectionConfig)
+export const useAddTracksToCollection = () =>
+  useAddToLibraryCollection(trackCollectionConfig)
+export const useAddTrackItemsToCollection = () =>
+  useAddItemsToLibraryCollection(trackCollectionConfig)
+export const useRemoveTracksFromCollection = () =>
+  useRemoveFromLibraryCollection(trackCollectionConfig)
+export const useUpdateTrackCollectionItems = () =>
+  useUpdateLibraryCollectionItems(trackCollectionConfig)
+export const useUpdateTrackCollectionInfo = () =>
+  useUpdateLibraryCollectionInfo(trackCollectionConfig)
+export const useGetTracksFromTrackCollection = () =>
+  useGetTracksFromLibraryCollection(trackCollectionConfig)
+export const usePlayTrackCollection = () =>
+  useDispatchLibraryCollectionTracks(trackCollectionConfig, playTracks)
+export const useAddTrackCollectionToQueue = () =>
+  useDispatchLibraryCollectionTracks(trackCollectionConfig, addTracks)
+export const usePlayTrackCollectionAfterCurrent = () =>
+  useDispatchLibraryCollectionTracks(
+    trackCollectionConfig,
+    playTracksAfterCurrent
+  )
 
 // Album collections.
 

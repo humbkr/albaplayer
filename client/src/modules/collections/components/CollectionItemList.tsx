@@ -85,9 +85,9 @@ function CollectionItemList<TItem>({
       const newIndex = result.destination.index
 
       onItemsUpdate(collectionId, arrayMoveImmutable(items, oldIndex, newIndex))
-      onItemClick(result.source.droppableId, newIndex)
+      onItemClick(getItemId(items[oldIndex]), newIndex)
     },
-    [items, onItemClick, onItemsUpdate, collectionId]
+    [items, getItemId, onItemClick, onItemsUpdate, collectionId]
   )
 
   const ref = React.useRef<VirtuosoHandle | null>(null)
@@ -203,9 +203,10 @@ function CollectionItemList<TItem>({
               }}
               itemContent={(index, item) => (
                 <Draggable
-                  draggableId={getItemId(item)}
+                  // A collection can contain the same entity several times (playlists).
+                  draggableId={`${getItemId(item)}-${index}`}
                   index={index}
-                  key={getItemId(item)}
+                  key={`${getItemId(item)}-${index}`}
                 >
                   {(provided) => (
                     <Item

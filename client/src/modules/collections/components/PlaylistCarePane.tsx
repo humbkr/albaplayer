@@ -83,13 +83,13 @@ function PlaylistsCarePane() {
       </Header>
       <Main>
         <Description>
-          <Strong>{t('collections.playlists.care.experimental')}:</Strong>{' '}
+          <Strong>{t('collections.care.experimental')}:</Strong>{' '}
           {t('collections.playlists.care.description')}
         </Description>
         <ActionsWrapper>
           <Actions>
             <ActionButton raised onClick={processTracks} disabled={processing}>
-              {t('collections.playlists.care.start')}
+              {t('collections.care.start')}
             </ActionButton>
             {processing && <LoaderPulse />}
             {(processing || processed) && (

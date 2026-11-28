@@ -225,13 +225,13 @@ describe('Collections > playlists section', () => {
       screen.getByText('collections.playlists.actions.duplicatePlaylist')
     ).toBeInTheDocument()
     expect(
-      screen.getByText('collections.playlists.actions.editPlaylist')
+      screen.getByText('collections.playlists.actions.editCollection')
     ).toBeInTheDocument()
     expect(
-      screen.getByText('collections.playlists.actions.deletePlaylist')
+      screen.getByText('collections.playlists.actions.deleteCollection')
     ).toBeInTheDocument()
     expect(
-      screen.getByText('collections.playlists.care.fixDeadTracks')
+      screen.getByText('collections.playlists.care.fixDeadItems')
     ).toBeInTheDocument()
   })
 
@@ -240,7 +240,7 @@ describe('Collections > playlists section', () => {
 
     await user.click(screen.getByText('more_horiz'))
     await user.click(
-      await screen.findByText('collections.playlists.actions.editPlaylist')
+      await screen.findByText('collections.playlists.actions.editCollection')
     )
     const input = screen.getByRole('textbox')
     await user.clear(input)
@@ -261,9 +261,9 @@ describe('Collections > playlists section', () => {
     await user.click(within(getPlaylistList()).getByText('Running'))
     await user.click(screen.getByText('more_horiz'))
     await user.click(
-      await screen.findByText('collections.playlists.care.fixDeadTracks')
+      await screen.findByText('collections.playlists.care.fixDeadItems')
     )
-    await user.click(screen.getByText('collections.playlists.care.start'))
+    await user.click(screen.getByText('collections.care.start'))
 
     expect(mockUpdateCollection).toHaveBeenCalledWith({
       id: 'playlist02',
@@ -305,7 +305,7 @@ describe('Collections > playlists section', () => {
   it('offers the track actions on right click on a track', async () => {
     const { user } = renderPlaylists()
     expect(
-      screen.queryByText('collections.playlists.actions.removeFromPlaylist')
+      screen.queryByText('collections.playlists.actions.removeFromCollection')
     ).not.toBeInTheDocument()
 
     await user.pointer({
@@ -320,7 +320,7 @@ describe('Collections > playlists section', () => {
       'collections.playlists.actions.addToPlaylist',
       'browser.actions.findAllByArtist',
       'browser.actions.findAllOnAlbum',
-      'collections.playlists.actions.removeFromPlaylist',
+      'collections.playlists.actions.removeFromCollection',
     ]
     for (const label of menuLabels) {
       expect(await screen.findByText(label)).toBeInTheDocument()

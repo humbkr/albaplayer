@@ -4,6 +4,7 @@ import type {
   LibraryCollectionConfig,
   LibraryCollectionItem,
 } from 'modules/collections/utils/libraryCollectionConfigs'
+import { getExtraCollectionActionsHook } from 'modules/collections/utils/libraryCollectionConfigs'
 
 /**
  * Actions of a collection in the album or artist collections list.
@@ -18,6 +19,8 @@ export default function useCollectionContextualActions<
   const playCollection = config.usePlayCollection()
   const playCollectionAfterCurrent = config.usePlayCollectionAfterCurrent()
   const addCollectionToQueue = config.useAddCollectionToQueue()
+  const useExtraCollectionActions = getExtraCollectionActionsHook(config)
+  const extraActions = useExtraCollectionActions()
 
   const handlePlay: ContextualAction<LibraryCollection<TItem>> = ({
     id,
@@ -60,5 +63,8 @@ export default function useCollectionContextualActions<
       label: t('player.actions.addToQueue'),
       action: handleAddToQueue,
     },
+    ...(extraActions.length > 0
+      ? [{ type: 'separator' as const }, ...extraActions]
+      : []),
   ]
 }

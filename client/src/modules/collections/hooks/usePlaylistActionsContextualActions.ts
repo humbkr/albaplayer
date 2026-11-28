@@ -29,7 +29,7 @@ export default function usePlaylistActionsContextualActions(): ContextualActions
   const handleDelete: ContextualAction<Playlist> = ({ id }) => {
     if (window.confirm(t('collections.playlists.deleteConfirm'))) {
       deletePlaylist(id)
-      notify(t('notifications.playlistDeleted'))
+      notify(t('collections.playlists.deleted'))
     }
   }
 
@@ -81,20 +81,20 @@ export default function usePlaylistActionsContextualActions(): ContextualActions
     {
       id: 'playlist-actions-edit',
       type: 'item',
-      label: t('collections.playlists.actions.editPlaylist'),
+      label: t('collections.playlists.actions.editCollection'),
       action: () => handleEditPlaylist(),
     },
     {
       id: 'playlist-actions-delete',
       type: 'item',
-      label: t('collections.playlists.actions.deletePlaylist'),
+      label: t('collections.playlists.actions.deleteCollection'),
       action: handleDelete,
     },
     { type: 'separator' },
     {
       id: 'playlist-actions-fix',
       type: 'item',
-      label: t('collections.playlists.care.fixDeadTracks'),
+      label: t('collections.playlists.care.fixDeadItems'),
       action: () => dispatch(playlistChangePane(COLLECTION_PANE.fix)),
     },
   ]

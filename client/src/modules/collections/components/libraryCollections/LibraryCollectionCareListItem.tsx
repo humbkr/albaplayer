@@ -8,7 +8,7 @@ import type {
 
 export type LibraryCollectionCareItem<TItem extends LibraryCollectionItem> = {
   item: TItem
-  similarEntities: Array<Album | Artist>
+  similarEntities: Array<Track | Album | Artist>
   processed: boolean
 }
 

@@ -1,4 +1,6 @@
 import {
+  createTestPlaylistCollectionConfig,
+  testPlaylist,
   createTestAlbumCollectionConfig,
   createTestArtistCollectionConfig,
   HookWrapper,
@@ -17,15 +19,21 @@ import useCollectionActionsContextualActions from 'modules/collections/hooks/use
 import useCollectionItemContextualActions from 'modules/collections/hooks/useCollectionItemContextualActions'
 import useAddToCollectionsContextualAction from 'modules/collections/hooks/useAddToCollectionsContextualAction'
 import { useDeleteCollection } from 'modules/collections/services/libraryCollections'
+import useAddPlaylistToPlaylistsContextualAction from '../../hooks/useAddPlaylistToPlaylistsContextualAction'
 
 vi.mock('common/utils/notifications', () => ({ notify: vi.fn() }))
 
 const mockDeleteCollection = vi.fn()
+const mockAddTrackItems = vi.fn()
 vi.mock(
   'modules/collections/services/libraryCollections',
   async (importOriginal) => ({
     ...(await importOriginal<object>()),
     useDeleteCollection: vi.fn(),
+    useGetTrackCollections: () => [
+      { id: 'playlist02', title: 'Other playlist', items: [] },
+    ],
+    useAddTrackItemsToCollection: () => mockAddTrackItems,
   })
 )
 
@@ -257,6 +265,68 @@ describe('collections > hooks', () => {
       expect(notify).toHaveBeenCalledWith(
         'notifications.addedToNewCollection {"itemName":"Album 5"}'
       )
+    })
+  })
+
+  describe('extra collection actions', () => {
+    it('adds the extra actions to both collection menus', () => {
+      const { config } = createTestPlaylistCollectionConfig()
+
+      const { result: collectionActions } = renderHook(
+        () => useCollectionContextualActions(config),
+        { wrapper: HookWrapper }
+      )
+      const { result: moreActions } = renderHook(
+        () => useCollectionActionsContextualActions(config),
+        { wrapper: HookWrapper }
+      )
+
+      expect(collectionActions.current.map((action) => action.id)).toContain(
+        'extra-action'
+      )
+      expect(moreActions.current.map((action) => action.id)).toContain(
+        'extra-action'
+      )
+    })
+
+    it('has no extra action for album collections', () => {
+      const { config } = createTestAlbumCollectionConfig()
+      const { result } = renderHook(
+        () => useCollectionContextualActions(config),
+        { wrapper: HookWrapper }
+      )
+
+      expect(result.current.map((action) => action.type)).not.toContain(
+        'separator'
+      )
+    })
+  })
+
+  describe('useAddPlaylistToPlaylistsContextualAction', () => {
+    it('adds the playlist items to another playlist', () => {
+      const { result } = renderHook(
+        () => useAddPlaylistToPlaylistsContextualAction(),
+        { wrapper: HookWrapper }
+      )
+
+      result.current.subActions?.[0].action?.(testPlaylist)
+
+      expect(mockAddTrackItems).toHaveBeenCalledWith(
+        testPlaylist.items,
+        'playlist02'
+      )
+    })
+
+    it('duplicates the playlist', () => {
+      const { result } = renderHook(
+        () => useAddPlaylistToPlaylistsContextualAction(),
+        { wrapper: HookWrapper }
+      )
+
+      expect(result.current.subActions?.[1].id).toBe('duplicate-playlist')
+      result.current.subActions?.[1].action?.(testPlaylist)
+
+      expect(mockAddTrackItems).toHaveBeenCalledWith(testPlaylist.items, null)
     })
   })
 })

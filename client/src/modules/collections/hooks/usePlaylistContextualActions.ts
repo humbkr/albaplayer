@@ -65,13 +65,13 @@ export default function usePlaylistContextualActions(): ContextualActionsItem<Pl
     // {
     //   id: 'playlist-edit',
     //   type: 'item',
-    //   label: t('collections.playlists.actions.editPlaylist'),
+    //   label: t('collections.playlists.actions.editCollection'),
     //   action: handleEditPlaylist,
     // },
     // {
     //   id: 'playlist-edit',
     //   type: 'item',
-    //   label: t('collections.playlists.actions.editPlaylist'),
+    //   label: t('collections.playlists.actions.editCollection'),
     //   action: handleDeletePlaylist,
     // },
   ]

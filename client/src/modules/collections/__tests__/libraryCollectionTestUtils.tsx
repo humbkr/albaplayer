@@ -4,10 +4,14 @@ import { makeStore } from 'store/store'
 import type { PropsWithChildren } from 'react'
 import { Provider } from 'react-redux'
 import { MemoryRouter } from 'react-router'
-import type { LibraryCollectionConfig } from 'modules/collections/utils/libraryCollectionConfigs'
+import type {
+  LibraryCollectionConfig,
+  LibraryCollectionItem,
+} from 'modules/collections/utils/libraryCollectionConfigs'
 import {
   albumCollectionConfig,
   artistCollectionConfig,
+  playlistCollectionConfig,
 } from 'modules/collections/utils/libraryCollectionConfigs'
 
 export const testAlbumItems: AlbumCollectionItem[] = [
@@ -32,6 +36,34 @@ export const testAlbumItems: AlbumCollectionItem[] = [
     position: 2,
   },
 ]
+
+export const testPlaylistItems: PlaylistItem[] = [
+  {
+    track: {
+      id: 'track01',
+      title: 'Track 1',
+      src: '',
+      duration: 185,
+      artistId: 'artist01',
+      albumId: 'album01',
+      artist: { id: 'artist01', name: 'Artist 1' },
+      album: { id: 'album01', title: 'Album 1', year: '2001', dateAdded: 0 },
+    },
+    position: 1,
+  },
+  {
+    track: { id: 'track01', title: 'Track 1', src: '' },
+    position: 2,
+  },
+]
+
+export const testPlaylist: Playlist = {
+  id: 'playlist01',
+  title: 'My playlist',
+  dateCreated: 1709394179,
+  dateModified: 0,
+  items: testPlaylistItems,
+}
 
 export const testAlbumCollection: AlbumCollection = {
   id: 'albumCollection01',
@@ -69,9 +101,7 @@ function createMocks() {
  * Returns a collection configuration whose hooks are mocks, so components and hooks can be tested
  * without the API.
  */
-function createTestConfig<
-  TItem extends AlbumCollectionItem | ArtistCollectionItem,
->(
+function createTestConfig<TItem extends LibraryCollectionItem>(
   baseConfig: LibraryCollectionConfig<TItem>,
   collections: LibraryCollection<TItem>[]
 ) {
@@ -88,6 +118,9 @@ function createTestConfig<
     usePlayCollection: () => mocks.playCollection,
     usePlayCollectionAfterCurrent: () => mocks.playCollectionAfterCurrent,
     useAddCollectionToQueue: () => mocks.addCollectionToQueue,
+    useExtraCollectionActions: baseConfig.useExtraCollectionActions
+      ? () => [{ id: 'extra-action', type: 'item', label: 'Extra action' }]
+      : undefined,
     usePlayItem: () => mocks.playItem,
     usePlayItemAfterCurrent: () => mocks.playItemAfterCurrent,
     useAddItemToQueue: () => mocks.addItemToQueue,
@@ -95,6 +128,10 @@ function createTestConfig<
 
   return { config, mocks }
 }
+
+export const createTestPlaylistCollectionConfig = (
+  collections: Playlist[] = [testPlaylist]
+) => createTestConfig(playlistCollectionConfig, collections)
 
 export const createTestAlbumCollectionConfig = (
   collections: AlbumCollection[] = [testAlbumCollection]

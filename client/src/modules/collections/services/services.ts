@@ -268,7 +268,8 @@ export function useUpdatePlaylistInfo() {
     const collection = {
       id: playlist?.id,
       type: COLLECTION_TYPE.tracks,
-      title: playlist?.title || t('collections.playlists.defaultPlaylistName'),
+      title:
+        playlist?.title || t('collections.playlists.defaultCollectionName'),
       items: JSON.stringify(playlist.items),
     }
 
@@ -370,7 +371,8 @@ function useAddTracksToPlaylist() {
     const collection = {
       id: playlistId,
       type: COLLECTION_TYPE.tracks,
-      title: playlist?.title || t('collections.playlists.defaultPlaylistName'),
+      title:
+        playlist?.title || t('collections.playlists.defaultCollectionName'),
       items: JSON.stringify(newTrackList),
     }
 

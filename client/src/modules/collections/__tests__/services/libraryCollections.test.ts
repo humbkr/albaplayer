@@ -17,6 +17,10 @@ import {
   useRemoveArtistsFromCollection,
   useUpdateAlbumCollectionInfo,
   useUpdateArtistCollectionItems,
+  useAddTrackItemsToCollection,
+  useAddTracksToCollection,
+  useCreateTrackCollection,
+  useGetTracksFromTrackCollection,
 } from 'modules/collections/services/libraryCollections'
 import {
   useCreateCollectionMutation,
@@ -509,6 +513,88 @@ describe('Collections > services > library collections', () => {
         'track03',
       ])
       expect(mockDispatch).toHaveBeenCalled()
+    })
+  })
+
+  describe('track collections (playlists)', () => {
+    const hydratedTrack01 = {
+      ...mockLibrary.tracks.track01,
+      artist: mockLibrary.artists.artist01,
+      album: mockLibrary.albums.album01,
+    }
+    const deadTrack = { id: 'deadTrack', title: 'Dead track', src: '' }
+    const playlist: Playlist = {
+      id: 'playlistId',
+      title: 'playlistTitle',
+      dateCreated: 0,
+      dateModified: 0,
+      items: [
+        { track: hydratedTrack01, position: 1 },
+        { track: deadTrack, position: 2 },
+      ],
+    }
+
+    beforeEach(() => {
+      useGetCollectionsQueryMock.mockReturnValue({
+        data: { playlists: [playlist], albums: [], artists: [] },
+      })
+    })
+
+    test('creates a playlist with tracks hydrated with their artist and album', async () => {
+      const { result } = renderHook(() => useCreateTrackCollection())
+
+      await result.current({ title: 'New', ids: ['track01', 'unknown'] })
+
+      expect(mockCreateCollection).toHaveBeenCalledWith({
+        title: 'New',
+        type: COLLECTION_TYPE.tracks,
+        items: JSON.stringify([{ track: hydratedTrack01, position: 1 }]),
+      })
+    })
+
+    test('allows adding a track already in the playlist', () => {
+      const { result } = renderHook(() => useAddTracksToCollection())
+
+      result.current(['track01'], 'playlistId')
+
+      expect(mockUpdateCollection).toHaveBeenCalledWith({
+        id: 'playlistId',
+        type: COLLECTION_TYPE.tracks,
+        title: 'playlistTitle',
+        items: JSON.stringify([
+          ...playlist.items,
+          { track: hydratedTrack01, position: 3 },
+        ]),
+      })
+    })
+
+    test('copies items as is, including tracks missing from the library', () => {
+      const { result } = renderHook(() => useAddTrackItemsToCollection())
+
+      result.current(playlist.items, null)
+
+      expect(mockCreateCollection).toHaveBeenCalledWith({
+        type: COLLECTION_TYPE.tracks,
+        title: 'collections.playlists.defaultCollectionName',
+        items: JSON.stringify(playlist.items),
+      })
+    })
+
+    test('does nothing when the target playlist is unknown', () => {
+      const { result } = renderHook(() => useAddTrackItemsToCollection())
+
+      result.current(playlist.items, 'unknown')
+
+      expect(mockCreateCollection).not.toHaveBeenCalled()
+      expect(mockUpdateCollection).not.toHaveBeenCalled()
+    })
+
+    test('only returns the tracks still in the library', () => {
+      const { result } = renderHook(() => useGetTracksFromTrackCollection())
+
+      expect(
+        result.current('playlistId').map((track) => track.id)
+      ).toStrictEqual(['track01'])
     })
   })
 })

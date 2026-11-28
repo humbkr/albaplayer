@@ -14,6 +14,7 @@ export enum COLLECTION_SECTION {
 }
 
 export type LibraryCollectionType =
+  | COLLECTION_TYPE.tracks
   | COLLECTION_TYPE.albums
   | COLLECTION_TYPE.artists
 
@@ -35,7 +36,7 @@ export type PlaylistsStateType = {
   currentPane: COLLECTION_PANE
   // Last section opened in the collections screen.
   currentSection: COLLECTION_SECTION
-  // Selected album and artist collections, and selected item in each.
+  // Selected collection of each type, and selected item in each.
   libraryCollections: Record<LibraryCollectionType, LibraryCollectionSelection>
 }
 
@@ -45,6 +46,10 @@ export const playlistsInitialState: PlaylistsStateType = {
   currentPane: COLLECTION_PANE.detail,
   currentSection: COLLECTION_SECTION.playlists,
   libraryCollections: {
+    [COLLECTION_TYPE.tracks]: {
+      currentCollection: '',
+      currentPane: COLLECTION_PANE.detail,
+    },
     [COLLECTION_TYPE.albums]: {
       currentCollection: '',
       currentPane: COLLECTION_PANE.detail,

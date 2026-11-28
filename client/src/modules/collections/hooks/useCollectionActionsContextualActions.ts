@@ -12,6 +12,7 @@ import type {
   LibraryCollectionConfig,
   LibraryCollectionItem,
 } from 'modules/collections/utils/libraryCollectionConfigs'
+import { getExtraCollectionActionsHook } from 'modules/collections/utils/libraryCollectionConfigs'
 
 /**
  * Actions of the "more" menu of the album or artist collection details.
@@ -27,6 +28,8 @@ export default function useCollectionActionsContextualActions<
   const playCollectionAfterCurrent = config.usePlayCollectionAfterCurrent()
   const deleteCollection = useDeleteCollection()
   const handleEditCollection = useContext(EditCollectionContext)
+  const useExtraCollectionActions = getExtraCollectionActionsHook(config)
+  const extraActions = useExtraCollectionActions()
 
   const handlePlayAfter: ContextualAction<LibraryCollection<TItem>> = ({
     id,
@@ -39,7 +42,7 @@ export default function useCollectionActionsContextualActions<
   const handleDelete: ContextualAction<LibraryCollection<TItem>> = ({ id }) => {
     if (window.confirm(t(`${config.i18nPrefix}.deleteConfirm`))) {
       deleteCollection(id)
-      notify(t('notifications.collectionDeleted'))
+      notify(t(`${config.i18nPrefix}.deleted`))
     }
   }
 
@@ -50,6 +53,9 @@ export default function useCollectionActionsContextualActions<
       label: t('player.actions.playAfter'),
       action: handlePlayAfter,
     },
+    ...(extraActions.length > 0
+      ? [{ type: 'separator' as const }, ...extraActions]
+      : []),
     { type: 'separator' },
     {
       id: `${config.type}-collection-actions-edit`,

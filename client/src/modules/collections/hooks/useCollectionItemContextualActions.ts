@@ -26,8 +26,8 @@ export default function useCollectionItemContextualActions<
 
   // The add to playlist actions expect the library entity, not the collection item.
   const addToPlaylist = useAddToPlaylistsContextualAction<
-    CollectionAlbum | CollectionArtist
-  >(config.type === COLLECTION_TYPE.albums ? 'album' : 'artist')
+    Track | CollectionAlbum | CollectionArtist
+  >(config.addToPlaylistType)
   const addItemToPlaylist: ContextualActionsItem<TItem> = {
     id: addToPlaylist.id,
     type: addToPlaylist.type,
@@ -90,7 +90,8 @@ export default function useCollectionItemContextualActions<
       action: handleFindAllByArtist,
     },
   ]
-  if (config.type === COLLECTION_TYPE.albums) {
+  // Artists have no album.
+  if (config.type !== COLLECTION_TYPE.artists) {
     findActions.push({
       id: `${config.type}-collection-item-find-all-on-album`,
       type: 'item',

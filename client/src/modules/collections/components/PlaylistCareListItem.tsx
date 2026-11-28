@@ -29,13 +29,13 @@ function PlaylistCareListItem({ item, selected = false }: Props) {
       <Result>
         {item.processed && item.similarTracks.length !== 1 && (
           <NotFound>
-            {t('collections.playlists.care.notFound')}
+            {t('collections.care.notFound')}
             <Icon>close</Icon>
           </NotFound>
         )}
         {item.processed && item.similarTracks.length === 1 && (
           <Found>
-            {t('collections.playlists.care.found')}
+            {t('collections.care.found')}
             <Icon>done</Icon>
           </Found>
         )}

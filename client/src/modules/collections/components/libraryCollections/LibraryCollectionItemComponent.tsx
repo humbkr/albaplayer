@@ -9,6 +9,7 @@ import ActionsMenu from 'common/components/ActionsMenu'
 import Icon from 'common/components/Icon'
 import useLongPress from 'common/hooks/useLongPress'
 import { notify } from 'common/utils/notifications'
+import { formatDuration } from 'common/utils/utils'
 import { useAppSelector } from 'store/hooks'
 import useCollectionItemContextualActions from 'modules/collections/hooks/useCollectionItemContextualActions'
 import { selectUserConfig } from 'modules/settings/userConfig'
@@ -50,6 +51,7 @@ function LibraryCollectionItemComponent<TItem extends LibraryCollectionItem>({
 
   const title = config.getItemTitle(item)
   const subtitle = config.getItemSubtitle(item)
+  const duration = config.getItemDuration?.(item)
   const selectedClassName = selected ? 'selected' : ''
 
   const onDoubleClick = () => {
@@ -94,12 +96,19 @@ function LibraryCollectionItemComponent<TItem extends LibraryCollectionItem>({
           <Subtitle className={selectedClassName}>{subtitle}</Subtitle>
         )}
       </div>
-      <Actions className={selectedClassName}>
-        <ActionButtonIcon
-          icon="delete"
-          onClick={() => handleRemoveItem(item.position)}
-        />
-      </Actions>
+      <LastColumn>
+        {!!duration && (
+          <Duration className={selectedClassName}>
+            {formatDuration(duration)}
+          </Duration>
+        )}
+        <Actions className={selectedClassName}>
+          <ActionButtonIcon
+            icon="delete"
+            onClick={() => handleRemoveItem(item.position)}
+          />
+        </Actions>
+      </LastColumn>
       <ActionsMenu
         isOpen={isActionsMenuOpen}
         onClose={() => setIsActionsMenuOpen(false)}
@@ -113,14 +122,21 @@ function LibraryCollectionItemComponent<TItem extends LibraryCollectionItem>({
 export default LibraryCollectionItemComponent
 
 const Actions = styled.div`
-  visibility: hidden;
-  justify-self: end;
+  display: none;
   color: ${(props) => props.theme.colors.textSecondary};
   padding-right: 6px;
 
   &.selected button:hover {
     color: ${(props) => props.theme.colors.textPrimary};
   }
+`
+const Duration = styled.div`
+  font-size: 0.8em;
+  color: ${(props) => props.theme.colors.textSecondary};
+  padding-right: 15px;
+`
+const LastColumn = styled.div`
+  justify-self: end;
 `
 const DragHandle = styled.div`
   display: flex;
@@ -149,8 +165,15 @@ const Wrapper = styled.div`
     align-self: center;
   }
 
-  &:hover ${Actions} {
-    visibility: visible;
+  // On hover, the actions replace the duration.
+  &:hover {
+    ${Duration} {
+      display: none;
+    }
+
+    ${Actions} {
+      display: block;
+    }
   }
 `
 const Position = styled.div`

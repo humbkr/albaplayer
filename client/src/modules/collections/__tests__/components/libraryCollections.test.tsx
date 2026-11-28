@@ -1,4 +1,6 @@
 import {
+  createTestPlaylistCollectionConfig,
+  testPlaylistItems,
   createTestAlbumCollectionConfig,
   testAlbumCollection,
   testAlbumItems,
@@ -69,6 +71,23 @@ describe('library collections components', () => {
     })
   })
 
+  describe('LibraryCollectionItemComponent with tracks', () => {
+    it('displays the track duration when known', () => {
+      const { config } = createTestPlaylistCollectionConfig()
+      render(
+        <LibraryCollectionItemComponent
+          config={config}
+          item={testPlaylistItems[0]}
+          handleRemoveItem={vi.fn()}
+          onContextMenu={vi.fn()}
+        />
+      )
+
+      expect(screen.getByText('03:05')).toBeInTheDocument()
+      expect(screen.getByText('Artist 1 - Album 1 (2001)')).toBeInTheDocument()
+    })
+  })
+
   describe('LibraryCollectionListPane', () => {
     it('displays the collections and selects the clicked one', async () => {
       const otherCollection = {
@@ -136,6 +155,22 @@ describe('library collections components', () => {
       expect(mocks.addCollectionToQueue).toHaveBeenCalledWith(
         'albumCollection01'
       )
+    })
+
+    it('gives a distinct drag id to an entity present several times', () => {
+      // The test playlist contains track01 twice.
+      const { config } = createTestPlaylistCollectionConfig()
+      const { container } = render(
+        <LibraryCollectionDetailsPane
+          config={config}
+          switchPaneHandler={vi.fn()}
+        />
+      )
+
+      const draggableIds = Array.from(
+        container.querySelectorAll('[data-rfd-draggable-id]')
+      ).map((element) => element.getAttribute('data-rfd-draggable-id'))
+      expect(draggableIds).toStrictEqual(['track01-0', 'track01-1'])
     })
 
     it('displays nothing when there is no collection', () => {
