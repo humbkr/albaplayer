@@ -7,10 +7,8 @@ import {
   playlistsInitialState,
 } from 'modules/collections/store'
 
-vi.mock('modules/collections/scenes/Playlists', () => ({
-  default: () => <div data-testid="Playlists" />,
-}))
 vi.mock('modules/collections/utils/libraryCollectionConfigs', () => ({
+  playlistCollectionConfig: { type: 'tracks' },
   albumCollectionConfig: { type: 'albums' },
   artistCollectionConfig: { type: 'artists' },
 }))
@@ -52,7 +50,7 @@ describe('Collections', () => {
     expect(
       screen.getByRole('button', { name: /collections.playlists.title/ })
     ).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getByTestId('Playlists')).toBeInTheDocument()
+    expect(screen.getByTestId('LibraryCollections-tracks')).toBeInTheDocument()
   })
 
   it('displays the album collections in the albums section', () => {
@@ -65,7 +63,9 @@ describe('Collections', () => {
     expect(
       screen.queryByTestId('LibraryCollections-artists')
     ).not.toBeInTheDocument()
-    expect(screen.queryByTestId('Playlists')).not.toBeInTheDocument()
+    expect(
+      screen.queryByTestId('LibraryCollections-tracks')
+    ).not.toBeInTheDocument()
   })
 
   it('displays the artist collections in the artists section', () => {

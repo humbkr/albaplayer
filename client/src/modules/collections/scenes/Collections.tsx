@@ -7,11 +7,11 @@ import {
   COLLECTION_SECTION,
   collectionsSelectSection,
 } from 'modules/collections/store'
-import Playlists from 'modules/collections/scenes/Playlists'
 import LibraryCollections from 'modules/collections/scenes/LibraryCollections'
 import {
   albumCollectionConfig,
   artistCollectionConfig,
+  playlistCollectionConfig,
 } from 'modules/collections/utils/libraryCollectionConfigs'
 import ROUTES from 'routing'
 
@@ -67,7 +67,7 @@ export default function Collections() {
       id: COLLECTION_SECTION.playlists,
       title: t('collections.playlists.title'),
       icon: 'queue_music',
-      content: <Playlists />,
+      content: <LibraryCollections config={playlistCollectionConfig} />,
     },
   ]
 

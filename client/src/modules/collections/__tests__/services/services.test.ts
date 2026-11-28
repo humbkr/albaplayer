@@ -282,7 +282,6 @@ describe('Collections > services', () => {
 
       expect(mockUpdateCollection).not.toHaveBeenCalled()
       expect(mockCreateCollection).toHaveBeenCalledWith({
-        id: null,
         title: 'collections.playlists.defaultCollectionName',
         type: COLLECTION_TYPE.tracks,
         items: JSON.stringify([
@@ -380,7 +379,6 @@ describe('Collections > services', () => {
 
       expect(mockUpdateCollection).not.toHaveBeenCalled()
       expect(mockCreateCollection).toHaveBeenCalledWith({
-        id: null,
         title: 'collections.playlists.defaultCollectionName',
         type: COLLECTION_TYPE.tracks,
         items: JSON.stringify([
@@ -478,7 +476,6 @@ describe('Collections > services', () => {
 
       expect(mockUpdateCollection).not.toHaveBeenCalled()
       expect(mockCreateCollection).toHaveBeenCalledWith({
-        id: null,
         title: 'collections.playlists.defaultCollectionName',
         type: COLLECTION_TYPE.tracks,
         items: JSON.stringify([
@@ -707,7 +704,6 @@ describe('Collections > services', () => {
 
       expect(mockUpdateCollection).not.toHaveBeenCalled()
       expect(mockCreateCollection).toHaveBeenCalledWith({
-        id: null,
         title: 'collections.playlists.defaultCollectionName',
         type: COLLECTION_TYPE.tracks,
         items: JSON.stringify([

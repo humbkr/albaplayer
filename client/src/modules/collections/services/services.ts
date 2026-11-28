@@ -13,6 +13,14 @@ import {
   useGetCollectionsQuery,
   useUpdateCollectionMutation,
 } from './api'
+import {
+  useAddTrackItemsToCollection,
+  useAddTracksToCollection,
+} from './libraryCollections'
+
+// Tracks of an album, sorted by disc and track number.
+const getSortedTrackIds = (tracks: Track[]) =>
+  immutableSortTracks(tracks, 'album').map((track: Track) => track.id)
 
 /**
  * Returns the selected playlist, or the first one if the selection is empty or not in the
@@ -54,8 +62,7 @@ export function useCreatePlaylist() {
  * is provided.
  */
 export function useAddTrackToPlaylist() {
-  const addTracksToPlaylist = useAddTracksToPlaylist()
-  const library = useAppSelector((state) => state.library)
+  const addTracksToCollection = useAddTracksToCollection()
 
   return ({
     playlistId,
@@ -64,13 +71,7 @@ export function useAddTrackToPlaylist() {
     playlistId: string | null
     trackId: string
   }) => {
-    const track = { ...library.tracks[trackId] }
-    // Hydrate track with album and artist info.
-
-    track.artist = library.artists[track.artistId as string]
-    track.album = library.albums[track.albumId as string]
-
-    addTracksToPlaylist([track], playlistId)
+    addTracksToCollection([trackId], playlistId)
   }
 }
 
@@ -79,7 +80,7 @@ export function useAddTrackToPlaylist() {
  * is provided.
  */
 export function useAddAlbumToPlaylist() {
-  const addTracksToPlaylist = useAddTracksToPlaylist()
+  const addTracksToCollection = useAddTracksToCollection()
   const library = useAppSelector((state) => state.library)
 
   return ({
@@ -89,21 +90,11 @@ export function useAddAlbumToPlaylist() {
     playlistId: string | null
     albumId: string
   }) => {
-    // Get tracks from album.
-    const filteredTracks = Object.values<Track>(library.tracks).filter(
+    const albumTracks = Object.values<Track>(library.tracks).filter(
       (track) => albumId === track.albumId
     )
 
-    // Hydrate tracks with album and artist info.
-    const augmentedTracks = filteredTracks.map((track) => ({
-      ...track,
-      artist: library.artists[track.artistId as string],
-      album: library.albums[track.albumId as string],
-    }))
-
-    const sortedTracks = immutableSortTracks(augmentedTracks, 'album')
-
-    addTracksToPlaylist(sortedTracks, playlistId)
+    addTracksToCollection(getSortedTrackIds(albumTracks), playlistId)
   }
 }
 
@@ -112,8 +103,8 @@ export function useAddAlbumToPlaylist() {
  * is provided.
  */
 export function useAddAlbumDiscToPlaylist() {
+  const addTracksToCollection = useAddTracksToCollection()
   const library = useAppSelector((state) => state.library)
-  const addTracksToPlaylist = useAddTracksToPlaylist()
 
   return ({
     playlistId,
@@ -124,21 +115,11 @@ export function useAddAlbumDiscToPlaylist() {
     albumId: string
     disc: string
   }) => {
-    // Get tracks from album disc.
-    const filteredTracks = Object.values<Track>(library.tracks).filter(
+    const discTracks = Object.values<Track>(library.tracks).filter(
       (track) => albumId === track.albumId && disc === track.disc
     )
 
-    // Hydrate tracks with album and artist info.
-    const augmentedTracks = filteredTracks.map((track) => ({
-      ...track,
-      artist: library.artists[track.artistId as string],
-      album: library.albums[track.albumId as string],
-    }))
-
-    const sortedTracks = immutableSortTracks(augmentedTracks, 'album')
-
-    addTracksToPlaylist(sortedTracks, playlistId)
+    addTracksToCollection(getSortedTrackIds(discTracks), playlistId)
   }
 }
 
@@ -147,7 +128,7 @@ export function useAddAlbumDiscToPlaylist() {
  * is provided.
  */
 export function useAddArtistToPlaylist() {
-  const addTracksToPlaylist = useAddTracksToPlaylist()
+  const addTracksToCollection = useAddTracksToCollection()
   const library = useAppSelector((state) => state.library)
 
   return ({
@@ -157,19 +138,11 @@ export function useAddArtistToPlaylist() {
     playlistId: string | null
     artistId: string
   }) => {
-    // Get tracks from artist.
-    const filteredTracks = Object.values<Track>(library.tracks).filter(
-      (track) => artistId === track.artistId
-    )
+    const artistTrackIds = Object.values<Track>(library.tracks)
+      .filter((track) => artistId === track.artistId)
+      .map((track) => track.id)
 
-    // Hydrate tracks with album and artist info.
-    const augmentedTracks = filteredTracks.map((track) => ({
-      ...track,
-      artist: library.artists[track.artistId as string],
-      album: library.albums[track.albumId as string],
-    }))
-
-    addTracksToPlaylist(augmentedTracks, playlistId)
+    addTracksToCollection(artistTrackIds, playlistId)
   }
 }
 
@@ -207,16 +180,21 @@ export function useAddPlaylistToPlaylist() {
  * playlist id is provided.
  */
 export function useAddCurrentQueueToPlaylist() {
-  const addTracksToPlaylist = useAddTracksToPlaylist()
+  const addTrackItemsToCollection = useAddTrackItemsToCollection()
   const queue = useAppSelector((state) => state.queue)
 
   return (playlistId: string | null) => {
-    const tracks = queue.items.map((item: QueueItem) => item.track)
-    if (tracks.length === 0) {
+    if (queue.items.length === 0) {
       return
     }
 
-    addTracksToPlaylist(tracks, playlistId)
+    // Positions are computed when the items are added.
+    const items = queue.items.map((item: QueueItem) => ({
+      track: item.track,
+      position: 0,
+    }))
+
+    addTrackItemsToCollection(items, playlistId)
   }
 }
 
