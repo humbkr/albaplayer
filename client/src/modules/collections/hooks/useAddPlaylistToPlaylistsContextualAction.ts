@@ -4,6 +4,8 @@ import {
   useAddTrackItemsToCollection,
   useGetTrackCollections,
 } from 'modules/collections/services/collections'
+import useOpenCreateCollectionModal from 'modules/collections/hooks/useOpenCreateCollectionModal'
+import { COLLECTION_TYPE } from 'modules/collections/utils/constants'
 
 /**
  * "Add to playlist" sub menu for a playlist: adds its tracks to another playlist, or duplicates it.
@@ -13,6 +15,7 @@ export default function useAddPlaylistToPlaylistsContextualAction(): ContextualA
   const { t } = useTranslation()
   const playlists = useGetTrackCollections()
   const addItems = useAddTrackItemsToCollection()
+  const openCreateCollectionModal = useOpenCreateCollectionModal()
 
   return {
     id: 'playlist-add-to-playlist',
@@ -37,9 +40,20 @@ export default function useAddPlaylistToPlaylistsContextualAction(): ContextualA
         id: 'duplicate-playlist',
         type: 'item' as ContextualActionsItem['type'],
         label: t('collections.playlists.actions.duplicatePlaylist'),
+        // Asks the name of the copy first.
         action: (item: Playlist) => {
-          addItems(item.items, null)
-          notify(t('notifications.playlistDuplicated'))
+          openCreateCollectionModal({
+            type: COLLECTION_TYPE.tracks,
+            initialTitle: t('collections.playlists.copyOf', {
+              title: item.title,
+            }),
+            onCreate: async (title) => {
+              const created = await addItems(item.items, null, title)
+              notify(t('notifications.playlistDuplicated'))
+
+              return created
+            },
+          })
         },
       },
     ],

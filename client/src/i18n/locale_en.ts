@@ -58,6 +58,7 @@ const en: Translation = {
   },
   collections: {
     title: 'Collections',
+    createError: 'Unable to create "{{title}}", please try again.',
     sort: {
       name: 'name',
       dateCreated: 'created',
@@ -115,6 +116,7 @@ const en: Translation = {
       title: 'Playlists',
       empty: 'You have no playlist yet',
       defaultCollectionName: 'New playlist',
+      copyOf: 'Copy of {{title}}',
       itemsCount: '{{count}} track(s)',
       deleteConfirm: 'Are you sure you wish to delete this playlist?',
       deleted: 'Playlist deleted',
@@ -179,14 +181,11 @@ const en: Translation = {
     playingNext: '{{itemName}} will play next',
     addedToQueue: '{{itemName}} added to queue',
     addedToPlaylist: '{{itemName}} added to playlist {{playlistName}}',
-    addedToNewPlaylist: '{{itemName}} added to new playlist',
     playlistDuplicated: 'Playlist duplicated',
     queueAddedToPlaylist: 'Queue added to playlist {{playlistName}}',
-    queueAddedToNewPlaylist: 'Queue added to new playlist',
     removedFromQueue: '{{itemName}} removed from queue',
     removedFromPlaylist: '{{itemName}} removed from playlist',
     addedToCollection: '{{itemName}} added to collection {{collectionName}}',
-    addedToNewCollection: '{{itemName}} added to new collection',
     removedFromCollection: '{{itemName}} removed from collection',
   },
   dashboard: {

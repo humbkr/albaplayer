@@ -14,6 +14,7 @@ import { COLLECTION_PANE } from 'modules/collections/store'
 import type { Mock } from 'vitest'
 import { notify } from 'common/utils/notifications'
 import { EditCollectionContext } from 'modules/collections/CollectionEditContext'
+import type { CreateCollectionRequest } from 'modules/collections/CreateCollectionModalContext'
 import useCollectionContextualActions from 'modules/collections/hooks/useCollectionContextualActions'
 import useCollectionActionsContextualActions from 'modules/collections/hooks/useCollectionActionsContextualActions'
 import useCollectionItemContextualActions from 'modules/collections/hooks/useCollectionItemContextualActions'
@@ -22,6 +23,15 @@ import { useDeleteCollection } from 'modules/collections/services/collections'
 import useAddPlaylistToPlaylistsContextualAction from '../../hooks/useAddPlaylistToPlaylistsContextualAction'
 
 vi.mock('common/utils/notifications', () => ({ notify: vi.fn() }))
+
+const mockOpenCreateCollectionModal = vi.fn()
+vi.mock('modules/collections/hooks/useOpenCreateCollectionModal', () => ({
+  default: () => mockOpenCreateCollectionModal,
+}))
+
+// Request given to the creation popup by the last action.
+const getCreateCollectionRequest = (): CreateCollectionRequest =>
+  mockOpenCreateCollectionModal.mock.lastCall?.[0]
 
 const mockDeleteCollection = vi.fn()
 const mockAddTrackItems = vi.fn()
@@ -245,8 +255,9 @@ describe('collections > hooks', () => {
       )
     })
 
-    it('creates a new collection with the entity', () => {
+    it('asks the name of the new collection, then creates it with the entity', async () => {
       const { config, mocks } = createTestAlbumCollectionConfig()
+      mocks.addToCollection.mockResolvedValue({ id: 'new-id' })
       const { result } = renderHook(
         () =>
           useAddToCollectionsContextualAction(
@@ -258,9 +269,21 @@ describe('collections > hooks', () => {
 
       result.current.subActions?.[1].action?.(album)
 
-      expect(mocks.addToCollection).toHaveBeenCalledWith(['album05'], null)
+      expect(mocks.addToCollection).not.toHaveBeenCalled()
+      const request = getCreateCollectionRequest()
+      expect(request.type).toBe('albums')
+      expect(request.initialTitle).toBeUndefined()
+
+      const created = await request.onCreate('My new albums')
+
+      expect(created).toStrictEqual({ id: 'new-id' })
+      expect(mocks.addToCollection).toHaveBeenCalledWith(
+        ['album05'],
+        null,
+        'My new albums'
+      )
       expect(notify).toHaveBeenCalledWith(
-        'notifications.addedToNewCollection {"itemName":"Album 5"}'
+        'notifications.addedToCollection {"itemName":"Album 5","collectionName":"My new albums"}'
       )
     })
   })
@@ -314,7 +337,7 @@ describe('collections > hooks', () => {
       )
     })
 
-    it('duplicates the playlist', () => {
+    it('asks the name of the copy, then duplicates the playlist', async () => {
       const { result } = renderHook(
         () => useAddPlaylistToPlaylistsContextualAction(),
         { wrapper: HookWrapper }
@@ -323,7 +346,20 @@ describe('collections > hooks', () => {
       expect(result.current.subActions?.[1].id).toBe('duplicate-playlist')
       result.current.subActions?.[1].action?.(testPlaylist)
 
-      expect(mockAddTrackItems).toHaveBeenCalledWith(testPlaylist.items, null)
+      expect(mockAddTrackItems).not.toHaveBeenCalled()
+      const request = getCreateCollectionRequest()
+      expect(request.type).toBe('tracks')
+      expect(request.initialTitle).toBe(
+        'collections.playlists.copyOf {"title":"My playlist"}'
+      )
+
+      await request.onCreate('My copy')
+
+      expect(mockAddTrackItems).toHaveBeenCalledWith(
+        testPlaylist.items,
+        null,
+        'My copy'
+      )
     })
   })
 })

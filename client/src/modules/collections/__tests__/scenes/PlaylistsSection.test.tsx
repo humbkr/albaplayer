@@ -1,5 +1,6 @@
 // Load the store before the collections modules to avoid a circular import.
 import { renderWithProviders } from 'common/utils/testing/test-utils'
+import CreateCollectionModalProvider from 'modules/collections/components/CreateCollectionModalProvider'
 import { screen, within } from '@testing-library/react'
 import type { Mock } from 'vitest'
 import { MemoryRouter, Route, Routes } from 'react-router'
@@ -116,15 +117,17 @@ const apiCollections: ApiCollection[] = [
 
 const renderPlaylists = () =>
   renderWithProviders(
-    <MemoryRouter initialEntries={['/collections/playlists']}>
-      <VirtuosoMockContext.Provider
-        value={{ viewportHeight: 500, itemHeight: 50 }}
-      >
-        <Routes>
-          <Route path="/collections/:section" element={<Collections />} />
-        </Routes>
-      </VirtuosoMockContext.Provider>
-    </MemoryRouter>,
+    <CreateCollectionModalProvider>
+      <MemoryRouter initialEntries={['/collections/playlists']}>
+        <VirtuosoMockContext.Provider
+          value={{ viewportHeight: 500, itemHeight: 50 }}
+        >
+          <Routes>
+            <Route path="/collections/:section" element={<Collections />} />
+          </Routes>
+        </VirtuosoMockContext.Provider>
+      </MemoryRouter>
+    </CreateCollectionModalProvider>,
     { preloadedState: { library } }
   )
 

@@ -211,35 +211,10 @@ describe('collection components', () => {
   })
 
   describe('CollectionEditModal', () => {
-    it('creates a collection and selects it', async () => {
-      const { config, mocks } = createTestAlbumCollectionConfig()
-      const onClose = vi.fn()
-      const { user, store } = render(
-        <CollectionEditModal config={config} addMode isOpen onClose={onClose} />
-      )
-
-      await user.type(screen.getByRole('textbox'), 'New albums')
-      await user.click(screen.getByText('common.create'))
-
-      expect(mocks.createCollection).toHaveBeenCalledWith({
-        title: 'New albums',
-        ids: [],
-      })
-      expect(
-        store.getState().collections.selection.albums.currentCollection
-      ).toBe('new-id')
-      expect(onClose).toHaveBeenCalled()
-    })
-
     it('renames the current collection', async () => {
       const { config, mocks } = createTestAlbumCollectionConfig()
       const { user } = render(
-        <CollectionEditModal
-          config={config}
-          addMode={false}
-          isOpen
-          onClose={vi.fn()}
-        />
+        <CollectionEditModal config={config} isOpen onClose={vi.fn()} />
       )
 
       const input = screen.getByRole('textbox')

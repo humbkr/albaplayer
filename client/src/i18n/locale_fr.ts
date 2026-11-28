@@ -58,6 +58,7 @@ const fr: Translation = {
   },
   collections: {
     title: 'Collections',
+    createError: 'Impossible de créer "{{title}}", veuillez réessayer.',
     sort: {
       name: 'nom',
       dateCreated: 'création',
@@ -117,6 +118,7 @@ const fr: Translation = {
       title: 'Playlists',
       empty: "Vous n'avez pas encore de playlist",
       defaultCollectionName: 'Nouvelle playlist',
+      copyOf: 'Copie de {{title}}',
       itemsCount: '{{count}} piste(s)',
       deleteConfirm: 'Etes-vous sûr(e) de vouloir supprimer cette playlist ?',
       deleted: 'Playlist supprimée',
@@ -183,15 +185,12 @@ const fr: Translation = {
     playingNext: '{{itemName}} sera joué après',
     addedToQueue: '{{itemName}} ajouté à la liste de lecture',
     addedToPlaylist: '{{itemName}} ajouté à la playlist {{playlistName}}',
-    addedToNewPlaylist: '{{itemName}} ajouté à une nouvelle playlist',
     playlistDuplicated: 'Playlist dupliquée',
     queueAddedToPlaylist:
       'Liste de lecture ajoutée à la playlist {{playlistName}}',
-    queueAddedToNewPlaylist: 'Liste de lecture ajoutée à une nouvelle playlist',
     removedFromQueue: '{{itemName}} supprimé de la liste de lecture',
     removedFromPlaylist: '{{itemName}} supprimé de la playlist',
     addedToCollection: '{{itemName}} ajouté à la collection {{collectionName}}',
-    addedToNewCollection: '{{itemName}} ajouté à une nouvelle collection',
     removedFromCollection: '{{itemName}} retiré de la collection',
   },
   dashboard: {

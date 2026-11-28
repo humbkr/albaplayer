@@ -25,6 +25,10 @@ export default function ActionsMenu({ isOpen, onClose, items, data }: Props) {
   }
 
   const handleItemClick = (item: ContextualActionsItem<any>) => {
+    if (item.disabled) {
+      return
+    }
+
     if (item.type === 'subMenu') {
       setActiveSubMenu(item)
     } else if (item.type === 'item' && item.action) {
@@ -54,6 +58,8 @@ export default function ActionsMenu({ isOpen, onClose, items, data }: Props) {
             return (
               <MenuItem
                 key={item.id ?? index}
+                $disabled={item.disabled}
+                aria-disabled={item.disabled}
                 onClick={() => handleItemClick(item)}
               >
                 <ItemLabel>{item.label}</ItemLabel>
@@ -118,13 +124,21 @@ const ItemList = styled.ul`
   margin: 0;
   padding: 4px 0;
 `
-const MenuItem = styled.li`
+const MenuItem = styled.li<{ $disabled?: boolean }>`
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 14px 20px;
   cursor: pointer;
   color: ${({ theme }) => theme.colors.textPrimary};
+
+  ${({ $disabled, theme }) =>
+    $disabled &&
+    `
+    cursor: default;
+    pointer-events: none;
+    color: ${theme.colors.disabled};
+  `}
 
   &:active {
     background-color: ${({ theme }) =>

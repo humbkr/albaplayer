@@ -94,6 +94,7 @@ function Modal({
             raised
             onClick={onValidate}
             loading={mainActionLoading}
+            disabled={mainActionLoading}
             testId="modal-validate"
           >
             {mainActionLabel || t('common.validate')}

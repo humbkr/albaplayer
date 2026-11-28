@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useAppSelector } from 'store/hooks'
 import ActionButton from 'common/components/buttons/ActionButton'
 import { useAreCollectionsLoaded } from 'modules/collections/services/collections'
+import useOpenCreateCollectionModal from 'modules/collections/hooks/useOpenCreateCollectionModal'
 import { COLLECTION_PANE } from 'modules/collections/store'
 import { EditCollectionContext } from 'modules/collections/CollectionEditContext'
 import type {
@@ -27,8 +28,9 @@ export default function CollectionSection<TItem extends CollectionItem>({
   config,
 }: Props<TItem>) {
   const { t } = useTranslation()
-  const [modalIsOpen, setModalIsOpen] = useState(false)
-  const [addNewCollection, setAddNewCollection] = useState(false)
+  const [editModalIsOpen, setEditModalIsOpen] = useState(false)
+  const openCreateCollectionModal = useOpenCreateCollectionModal()
+  const createCollection = config.useCreateCollection()
 
   const collections = config.useGetCollections()
   const areCollectionsLoaded = useAreCollectionsLoaded()
@@ -62,19 +64,13 @@ export default function CollectionSection<TItem extends CollectionItem>({
   }
 
   const handleNewCollection = () => {
-    setAddNewCollection(true)
-    setModalIsOpen(true)
+    openCreateCollectionModal({
+      type: config.type,
+      onCreate: (title) => createCollection({ title, ids: [] }),
+    })
   }
 
-  const handleEditCollection = () => {
-    setAddNewCollection(false)
-    setModalIsOpen(true)
-  }
-
-  const handleOnModalClose = () => {
-    setAddNewCollection(false)
-    setModalIsOpen(false)
-  }
+  const handleEditCollection = () => setEditModalIsOpen(true)
 
   return (
     <EditCollectionContext.Provider value={handleEditCollection}>
@@ -107,9 +103,8 @@ export default function CollectionSection<TItem extends CollectionItem>({
       )}
       <CollectionEditModal
         config={config}
-        addMode={addNewCollection}
-        isOpen={modalIsOpen}
-        onClose={handleOnModalClose}
+        isOpen={editModalIsOpen}
+        onClose={() => setEditModalIsOpen(false)}
       />
     </EditCollectionContext.Provider>
   )

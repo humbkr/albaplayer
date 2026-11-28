@@ -4,6 +4,7 @@ import type {
   CollectionConfig,
   CollectionItem,
 } from 'modules/collections/utils/collectionConfigs'
+import useOpenCreateCollectionModal from 'modules/collections/hooks/useOpenCreateCollectionModal'
 
 /**
  * "Add to collection" sub menu for library entities (albums or artists), listing the collections
@@ -19,19 +20,34 @@ export default function useAddToCollectionsContextualAction<
   const { t } = useTranslation()
   const collections = config.useGetCollections()
   const addToCollection = config.useAddToCollection()
+  const openCreateCollectionModal = useOpenCreateCollectionModal()
 
-  const handleAdd = (
-    collectionId: string | null,
-    collectionName: string | null,
-    item: T
-  ) => {
+  const handleAdd = (collectionId: string, collectionName: string, item: T) => {
     addToCollection([item.id], collectionId)
-    const itemName = getItemName(item)
-    if (collectionName) {
-      notify(t('notifications.addedToCollection', { itemName, collectionName }))
-    } else {
-      notify(t('notifications.addedToNewCollection', { itemName }))
-    }
+    notify(
+      t('notifications.addedToCollection', {
+        itemName: getItemName(item),
+        collectionName,
+      })
+    )
+  }
+
+  // Asks the name of the new collection first.
+  const handleAddToNewCollection = (item: T) => {
+    openCreateCollectionModal({
+      type: config.type,
+      onCreate: async (title) => {
+        const created = await addToCollection([item.id], null, title)
+        notify(
+          t('notifications.addedToCollection', {
+            itemName: getItemName(item),
+            collectionName: title,
+          })
+        )
+
+        return created
+      },
+    })
   }
 
   return {
@@ -49,7 +65,7 @@ export default function useAddToCollectionsContextualAction<
         id: `create-new-${config.type}-collection`,
         type: 'item' as ContextualActionsItem['type'],
         label: t(`${config.i18nPrefix}.actions.createNewCollection`),
-        action: (item: T) => handleAdd(null, null, item),
+        action: handleAddToNewCollection,
       },
     ],
   }

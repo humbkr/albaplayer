@@ -8,6 +8,8 @@ import {
 /**
  * Playlist hooks used outside of the collections screens (library browser and queue menus), built
  * on the shared collection services.
+ * Without playlist id, a new playlist is created with the given title (default title if not
+ * provided), and returned.
  */
 
 // Tracks of an album, sorted by disc and track number.
@@ -24,12 +26,12 @@ export function useAddTrackToPlaylist() {
   return ({
     playlistId,
     trackId,
+    title,
   }: {
     playlistId: string | null
     trackId: string
-  }) => {
-    addTracksToCollection([trackId], playlistId)
-  }
+    title?: string
+  }) => addTracksToCollection([trackId], playlistId, title)
 }
 
 /**
@@ -43,15 +45,21 @@ export function useAddAlbumToPlaylist() {
   return ({
     playlistId,
     albumId,
+    title,
   }: {
     playlistId: string | null
     albumId: string
+    title?: string
   }) => {
     const albumTracks = Object.values<Track>(library.tracks).filter(
       (track) => albumId === track.albumId
     )
 
-    addTracksToCollection(getSortedTrackIds(albumTracks), playlistId)
+    return addTracksToCollection(
+      getSortedTrackIds(albumTracks),
+      playlistId,
+      title
+    )
   }
 }
 
@@ -67,16 +75,22 @@ export function useAddAlbumDiscToPlaylist() {
     playlistId,
     albumId,
     disc,
+    title,
   }: {
     playlistId: string | null
     albumId: string
     disc: string
+    title?: string
   }) => {
     const discTracks = Object.values<Track>(library.tracks).filter(
       (track) => albumId === track.albumId && disc === track.disc
     )
 
-    addTracksToCollection(getSortedTrackIds(discTracks), playlistId)
+    return addTracksToCollection(
+      getSortedTrackIds(discTracks),
+      playlistId,
+      title
+    )
   }
 }
 
@@ -91,15 +105,17 @@ export function useAddArtistToPlaylist() {
   return ({
     playlistId,
     artistId,
+    title,
   }: {
     playlistId: string | null
     artistId: string
+    title?: string
   }) => {
     const artistTrackIds = Object.values<Track>(library.tracks)
       .filter((track) => artistId === track.artistId)
       .map((track) => track.id)
 
-    addTracksToCollection(artistTrackIds, playlistId)
+    return addTracksToCollection(artistTrackIds, playlistId, title)
   }
 }
 
@@ -111,9 +127,9 @@ export function useAddCurrentQueueToPlaylist() {
   const addTrackItemsToCollection = useAddTrackItemsToCollection()
   const queue = useAppSelector((state) => state.queue)
 
-  return (playlistId: string | null) => {
+  return (playlistId: string | null, title?: string) => {
     if (queue.items.length === 0) {
-      return
+      return undefined
     }
 
     // Positions are computed when the items are added.
@@ -122,6 +138,6 @@ export function useAddCurrentQueueToPlaylist() {
       position: 0,
     }))
 
-    addTrackItemsToCollection(items, playlistId)
+    return addTrackItemsToCollection(items, playlistId, title)
   }
 }

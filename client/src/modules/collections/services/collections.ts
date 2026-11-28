@@ -221,26 +221,39 @@ function useAddItemsToCollection<TItem extends PositionedItem>(
   const [createCollection] = useCreateCollectionMutation()
   const [updateCollection] = useUpdateCollectionMutation()
 
-  return (newItems: TItem[], collectionId: string | null) => {
+  /**
+   * Returns the created collection when a new one is created.
+   */
+  return (
+    newItems: TItem[],
+    collectionId: string | null,
+    // Title of the new collection, the type default title if not provided.
+    title?: string
+  ): Promise<ApiCollection> | undefined => {
     const collection = getCollection(collectionId)
     // Unknown collection (stale id or collections not loaded yet): don't create a new one.
     if (collectionId !== null && !collection) {
-      return
+      return undefined
     }
 
     const items = computePositions([...(collection?.items ?? []), ...newItems])
 
-    const apiCollection = {
-      type: config.type,
-      title: collection?.title || t(config.defaultTitleKey),
-      items: JSON.stringify(items),
+    if (collection) {
+      updateCollection({
+        id: collection.id,
+        type: config.type,
+        title: collection.title,
+        items: JSON.stringify(items),
+      })
+
+      return undefined
     }
 
-    if (collection) {
-      updateCollection({ ...apiCollection, id: collection.id })
-    } else {
-      createCollection(apiCollection)
-    }
+    return createCollection({
+      type: config.type,
+      title: title || t(config.defaultTitleKey),
+      items: JSON.stringify(items),
+    }).unwrap()
   }
 }
 
@@ -256,7 +269,8 @@ function useAddToCollection<TItem extends PositionedItem>(
   const getCollection = useGetCollection(config)
   const addItems = useAddItemsToCollection(config)
 
-  return (ids: string[], collectionId: string | null) => {
+  // Same parameters and return value as useAddItemsToCollection, with entity ids.
+  return (ids: string[], collectionId: string | null, title?: string) => {
     const collection = getCollection(collectionId)
     const existingIds = new Set(collection?.items.map(config.getItemId) ?? [])
     const newItems: TItem[] = []
@@ -273,7 +287,7 @@ function useAddToCollection<TItem extends PositionedItem>(
       }
     })
 
-    addItems(newItems, collectionId)
+    return addItems(newItems, collectionId, title)
   }
 }
 

@@ -3,6 +3,7 @@ import {
   testAlbumCollection,
 } from 'modules/collections/__tests__/collectionTestUtils'
 import { renderWithProviders } from 'common/utils/testing/test-utils'
+import CreateCollectionModalProvider from 'modules/collections/components/CreateCollectionModalProvider'
 import { screen } from '@testing-library/react'
 import type { Mock } from 'vitest'
 import { MemoryRouter } from 'react-router'
@@ -19,13 +20,15 @@ const renderSection = (collections: AlbumCollection[]) => {
   const { config } = createTestAlbumCollectionConfig(collections)
 
   return renderWithProviders(
-    <MemoryRouter>
-      <VirtuosoMockContext.Provider
-        value={{ viewportHeight: 500, itemHeight: 50 }}
-      >
-        <CollectionSection config={config} />
-      </VirtuosoMockContext.Provider>
-    </MemoryRouter>
+    <CreateCollectionModalProvider>
+      <MemoryRouter>
+        <VirtuosoMockContext.Provider
+          value={{ viewportHeight: 500, itemHeight: 50 }}
+        >
+          <CollectionSection config={config} />
+        </VirtuosoMockContext.Provider>
+      </MemoryRouter>
+    </CreateCollectionModalProvider>
   )
 }
 

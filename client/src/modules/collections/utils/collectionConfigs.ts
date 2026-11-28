@@ -102,7 +102,12 @@ export type CollectionConfig<TItem extends CollectionItem> = {
     title: string
     ids: string[]
   }) => Promise<ApiCollection>
-  useAddToCollection: () => (ids: string[], collectionId: string | null) => void
+  // Without collection id, creates a new collection with the given title and returns it.
+  useAddToCollection: () => (
+    ids: string[],
+    collectionId: string | null,
+    title?: string
+  ) => Promise<ApiCollection> | undefined
   useRemoveFromCollection: () => (
     positions: number[],
     collectionId: string

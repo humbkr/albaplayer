@@ -1,10 +1,8 @@
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import Modal from 'common/components/layout/Modal'
-import { useAppDispatch } from 'store/hooks'
 import type { CollectionEditFormData } from 'modules/collections/components/CollectionEditForm'
 import CollectionEditForm from 'modules/collections/components/CollectionEditForm'
-import { selectCollection } from 'modules/collections/store'
 import type {
   CollectionConfig,
   CollectionItem,
@@ -12,20 +10,20 @@ import type {
 
 type Props<TItem extends CollectionItem> = {
   config: CollectionConfig<TItem>
-  addMode: boolean
   isOpen: boolean
   onClose: () => void
 }
 
+/**
+ * Popup renaming the current collection. New collections are created with
+ * CreateCollectionModalProvider.
+ */
 function CollectionEditModal<TItem extends CollectionItem>({
   config,
-  addMode,
   isOpen,
   onClose,
 }: Props<TItem>) {
   const { t } = useTranslation()
-  const dispatch = useAppDispatch()
-  const createCollection = config.useCreateCollection()
   const updateInfo = config.useUpdateCollectionInfo()
 
   const collection = config.useGetCurrentCollection()
@@ -38,29 +36,13 @@ function CollectionEditModal<TItem extends CollectionItem>({
     )
   }
 
-  const onSubmit = async (data: CollectionEditFormData) => {
-    if (!addMode && collection) {
+  const onSubmit = (data: CollectionEditFormData) => {
+    if (collection) {
       updateInfo({ ...collection, title: data.title })
-    } else {
-      const created = await createCollection({ title: data.title, ids: [] })
-      if (created?.id) {
-        dispatch(
-          selectCollection({
-            type: config.type,
-            collectionId: created.id,
-          })
-        )
-      }
     }
 
     onClose()
   }
-
-  const isEditMode = !addMode && !!collection
-  const title = isEditMode
-    ? t(`${config.i18nPrefix}.actions.editCollection`)
-    : t(`${config.i18nPrefix}.actions.createANewCollection`)
-  const actionLabel = isEditMode ? t('common.edit') : t('common.create')
 
   return (
     <Modal
@@ -68,13 +50,13 @@ function CollectionEditModal<TItem extends CollectionItem>({
       isOpen={isOpen}
       onClose={onClose}
       onValidate={onValidate}
-      title={title}
+      title={t(`${config.i18nPrefix}.actions.editCollection`)}
       cancelActionLabel={t('common.cancel')}
-      mainActionLabel={actionLabel}
+      mainActionLabel={t('common.edit')}
     >
       <CollectionEditForm
         formRef={formRef}
-        collection={addMode ? undefined : collection}
+        collection={collection}
         onSubmit={onSubmit}
       />
     </Modal>

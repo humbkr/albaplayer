@@ -13,6 +13,7 @@ import isPropValid from '@emotion/is-prop-valid'
 import DesktopLayout from 'common/components/layout/Layout'
 import MobileLayout from 'common/components/layout/Layout.mobile'
 import { isMobileBrowser } from 'common/utils/isMobileBrowser'
+import CreateCollectionModalProvider from 'modules/collections/components/CreateCollectionModalProvider'
 import info from '../package.json'
 import 'react-contexify/ReactContexify.css'
 
@@ -33,7 +34,9 @@ function AlbaApp() {
       >
         <ThemeProvider theme={theme?.config}>
           <GlobalStyle />
-          {isMobile ? <MobileLayout /> : <DesktopLayout />}
+          <CreateCollectionModalProvider>
+            {isMobile ? <MobileLayout /> : <DesktopLayout />}
+          </CreateCollectionModalProvider>
           <NotificationsContainer />
         </ThemeProvider>
       </StyleSheetManager>
