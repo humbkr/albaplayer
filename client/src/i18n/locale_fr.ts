@@ -56,6 +56,12 @@ const fr: Translation = {
   },
   collections: {
     title: 'Collections',
+    albums: {
+      defaultCollectionName: "Nouvelle collection d'albums",
+    },
+    artists: {
+      defaultCollectionName: "Nouvelle collection d'artistes",
+    },
     playlists: {
       form: {
         title: 'Titre',

@@ -1,6 +1,10 @@
 import type { LibraryStateType } from 'modules/library/store'
 import { libraryInitialState } from 'modules/library/store'
-import { findSimilarTracks } from 'modules/collections/utils/playlistCare'
+import {
+  findSimilarAlbums,
+  findSimilarArtists,
+  findSimilarTracks,
+} from 'modules/collections/utils/collectionCare'
 
 vi.mock('modules/library/api', () => ({
   libraryAPI: {
@@ -191,7 +195,7 @@ const mockLibraryState: LibraryStateType = {
   },
 }
 
-describe('playlistCare', () => {
+describe('collectionCare', () => {
   describe('findSimilarTracks', () => {
     it('should find only one track when only one track is a direct match', () => {
       const toSearch: Track = {
@@ -432,6 +436,112 @@ describe('playlistCare', () => {
       const result = findSimilarTracks(toSearch, mockLibraryState)
       expectTypeOf(result).toBeArray()
       expect(result.length).toBe(0)
+    })
+  })
+})
+
+describe('collectionCare > albums and artists', () => {
+  // Library containing two albums with the same title from different artists.
+  const libraryWithDuplicates: LibraryStateType = {
+    ...mockLibraryState,
+    albums: {
+      ...mockLibraryState.albums,
+      4: {
+        id: '4',
+        title: 'Album from artist 1',
+        year: '2010',
+        artistId: '2',
+        dateAdded: 1614682652,
+      },
+    },
+  }
+
+  describe('findSimilarAlbums', () => {
+    it('should find the album when only one album has the same title', () => {
+      const toSearch: CollectionAlbum = {
+        id: '99',
+        title: 'compilation 1',
+        year: '1992',
+        dateAdded: 0,
+      }
+
+      expect(findSimilarAlbums(toSearch, mockLibraryState)).toStrictEqual([
+        mockLibraryState.albums[3],
+      ])
+    })
+
+    it('should use the artist name when several albums have the same title', () => {
+      const toSearch: CollectionAlbum = {
+        id: '99',
+        title: 'Album from artist 1',
+        year: '2010',
+        dateAdded: 0,
+        artist: { id: '98', name: 'artist 2' },
+      }
+
+      expect(findSimilarAlbums(toSearch, libraryWithDuplicates)).toStrictEqual([
+        libraryWithDuplicates.albums[4],
+      ])
+    })
+
+    it('should return all albums with the same title when the artist does not help', () => {
+      const toSearch: CollectionAlbum = {
+        id: '99',
+        title: 'Album from artist 1',
+        year: '2010',
+        dateAdded: 0,
+      }
+
+      expect(findSimilarAlbums(toSearch, libraryWithDuplicates)).toStrictEqual([
+        libraryWithDuplicates.albums[1],
+        libraryWithDuplicates.albums[4],
+      ])
+    })
+
+    it('should not match an album without artist on a missing library artist', () => {
+      const library: LibraryStateType = {
+        ...libraryWithDuplicates,
+        albums: {
+          ...libraryWithDuplicates.albums,
+          4: { ...libraryWithDuplicates.albums[4], artistId: 'unknown' },
+        },
+      }
+      const toSearch: CollectionAlbum = {
+        id: '99',
+        title: 'Album from artist 1',
+        year: '2010',
+        dateAdded: 0,
+      }
+
+      expect(findSimilarAlbums(toSearch, library)).toStrictEqual([
+        library.albums[1],
+        library.albums[4],
+      ])
+    })
+
+    it('should find no album when no album matches', () => {
+      const toSearch: CollectionAlbum = {
+        id: '99',
+        title: 'Non existent album',
+        year: '',
+        dateAdded: 0,
+      }
+
+      expect(findSimilarAlbums(toSearch, mockLibraryState)).toStrictEqual([])
+    })
+  })
+
+  describe('findSimilarArtists', () => {
+    it('should find the artists with the same name', () => {
+      expect(
+        findSimilarArtists({ id: '99', name: 'ARTIST 2' }, mockLibraryState)
+      ).toStrictEqual([mockLibraryState.artists[2]])
+    })
+
+    it('should find no artist when no artist matches', () => {
+      expect(
+        findSimilarArtists({ id: '99', name: 'Unknown' }, mockLibraryState)
+      ).toStrictEqual([])
     })
   })
 })

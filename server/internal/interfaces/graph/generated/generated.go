@@ -67,12 +67,13 @@ type ComplexityRoot struct {
 	}
 
 	Collection struct {
-		DateAdded func(childComplexity int) int
-		ID        func(childComplexity int) int
-		Items     func(childComplexity int) int
-		Title     func(childComplexity int) int
-		Type      func(childComplexity int) int
-		UserId    func(childComplexity int) int
+		DateAdded    func(childComplexity int) int
+		DateModified func(childComplexity int) int
+		ID           func(childComplexity int) int
+		Items        func(childComplexity int) int
+		Title        func(childComplexity int) int
+		Type         func(childComplexity int) int
+		UserId       func(childComplexity int) int
 	}
 
 	LibraryUpdateState struct {
@@ -298,6 +299,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.Collection.DateAdded(childComplexity), true
+
+	case "Collection.dateModified":
+		if e.complexity.Collection.DateModified == nil {
+			break
+		}
+
+		return e.complexity.Collection.DateModified(childComplexity), true
 
 	case "Collection.id":
 		if e.complexity.Collection.ID == nil {
@@ -932,6 +940,7 @@ type Collection {
     title: String!
     items: String
     dateAdded: Int
+    dateModified: Int
 }
 
 type Variable {
@@ -2067,6 +2076,47 @@ func (ec *executionContext) fieldContext_Collection_dateAdded(ctx context.Contex
 	return fc, nil
 }
 
+func (ec *executionContext) _Collection_dateModified(ctx context.Context, field graphql.CollectedField, obj *model.Collection) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Collection_dateModified(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.DateModified, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*int64)
+	fc.Result = res
+	return ec.marshalOInt2ᚖint64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Collection_dateModified(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Collection",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _LibraryUpdateState_tracksNumber(ctx context.Context, field graphql.CollectedField, obj *model.LibraryUpdateState) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_LibraryUpdateState_tracksNumber(ctx, field)
 	if err != nil {
@@ -2547,6 +2597,8 @@ func (ec *executionContext) fieldContext_Mutation_createCollection(ctx context.C
 				return ec.fieldContext_Collection_items(ctx, field)
 			case "dateAdded":
 				return ec.fieldContext_Collection_dateAdded(ctx, field)
+			case "dateModified":
+				return ec.fieldContext_Collection_dateModified(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type Collection", field.Name)
 		},
@@ -2616,6 +2668,8 @@ func (ec *executionContext) fieldContext_Mutation_updateCollection(ctx context.C
 				return ec.fieldContext_Collection_items(ctx, field)
 			case "dateAdded":
 				return ec.fieldContext_Collection_dateAdded(ctx, field)
+			case "dateModified":
+				return ec.fieldContext_Collection_dateModified(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type Collection", field.Name)
 		},
@@ -2975,6 +3029,8 @@ func (ec *executionContext) fieldContext_Query_collection(ctx context.Context, f
 				return ec.fieldContext_Collection_items(ctx, field)
 			case "dateAdded":
 				return ec.fieldContext_Collection_dateAdded(ctx, field)
+			case "dateModified":
+				return ec.fieldContext_Collection_dateModified(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type Collection", field.Name)
 		},
@@ -3041,6 +3097,8 @@ func (ec *executionContext) fieldContext_Query_collections(ctx context.Context, 
 				return ec.fieldContext_Collection_items(ctx, field)
 			case "dateAdded":
 				return ec.fieldContext_Collection_dateAdded(ctx, field)
+			case "dateModified":
+				return ec.fieldContext_Collection_dateModified(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type Collection", field.Name)
 		},
@@ -7089,6 +7147,8 @@ func (ec *executionContext) _Collection(ctx context.Context, sel ast.SelectionSe
 			out.Values[i] = ec._Collection_items(ctx, field, obj)
 		case "dateAdded":
 			out.Values[i] = ec._Collection_dateAdded(ctx, field, obj)
+		case "dateModified":
+			out.Values[i] = ec._Collection_dateModified(ctx, field, obj)
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}

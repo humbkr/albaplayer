@@ -102,3 +102,66 @@ export const findSimilarTracks = (
 
   return trackNameMatches
 }
+
+/**
+ * Given an album stored in a collection, tries to find the most similar albums in the library based
+ * on album title and artist name.
+ *
+ * Used to fix de-synchronised album collections, ie collections containing albums that have
+ * changed id since they were added to that collection (after a library reset for example).
+ *
+ * @param album CollectionAlbum
+ *   The album to find similar albums to.
+ * @param library LibraryStateType
+ *   Library state.
+ *
+ * @return Album[]
+ *   Albums that matched the original album data.
+ */
+export const findSimilarAlbums = (
+  album: CollectionAlbum,
+  library: LibraryStateType
+): Album[] => {
+  const albumTitleMatches = Object.values(library.albums).filter(
+    (item) => item.title.toLowerCase() === album.title.toLowerCase()
+  )
+
+  const artistName = album.artist?.name.toLowerCase()
+  if (albumTitleMatches.length <= 1 || !artistName) {
+    return albumTitleMatches
+  }
+
+  // Several albums share this title, try to filter by artist name.
+  const albumTitleAndArtistNameMatches = albumTitleMatches.filter(
+    (item) =>
+      item.artistId &&
+      library.artists[item.artistId]?.name.toLowerCase() === artistName
+  )
+
+  return albumTitleAndArtistNameMatches.length > 0
+    ? albumTitleAndArtistNameMatches
+    : albumTitleMatches
+}
+
+/**
+ * Given an artist stored in a collection, tries to find the most similar artists in the library
+ * based on the artist name.
+ *
+ * Used to fix de-synchronised artist collections, ie collections containing artists that have
+ * changed id since they were added to that collection (after a library reset for example).
+ *
+ * @param artist CollectionArtist
+ *   The artist to find similar artists to.
+ * @param library LibraryStateType
+ *   Library state.
+ *
+ * @return Artist[]
+ *   Artists that matched the original artist data.
+ */
+export const findSimilarArtists = (
+  artist: CollectionArtist,
+  library: LibraryStateType
+): Artist[] =>
+  Object.values(library.artists).filter(
+    (item) => item.name.toLowerCase() === artist.name.toLowerCase()
+  )

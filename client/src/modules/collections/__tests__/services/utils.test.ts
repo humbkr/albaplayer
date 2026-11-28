@@ -1,5 +1,7 @@
 import {
   convertAPICollectionToAppPlaylist,
+  toCollectionAlbum,
+  toCollectionArtist,
   transformCollectionsResponse,
 } from 'modules/collections/services/utils'
 import { COLLECTION_TYPE } from 'modules/collections/utils/constants'
@@ -184,6 +186,138 @@ describe('modules > collections > services > utils', () => {
             items: mockitems,
           },
         ],
+        albums: [
+          {
+            id: '42',
+            title: 'albums 1',
+            dateCreated: 1709394143,
+            dateModified: 1709394164,
+            items: [],
+          },
+        ],
+        artists: [
+          {
+            id: '23',
+            title: 'artists 1',
+            dateCreated: 1709394112,
+            dateModified: 1709394123,
+            items: [],
+          },
+        ],
+      })
+    })
+
+    it('should parse album and artist collection items and sort collections by title', () => {
+      const albumItems = [
+        {
+          album: {
+            id: '2',
+            title: 'From Dawn...',
+            year: '',
+            artistId: '3',
+            dateAdded: 1708682679,
+            artist: { id: '3', name: 'Dirty Greed' },
+          },
+          position: 1,
+        },
+      ]
+      const artistItems = [
+        { artist: { id: '3', name: 'Dirty Greed' }, position: 1 },
+      ]
+
+      const result = transformCollectionsResponse({
+        collections: [
+          {
+            id: '2',
+            type: COLLECTION_TYPE.albums,
+            title: 'B albums',
+            items: JSON.stringify(albumItems),
+            dateAdded: 0,
+            dateModified: 0,
+          },
+          {
+            id: '1',
+            type: COLLECTION_TYPE.albums,
+            title: 'A albums',
+            items: '[]',
+            dateAdded: 0,
+            dateModified: 0,
+          },
+          {
+            id: '3',
+            type: COLLECTION_TYPE.artists,
+            title: 'Artists',
+            items: JSON.stringify(artistItems),
+            dateAdded: 0,
+            dateModified: 0,
+          },
+        ],
+      })
+
+      expect(result.playlists).toStrictEqual([])
+      expect(result.albums.map((collection) => collection.id)).toStrictEqual([
+        '1',
+        '2',
+      ])
+      expect(result.albums[1].items).toStrictEqual(albumItems)
+      expect(result.artists[0].items).toStrictEqual(artistItems)
+    })
+  })
+
+  describe('toCollectionAlbum', () => {
+    it('should strip the album tracks and keep only the artist id and name', () => {
+      const album: Album = {
+        id: '2',
+        title: 'From Dawn...',
+        year: '2010',
+        artistId: '3',
+        cover: '/covers/2',
+        dateAdded: 1708682679,
+        tracks: [{ id: '12', title: "No Man's Land", src: '/stream/12' }],
+      }
+      const artist: Artist = {
+        id: '3',
+        name: 'Dirty Greed',
+        dateAdded: 1708682679,
+        albums: [album],
+      }
+
+      expect(toCollectionAlbum(album, artist)).toStrictEqual({
+        id: '2',
+        title: 'From Dawn...',
+        year: '2010',
+        artistId: '3',
+        cover: '/covers/2',
+        dateAdded: 1708682679,
+        artist: { id: '3', name: 'Dirty Greed' },
+      })
+    })
+
+    it('should have no artist if none is provided', () => {
+      const album: Album = {
+        id: '2',
+        title: 'From Dawn...',
+        year: '',
+        dateAdded: 0,
+      }
+
+      expect(toCollectionAlbum(album).artist).toBeUndefined()
+    })
+  })
+
+  describe('toCollectionArtist', () => {
+    it('should strip the artist albums', () => {
+      const artist: Artist = {
+        id: '3',
+        name: 'Dirty Greed',
+        dateAdded: 1708682679,
+        albums: [{ id: '2', title: 'From Dawn...', year: '', dateAdded: 0 }],
+      }
+
+      expect(toCollectionArtist(artist)).toStrictEqual({
+        id: '3',
+        name: 'Dirty Greed',
+        dateAdded: 1708682679,
       })
     })
   })

@@ -66,6 +66,22 @@ func (suite *CollectionRepoTestSuite) TestGetAll() {
 		assert.NotEmpty(suite.T(), item.Title)
 		assert.NotEmpty(suite.T(), item.Items)
 	}
+
+	// Test to get collections of type 'albums' and 'artists'.
+	albumCollections, err := suite.CollectionRepository.GetAll("albums", 1)
+	assert.Nil(suite.T(), err)
+	assert.Equal(suite.T(), 1, len(albumCollections))
+	assert.Equal(suite.T(), "Albums user 1 - 1", albumCollections[0].Title)
+
+	artistCollections, err := suite.CollectionRepository.GetAll("artists", 1)
+	assert.Nil(suite.T(), err)
+	assert.Equal(suite.T(), 1, len(artistCollections))
+	assert.Equal(suite.T(), "Artists user 1 - 1", artistCollections[0].Title)
+
+	// Test that collections of other users are not returned.
+	otherUserAlbumCollections, err := suite.CollectionRepository.GetAll("albums", 2)
+	assert.Nil(suite.T(), err)
+	assert.Empty(suite.T(), otherUserAlbumCollections)
 }
 
 func (suite *CollectionRepoTestSuite) TestGetMultiple() {
@@ -96,12 +112,16 @@ func (suite *CollectionRepoTestSuite) TestSave() {
 
 	insertedNewItem, errInsert := suite.CollectionRepository.Get(newItem.Id)
 	assert.Nil(suite.T(), errInsert)
+	assert.NotEmpty(suite.T(), insertedNewItem.Date)
+	assert.Equal(suite.T(), insertedNewItem.Date, insertedNewItem.DateModified)
 	assert.Equal(suite.T(), newItem.Id, insertedNewItem.Id)
 	assert.Equal(suite.T(), "tracks", insertedNewItem.Type)
 	assert.Equal(suite.T(), "Insert new collection test", insertedNewItem.Title)
 	assert.Equal(suite.T(), "a list of items", insertedNewItem.Items)
 
 	// Test to update the collection.
+	// Backdate the modification date to check it is refreshed on update.
+	insertedNewItem.DateModified = 0
 	insertedNewItem.Type = "albums"
 	insertedNewItem.Title = "Update collection test"
 	insertedNewItem.Items = "a new list of items"
@@ -115,6 +135,8 @@ func (suite *CollectionRepoTestSuite) TestSave() {
 	assert.Equal(suite.T(), "albums", updatedCollection.Type)
 	assert.Equal(suite.T(), "Update collection test", updatedCollection.Title)
 	assert.Equal(suite.T(), "a new list of items", updatedCollection.Items)
+	assert.NotEmpty(suite.T(), updatedCollection.DateModified)
+	assert.Equal(suite.T(), insertedNewItem.Date, updatedCollection.Date)
 
 	// Test to insert a new collection with a pre-populated albumId (= update a non existent album).
 	// Note: it seems gorp.Dbmap.Update() fails silently.

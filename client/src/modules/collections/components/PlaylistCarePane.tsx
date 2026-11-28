@@ -13,7 +13,7 @@ import {
   useGetCurrentPlaylist,
   useUpdatePlaylistItems,
 } from 'modules/collections/services/services'
-import { findSimilarTracks } from '../utils/playlistCare'
+import { findSimilarTracks } from '../utils/collectionCare'
 
 function PlaylistsCarePane() {
   const { t } = useTranslation()
