@@ -1,19 +1,17 @@
 import { useTranslation } from 'react-i18next'
 import { notify } from 'common/utils/notifications'
 import type {
-  LibraryCollectionConfig,
-  LibraryCollectionItem,
-} from 'modules/collections/utils/libraryCollectionConfigs'
-import { getExtraCollectionActionsHook } from 'modules/collections/utils/libraryCollectionConfigs'
+  CollectionConfig,
+  CollectionItem,
+} from 'modules/collections/utils/collectionConfigs'
+import { getExtraCollectionActionsHook } from 'modules/collections/utils/collectionConfigs'
 
 /**
- * Actions of a collection in the album or artist collections list.
+ * Actions of a collection in the collections list.
  */
 export default function useCollectionContextualActions<
-  TItem extends LibraryCollectionItem,
->(
-  config: LibraryCollectionConfig<TItem>
-): ContextualActionsItem<LibraryCollection<TItem>>[] {
+  TItem extends CollectionItem,
+>(config: CollectionConfig<TItem>): ContextualActionsItem<Collection<TItem>>[] {
   const { t } = useTranslation()
 
   const playCollection = config.usePlayCollection()
@@ -22,21 +20,18 @@ export default function useCollectionContextualActions<
   const useExtraCollectionActions = getExtraCollectionActionsHook(config)
   const extraActions = useExtraCollectionActions()
 
-  const handlePlay: ContextualAction<LibraryCollection<TItem>> = ({
-    id,
-    title,
-  }) => {
+  const handlePlay: ContextualAction<Collection<TItem>> = ({ id, title }) => {
     playCollection(id)
     notify(t('notifications.nowPlaying', { itemName: title }))
   }
-  const handlePlayAfterCurrent: ContextualAction<LibraryCollection<TItem>> = ({
+  const handlePlayAfterCurrent: ContextualAction<Collection<TItem>> = ({
     id,
     title,
   }) => {
     playCollectionAfterCurrent(id)
     notify(t('notifications.playingNext', { itemName: title }))
   }
-  const handleAddToQueue: ContextualAction<LibraryCollection<TItem>> = ({
+  const handleAddToQueue: ContextualAction<Collection<TItem>> = ({
     id,
     title,
   }) => {

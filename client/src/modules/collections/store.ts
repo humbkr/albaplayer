@@ -13,12 +13,12 @@ export enum COLLECTION_SECTION {
   playlists = 'playlists',
 }
 
-export type LibraryCollectionType =
+export type CollectionType =
   | COLLECTION_TYPE.tracks
   | COLLECTION_TYPE.albums
   | COLLECTION_TYPE.artists
 
-export type LibraryCollectionSelection = {
+export type CollectionSelection = {
   currentCollection: string
   currentPane: COLLECTION_PANE
   currentItem?: {
@@ -27,16 +27,16 @@ export type LibraryCollectionSelection = {
   }
 }
 
-export type PlaylistsStateType = {
+export type CollectionsStateType = {
   // Last section opened in the collections screen.
   currentSection: COLLECTION_SECTION
   // Selected collection of each type, and selected item in each.
-  libraryCollections: Record<LibraryCollectionType, LibraryCollectionSelection>
+  selection: Record<CollectionType, CollectionSelection>
 }
 
-export const playlistsInitialState: PlaylistsStateType = {
+export const collectionsInitialState: CollectionsStateType = {
   currentSection: COLLECTION_SECTION.playlists,
-  libraryCollections: {
+  selection: {
     [COLLECTION_TYPE.tracks]: {
       currentCollection: '',
       currentPane: COLLECTION_PANE.detail,
@@ -52,45 +52,44 @@ export const playlistsInitialState: PlaylistsStateType = {
   },
 }
 
-export const playlistSlice = createAppSlice({
-  name: 'playlist',
-  initialState: playlistsInitialState,
+export const collectionsSlice = createAppSlice({
+  name: 'collections',
+  initialState: collectionsInitialState,
   reducers: {
-    collectionsSelectSection(state, action: PayloadAction<COLLECTION_SECTION>) {
+    selectCollectionsSection(state, action: PayloadAction<COLLECTION_SECTION>) {
       state.currentSection = action.payload
     },
-    libraryCollectionSelectCollection(
+    selectCollection(
       state,
       action: PayloadAction<{
-        type: LibraryCollectionType
+        type: CollectionType
         collectionId: string
       }>
     ) {
-      state.libraryCollections[action.payload.type] = {
+      state.selection[action.payload.type] = {
         currentCollection: action.payload.collectionId,
         currentItem: undefined,
         currentPane: COLLECTION_PANE.detail,
       }
     },
-    libraryCollectionChangePane(
+    changeCollectionPane(
       state,
       action: PayloadAction<{
-        type: LibraryCollectionType
+        type: CollectionType
         pane: COLLECTION_PANE
       }>
     ) {
-      state.libraryCollections[action.payload.type].currentPane =
-        action.payload.pane
+      state.selection[action.payload.type].currentPane = action.payload.pane
     },
-    libraryCollectionSelectItem(
+    selectCollectionItem(
       state,
       action: PayloadAction<{
-        type: LibraryCollectionType
+        type: CollectionType
         itemId: string
         position: number
       }>
     ) {
-      state.libraryCollections[action.payload.type].currentItem = {
+      state.selection[action.payload.type].currentItem = {
         id: action.payload.itemId,
         position: action.payload.position,
       }
@@ -99,8 +98,8 @@ export const playlistSlice = createAppSlice({
 })
 
 export const {
-  collectionsSelectSection,
-  libraryCollectionSelectCollection,
-  libraryCollectionSelectItem,
-  libraryCollectionChangePane,
-} = playlistSlice.actions
+  selectCollectionsSection,
+  selectCollection,
+  selectCollectionItem,
+  changeCollectionPane,
+} = collectionsSlice.actions

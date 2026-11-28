@@ -3,7 +3,7 @@ import { immutableNestedSort } from 'common/utils/utils'
 
 export const convertAPICollectionToAppCollection = <TItem>(
   apiCollection: ApiCollection
-): LibraryCollection<TItem> => ({
+): Collection<TItem> => ({
   id: apiCollection.id,
   title: apiCollection.title,
   dateCreated: apiCollection.dateAdded || 0,

@@ -4,16 +4,16 @@ import { useFindAllByArtist, useFindAllOnAlbum } from 'modules/browser/services'
 import useAddToPlaylistsContextualAction from 'modules/collections/hooks/useAddToPlaylistsContextualAction'
 import { COLLECTION_TYPE } from 'modules/collections/utils/constants'
 import type {
-  LibraryCollectionConfig,
-  LibraryCollectionItem,
-} from 'modules/collections/utils/libraryCollectionConfigs'
+  CollectionConfig,
+  CollectionItem,
+} from 'modules/collections/utils/collectionConfigs'
 
 /**
- * Actions of an item (album or artist) of an album or artist collection.
+ * Actions of an item (track, album or artist) of a collection.
  */
 export default function useCollectionItemContextualActions<
-  TItem extends LibraryCollectionItem,
->(config: LibraryCollectionConfig<TItem>): ContextualActionsItem<TItem>[] {
+  TItem extends CollectionItem,
+>(config: CollectionConfig<TItem>): ContextualActionsItem<TItem>[] {
   const { t } = useTranslation()
 
   const collection = config.useGetCurrentCollection()

@@ -3,7 +3,7 @@ import { immutableSortTracks } from 'common/utils/utils'
 import {
   useAddTrackItemsToCollection,
   useAddTracksToCollection,
-} from './libraryCollections'
+} from './collections'
 
 /**
  * Playlist hooks used outside of the collections screens (library browser and queue menus), built

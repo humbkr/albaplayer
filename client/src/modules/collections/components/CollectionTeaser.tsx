@@ -10,19 +10,19 @@ import { useAppSelector } from 'store/hooks'
 import useCollectionContextualActions from 'modules/collections/hooks/useCollectionContextualActions'
 import { selectUserConfig } from 'modules/settings/userConfig'
 import type {
-  LibraryCollectionConfig,
-  LibraryCollectionItem,
-} from 'modules/collections/utils/libraryCollectionConfigs'
-import { getLibraryCollectionMenuId } from 'modules/collections/utils/libraryCollectionConfigs'
+  CollectionConfig,
+  CollectionItem,
+} from 'modules/collections/utils/collectionConfigs'
+import { getCollectionMenuId } from 'modules/collections/utils/collectionConfigs'
 
-type Props<TItem extends LibraryCollectionItem> = {
-  config: LibraryCollectionConfig<TItem>
-  item: LibraryCollection<TItem>
+type Props<TItem extends CollectionItem> = {
+  config: CollectionConfig<TItem>
+  item: Collection<TItem>
   index: number
   onContextMenu: (itemId: string, index: number) => void
 }
 
-function LibraryCollectionTeaser<TItem extends LibraryCollectionItem>({
+function CollectionTeaser<TItem extends CollectionItem>({
   config,
   item,
   index,
@@ -62,7 +62,7 @@ function LibraryCollectionTeaser<TItem extends LibraryCollectionItem>({
     e.preventDefault()
     onContextMenu(item.id, index)
     contextMenu.show({
-      id: getLibraryCollectionMenuId(config.type, 'collection'),
+      id: getCollectionMenuId(config.type, 'collection'),
       event: e,
       props: {
         data: item,
@@ -87,7 +87,7 @@ function LibraryCollectionTeaser<TItem extends LibraryCollectionItem>({
   )
 }
 
-export default LibraryCollectionTeaser
+export default CollectionTeaser
 
 const Wrapper = styled.div`
   display: flex;

@@ -14,13 +14,13 @@ import { useAppSelector } from 'store/hooks'
 import useCollectionItemContextualActions from 'modules/collections/hooks/useCollectionItemContextualActions'
 import { selectUserConfig } from 'modules/settings/userConfig'
 import type {
-  LibraryCollectionConfig,
-  LibraryCollectionItem,
-} from 'modules/collections/utils/libraryCollectionConfigs'
-import { getLibraryCollectionMenuId } from 'modules/collections/utils/libraryCollectionConfigs'
+  CollectionConfig,
+  CollectionItem,
+} from 'modules/collections/utils/collectionConfigs'
+import { getCollectionMenuId } from 'modules/collections/utils/collectionConfigs'
 
-type Props<TItem extends LibraryCollectionItem> = {
-  config: LibraryCollectionConfig<TItem>
+type Props<TItem extends CollectionItem> = {
+  config: CollectionConfig<TItem>
   item: TItem
   selected?: boolean
   handleRemoveItem: (position: number) => void
@@ -28,7 +28,7 @@ type Props<TItem extends LibraryCollectionItem> = {
   dragHandleProps?: DraggableProvidedDragHandleProps | null
 }
 
-function LibraryCollectionItemComponent<TItem extends LibraryCollectionItem>({
+function CollectionItemComponent<TItem extends CollectionItem>({
   config,
   item,
   selected = false,
@@ -72,7 +72,7 @@ function LibraryCollectionItemComponent<TItem extends LibraryCollectionItem>({
     e.preventDefault()
     onContextMenu()
     contextMenu.show({
-      id: getLibraryCollectionMenuId(config.type, 'item'),
+      id: getCollectionMenuId(config.type, 'item'),
       event: e,
       props: {
         data: item,
@@ -119,7 +119,7 @@ function LibraryCollectionItemComponent<TItem extends LibraryCollectionItem>({
   )
 }
 
-export default LibraryCollectionItemComponent
+export default CollectionItemComponent
 
 const Actions = styled.div`
   display: none;

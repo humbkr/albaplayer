@@ -3,7 +3,7 @@ import { notify } from 'common/utils/notifications'
 import {
   useAddTrackItemsToCollection,
   useGetTrackCollections,
-} from 'modules/collections/services/libraryCollections'
+} from 'modules/collections/services/collections'
 
 /**
  * "Add to playlist" sub menu for a playlist: adds its tracks to another playlist, or duplicates it.

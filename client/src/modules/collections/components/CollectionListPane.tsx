@@ -7,22 +7,22 @@ import VirtualList from 'common/components/virtualLists/VirtualList'
 import VirtualListItem from 'common/components/virtualLists/VirtualListItem'
 import KeyboardNavPlayModal from 'common/components/KeyboardNavPlayModal'
 import CollectionListHeader from 'modules/collections/components/CollectionListHeader'
-import { libraryCollectionSelectCollection } from 'modules/collections/store'
+import { selectCollection } from 'modules/collections/store'
 import type {
-  LibraryCollectionConfig,
-  LibraryCollectionItem,
-} from 'modules/collections/utils/libraryCollectionConfigs'
-import LibraryCollectionTeaser from './LibraryCollectionTeaser'
-import { LibraryCollectionContextMenu } from './LibraryCollectionMenus'
+  CollectionConfig,
+  CollectionItem,
+} from 'modules/collections/utils/collectionConfigs'
+import CollectionTeaser from './CollectionTeaser'
+import { CollectionContextMenu } from './CollectionMenus'
 
-type Props<TItem extends LibraryCollectionItem> = {
-  config: LibraryCollectionConfig<TItem>
+type Props<TItem extends CollectionItem> = {
+  config: CollectionConfig<TItem>
   switchPaneHandler: (e: KeyboardEvent) => void
   openCollectionModal: () => void
   ref?: Ref<HTMLDivElement>
 }
 
-function LibraryCollectionListPane<TItem extends LibraryCollectionItem>({
+function CollectionListPane<TItem extends CollectionItem>({
   config,
   switchPaneHandler,
   openCollectionModal,
@@ -46,12 +46,12 @@ function LibraryCollectionListPane<TItem extends LibraryCollectionItem>({
         index,
         onContextMenu,
       }: {
-        item: LibraryCollection<TItem>
+        item: Collection<TItem>
         index: number
         onContextMenu: (itemId: string, index: number) => void
       }) {
         return (
-          <LibraryCollectionTeaser
+          <CollectionTeaser
             config={config}
             item={item}
             index={index}
@@ -85,9 +85,7 @@ function LibraryCollectionListPane<TItem extends LibraryCollectionItem>({
 
   const onItemClick = (collectionId: string) => {
     if (collectionId) {
-      dispatch(
-        libraryCollectionSelectCollection({ type: config.type, collectionId })
-      )
+      dispatch(selectCollection({ type: config.type, collectionId }))
     }
   }
 
@@ -120,12 +118,12 @@ function LibraryCollectionListPane<TItem extends LibraryCollectionItem>({
           handleAddToQueue={handleAddToQueue}
         />
       </List>
-      <LibraryCollectionContextMenu config={config} />
+      <CollectionContextMenu config={config} />
     </Wrapper>
   )
 }
 
-export default LibraryCollectionListPane
+export default CollectionListPane
 
 const Wrapper = styled.div`
   vertical-align: top;

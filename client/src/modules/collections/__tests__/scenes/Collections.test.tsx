@@ -4,17 +4,17 @@ import Collections from 'modules/collections/scenes/Collections'
 import { renderWithProviders } from 'common/utils/testing/test-utils'
 import {
   COLLECTION_SECTION,
-  playlistsInitialState,
+  collectionsInitialState,
 } from 'modules/collections/store'
 
-vi.mock('modules/collections/utils/libraryCollectionConfigs', () => ({
+vi.mock('modules/collections/utils/collectionConfigs', () => ({
   playlistCollectionConfig: { type: 'tracks' },
   albumCollectionConfig: { type: 'albums' },
   artistCollectionConfig: { type: 'artists' },
 }))
-vi.mock('modules/collections/scenes/LibraryCollections', () => ({
+vi.mock('modules/collections/scenes/CollectionSection', () => ({
   default: ({ config }: { config: { type: string } }) => (
-    <div data-testid={`LibraryCollections-${config.type}`} />
+    <div data-testid={`CollectionSection-${config.type}`} />
   ),
 }))
 
@@ -38,7 +38,7 @@ const renderCollections = (
     </MemoryRouter>,
     {
       preloadedState: {
-        playlist: { ...playlistsInitialState, currentSection },
+        collections: { ...collectionsInitialState, currentSection },
       },
     }
   )
@@ -50,7 +50,7 @@ describe('Collections', () => {
     expect(
       screen.getByRole('button', { name: /collections.playlists.title/ })
     ).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getByTestId('LibraryCollections-tracks')).toBeInTheDocument()
+    expect(screen.getByTestId('CollectionSection-tracks')).toBeInTheDocument()
   })
 
   it('displays the album collections in the albums section', () => {
@@ -59,19 +59,19 @@ describe('Collections', () => {
     expect(
       screen.getByRole('button', { name: /collections.artists.title/ })
     ).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.getByTestId('LibraryCollections-albums')).toBeInTheDocument()
+    expect(screen.getByTestId('CollectionSection-albums')).toBeInTheDocument()
     expect(
-      screen.queryByTestId('LibraryCollections-artists')
+      screen.queryByTestId('CollectionSection-artists')
     ).not.toBeInTheDocument()
     expect(
-      screen.queryByTestId('LibraryCollections-tracks')
+      screen.queryByTestId('CollectionSection-tracks')
     ).not.toBeInTheDocument()
   })
 
   it('displays the artist collections in the artists section', () => {
     renderCollections('/collections/artists')
 
-    expect(screen.getByTestId('LibraryCollections-artists')).toBeInTheDocument()
+    expect(screen.getByTestId('CollectionSection-artists')).toBeInTheDocument()
   })
 
   it('navigates to a section when its header is clicked and remembers it', async () => {
@@ -84,7 +84,7 @@ describe('Collections', () => {
     expect(screen.getByTestId('current-path')).toHaveTextContent(
       '/collections/artists'
     )
-    expect(store.getState().playlist.currentSection).toBe(
+    expect(store.getState().collections.currentSection).toBe(
       COLLECTION_SECTION.artists
     )
   })

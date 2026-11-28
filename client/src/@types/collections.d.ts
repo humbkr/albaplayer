@@ -32,7 +32,7 @@ export declare global {
     position: number
   }
 
-  type LibraryCollection<TItem> = {
+  type Collection<TItem> = {
     id: string
     title: string
     dateCreated: number
@@ -40,9 +40,9 @@ export declare global {
     items: TItem[]
   }
 
-  type AlbumCollection = LibraryCollection<AlbumCollectionItem>
+  type AlbumCollection = Collection<AlbumCollectionItem>
 
-  type ArtistCollection = LibraryCollection<ArtistCollectionItem>
+  type ArtistCollection = Collection<ArtistCollectionItem>
 
   type Collections = {
     playlists: Playlist[]

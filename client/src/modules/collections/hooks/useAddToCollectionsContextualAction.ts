@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { notify } from 'common/utils/notifications'
 import type {
-  LibraryCollectionConfig,
-  LibraryCollectionItem,
-} from 'modules/collections/utils/libraryCollectionConfigs'
+  CollectionConfig,
+  CollectionItem,
+} from 'modules/collections/utils/collectionConfigs'
 
 /**
  * "Add to collection" sub menu for library entities (albums or artists), listing the collections
@@ -11,9 +11,9 @@ import type {
  */
 export default function useAddToCollectionsContextualAction<
   T extends { id: string },
-  TItem extends LibraryCollectionItem,
+  TItem extends CollectionItem,
 >(
-  config: LibraryCollectionConfig<TItem>,
+  config: CollectionConfig<TItem>,
   getItemName: (item: T) => string
 ): ContextualActionsItem<T> {
   const { t } = useTranslation()

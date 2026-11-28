@@ -8,7 +8,7 @@ import {
 import { notify } from 'common/utils/notifications'
 import useAddToPlaylistsContextualAction from 'modules/collections/hooks/useAddToPlaylistsContextualAction'
 import useAddToCollectionsContextualAction from 'modules/collections/hooks/useAddToCollectionsContextualAction'
-import { albumCollectionConfig } from 'modules/collections/utils/libraryCollectionConfigs'
+import { albumCollectionConfig } from 'modules/collections/utils/collectionConfigs'
 
 export default function useAlbumContextualActions(): ContextualActionsItem<Album>[] {
   const { t } = useTranslation()

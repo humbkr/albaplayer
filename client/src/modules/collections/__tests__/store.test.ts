@@ -1,13 +1,13 @@
-import type { PlaylistsStateType } from 'modules/collections/store'
+import type { CollectionsStateType } from 'modules/collections/store'
 import {
   COLLECTION_PANE,
   COLLECTION_SECTION,
-  libraryCollectionChangePane,
-  collectionsSelectSection,
-  libraryCollectionSelectCollection,
-  libraryCollectionSelectItem,
-  playlistSlice,
-  playlistsInitialState,
+  changeCollectionPane,
+  selectCollectionsSection,
+  selectCollection,
+  selectCollectionItem,
+  collectionsSlice,
+  collectionsInitialState,
 } from 'modules/collections/store'
 
 vi.mock('modules/library/api', () => ({
@@ -19,28 +19,28 @@ vi.mock('modules/library/api', () => ({
 describe('playlists (redux)', () => {
   describe('reducer', () => {
     it('should handle initial state', () => {
-      expect(playlistSlice.reducer(undefined, { type: '' })).toEqual(
-        playlistsInitialState
+      expect(collectionsSlice.reducer(undefined, { type: '' })).toEqual(
+        collectionsInitialState
       )
     })
 
-    it('should handle collectionsSelectSection action', () => {
+    it('should handle selectCollectionsSection action', () => {
       expect(
-        playlistSlice.reducer(playlistsInitialState, {
-          type: collectionsSelectSection.type,
+        collectionsSlice.reducer(collectionsInitialState, {
+          type: selectCollectionsSection.type,
           payload: COLLECTION_SECTION.albums,
         })
       ).toEqual({
-        ...playlistsInitialState,
+        ...collectionsInitialState,
         currentSection: COLLECTION_SECTION.albums,
       })
     })
 
-    it('should handle libraryCollectionSelectCollection action', () => {
-      const testState: PlaylistsStateType = {
-        ...playlistsInitialState,
-        libraryCollections: {
-          ...playlistsInitialState.libraryCollections,
+    it('should handle selectCollection action', () => {
+      const testState: CollectionsStateType = {
+        ...collectionsInitialState,
+        selection: {
+          ...collectionsInitialState.selection,
           albums: {
             currentCollection: 'old',
             currentItem: { id: 'album01', position: 1 },
@@ -50,12 +50,12 @@ describe('playlists (redux)', () => {
       }
 
       expect(
-        playlistSlice.reducer(testState, {
-          type: libraryCollectionSelectCollection.type,
+        collectionsSlice.reducer(testState, {
+          type: selectCollection.type,
           payload: { type: 'albums', collectionId: 'new' },
-        }).libraryCollections
+        }).selection
       ).toEqual({
-        ...playlistsInitialState.libraryCollections,
+        ...collectionsInitialState.selection,
         albums: {
           currentCollection: 'new',
           currentItem: undefined,
@@ -64,12 +64,12 @@ describe('playlists (redux)', () => {
       })
     })
 
-    it('should handle libraryCollectionSelectItem action', () => {
+    it('should handle selectCollectionItem action', () => {
       expect(
-        playlistSlice.reducer(playlistsInitialState, {
-          type: libraryCollectionSelectItem.type,
+        collectionsSlice.reducer(collectionsInitialState, {
+          type: selectCollectionItem.type,
           payload: { type: 'artists', itemId: 'artist01', position: 2 },
-        }).libraryCollections.artists
+        }).selection.artists
       ).toEqual({
         currentCollection: '',
         currentItem: { id: 'artist01', position: 2 },
@@ -77,12 +77,12 @@ describe('playlists (redux)', () => {
       })
     })
 
-    it('should handle libraryCollectionChangePane action', () => {
+    it('should handle changeCollectionPane action', () => {
       expect(
-        playlistSlice.reducer(playlistsInitialState, {
-          type: libraryCollectionChangePane.type,
+        collectionsSlice.reducer(collectionsInitialState, {
+          type: changeCollectionPane.type,
           payload: { type: 'albums', pane: COLLECTION_PANE.fix },
-        }).libraryCollections.albums.currentPane
+        }).selection.albums.currentPane
       ).toBe(COLLECTION_PANE.fix)
     })
   })

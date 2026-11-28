@@ -4,29 +4,30 @@ import { useAppSelector } from 'store/hooks'
 import { COLLECTION_PANE } from 'modules/collections/store'
 import { EditCollectionContext } from 'modules/collections/CollectionEditContext'
 import type {
-  LibraryCollectionConfig,
-  LibraryCollectionItem,
-} from 'modules/collections/utils/libraryCollectionConfigs'
-import LibraryCollectionListPane from '../components/libraryCollections/LibraryCollectionListPane'
-import LibraryCollectionDetailsPane from '../components/libraryCollections/LibraryCollectionDetailsPane'
-import LibraryCollectionEditModal from '../components/libraryCollections/LibraryCollectionEditModal'
-import LibraryCollectionCarePane from '../components/libraryCollections/LibraryCollectionCarePane'
+  CollectionConfig,
+  CollectionItem,
+} from 'modules/collections/utils/collectionConfigs'
+import CollectionListPane from '../components/CollectionListPane'
+import CollectionDetailsPane from '../components/CollectionDetailsPane'
+import CollectionEditModal from '../components/CollectionEditModal'
+import CollectionCarePane from '../components/CollectionCarePane'
 
-type Props<TItem extends LibraryCollectionItem> = {
-  config: LibraryCollectionConfig<TItem>
+type Props<TItem extends CollectionItem> = {
+  config: CollectionConfig<TItem>
 }
 
 /**
- * Album or artist collections screen: list of collections and details of the selected one.
+ * Collections screen of a type (playlists, album or artist collections): list of collections and
+ * details of the selected one.
  */
-export default function LibraryCollections<
-  TItem extends LibraryCollectionItem,
->({ config }: Props<TItem>) {
+export default function CollectionSection<TItem extends CollectionItem>({
+  config,
+}: Props<TItem>) {
   const [modalIsOpen, setModalIsOpen] = useState(false)
   const [addNewCollection, setAddNewCollection] = useState(false)
 
   const currentPane = useAppSelector(
-    (state) => state.playlist.libraryCollections[config.type].currentPane
+    (state) => state.collections.selection[config.type].currentPane
   )
 
   const listPane = useRef<HTMLDivElement>(null)
@@ -70,23 +71,23 @@ export default function LibraryCollections<
   return (
     <Container>
       <EditCollectionContext.Provider value={handleEditCollection}>
-        <LibraryCollectionListPane
+        <CollectionListPane
           config={config}
           ref={listPane}
           openCollectionModal={handleNewCollection}
           switchPaneHandler={handleSwitchPaneList}
         />
         {currentPane === COLLECTION_PANE.detail && (
-          <LibraryCollectionDetailsPane
+          <CollectionDetailsPane
             config={config}
             ref={detailsPane}
             switchPaneHandler={handleSwitchPaneDetails}
           />
         )}
         {currentPane === COLLECTION_PANE.fix && (
-          <LibraryCollectionCarePane config={config} />
+          <CollectionCarePane config={config} />
         )}
-        <LibraryCollectionEditModal
+        <CollectionEditModal
           config={config}
           addMode={addNewCollection}
           isOpen={modalIsOpen}

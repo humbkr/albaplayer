@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useGetCollectionsQuery } from 'modules/collections/services/api'
-import { useAddCurrentQueueToPlaylist } from 'modules/collections/services/services'
+import { useAddCurrentQueueToPlaylist } from 'modules/collections/services/playlists'
 import { notify } from 'common/utils/notifications'
 
 export default function useQueueActionsContextualActions(): ContextualActionsItem[] {

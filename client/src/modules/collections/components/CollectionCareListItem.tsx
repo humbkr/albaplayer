@@ -2,22 +2,22 @@ import styled from 'styled-components'
 import { useTranslation } from 'react-i18next'
 import Icon from 'common/components/Icon'
 import type {
-  LibraryCollectionConfig,
-  LibraryCollectionItem,
-} from 'modules/collections/utils/libraryCollectionConfigs'
+  CollectionConfig,
+  CollectionItem,
+} from 'modules/collections/utils/collectionConfigs'
 
-export type LibraryCollectionCareItem<TItem extends LibraryCollectionItem> = {
+export type CollectionCareItem<TItem extends CollectionItem> = {
   item: TItem
   similarEntities: Array<Track | Album | Artist>
   processed: boolean
 }
 
-type Props<TItem extends LibraryCollectionItem> = {
-  config: LibraryCollectionConfig<TItem>
-  careItem: LibraryCollectionCareItem<TItem>
+type Props<TItem extends CollectionItem> = {
+  config: CollectionConfig<TItem>
+  careItem: CollectionCareItem<TItem>
 }
 
-function LibraryCollectionCareListItem<TItem extends LibraryCollectionItem>({
+function CollectionCareListItem<TItem extends CollectionItem>({
   config,
   careItem,
 }: Props<TItem>) {
@@ -50,7 +50,7 @@ function LibraryCollectionCareListItem<TItem extends LibraryCollectionItem>({
   )
 }
 
-export default LibraryCollectionCareListItem
+export default CollectionCareListItem
 
 const Wrapper = styled.div`
   display: grid;

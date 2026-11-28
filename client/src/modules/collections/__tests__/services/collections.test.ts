@@ -21,7 +21,7 @@ import {
   useAddTracksToCollection,
   useCreateTrackCollection,
   useGetTracksFromTrackCollection,
-} from 'modules/collections/services/libraryCollections'
+} from 'modules/collections/services/collections'
 import {
   useCreateCollectionMutation,
   useDeleteCollectionMutation,
@@ -166,7 +166,7 @@ const artistCollection: ArtistCollection = {
   ],
 }
 
-describe('Collections > services > library collections', () => {
+describe('Collections > services > collections', () => {
   beforeEach(() => {
     mockCreateCollection.mockReturnValue({
       unwrap: vi.fn().mockResolvedValue({ id: 'new-id' }),
@@ -207,8 +207,8 @@ describe('Collections > services > library collections', () => {
       useAppSelectorMock.mockImplementation((selector) =>
         selector({
           library: mockLibrary,
-          playlist: {
-            libraryCollections: {
+          collections: {
+            selection: {
               albums: { currentCollection },
               artists: { currentCollection: '' },
             },

@@ -4,20 +4,20 @@ import Modal from 'common/components/layout/Modal'
 import { useAppDispatch } from 'store/hooks'
 import type { CollectionEditFormData } from 'modules/collections/components/CollectionEditForm'
 import CollectionEditForm from 'modules/collections/components/CollectionEditForm'
-import { libraryCollectionSelectCollection } from 'modules/collections/store'
+import { selectCollection } from 'modules/collections/store'
 import type {
-  LibraryCollectionConfig,
-  LibraryCollectionItem,
-} from 'modules/collections/utils/libraryCollectionConfigs'
+  CollectionConfig,
+  CollectionItem,
+} from 'modules/collections/utils/collectionConfigs'
 
-type Props<TItem extends LibraryCollectionItem> = {
-  config: LibraryCollectionConfig<TItem>
+type Props<TItem extends CollectionItem> = {
+  config: CollectionConfig<TItem>
   addMode: boolean
   isOpen: boolean
   onClose: () => void
 }
 
-function LibraryCollectionEditModal<TItem extends LibraryCollectionItem>({
+function CollectionEditModal<TItem extends CollectionItem>({
   config,
   addMode,
   isOpen,
@@ -45,7 +45,7 @@ function LibraryCollectionEditModal<TItem extends LibraryCollectionItem>({
       const created = await createCollection({ title: data.title, ids: [] })
       if (created?.id) {
         dispatch(
-          libraryCollectionSelectCollection({
+          selectCollection({
             type: config.type,
             collectionId: created.id,
           })
@@ -81,4 +81,4 @@ function LibraryCollectionEditModal<TItem extends LibraryCollectionItem>({
   )
 }
 
-export default LibraryCollectionEditModal
+export default CollectionEditModal

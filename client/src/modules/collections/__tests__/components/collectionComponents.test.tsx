@@ -4,7 +4,7 @@ import {
   createTestAlbumCollectionConfig,
   testAlbumCollection,
   testAlbumItems,
-} from 'modules/collections/__tests__/libraryCollectionTestUtils'
+} from 'modules/collections/__tests__/collectionTestUtils'
 import { renderWithProviders } from 'common/utils/testing/test-utils'
 import type { ReactElement } from 'react'
 import { screen } from '@testing-library/react'
@@ -13,13 +13,13 @@ import { VirtuosoMockContext } from 'react-virtuoso'
 import { libraryInitialState } from 'modules/library/store'
 import {
   COLLECTION_PANE,
-  playlistsInitialState,
+  collectionsInitialState,
 } from 'modules/collections/store'
-import LibraryCollectionItemComponent from '../../components/libraryCollections/LibraryCollectionItemComponent'
-import LibraryCollectionListPane from '../../components/libraryCollections/LibraryCollectionListPane'
-import LibraryCollectionDetailsPane from '../../components/libraryCollections/LibraryCollectionDetailsPane'
-import LibraryCollectionEditModal from '../../components/libraryCollections/LibraryCollectionEditModal'
-import LibraryCollectionCarePane from '../../components/libraryCollections/LibraryCollectionCarePane'
+import CollectionItemComponent from '../../components/CollectionItemComponent'
+import CollectionListPane from '../../components/CollectionListPane'
+import CollectionDetailsPane from '../../components/CollectionDetailsPane'
+import CollectionEditModal from '../../components/CollectionEditModal'
+import CollectionCarePane from '../../components/CollectionCarePane'
 
 const render = (
   ui: ReactElement,
@@ -36,12 +36,12 @@ const render = (
     options
   )
 
-describe('library collections components', () => {
-  describe('LibraryCollectionItemComponent', () => {
+describe('collection components', () => {
+  describe('CollectionItemComponent', () => {
     it('displays the album title, year and artist', () => {
       const { config } = createTestAlbumCollectionConfig()
       render(
-        <LibraryCollectionItemComponent
+        <CollectionItemComponent
           config={config}
           item={testAlbumItems[0]}
           handleRemoveItem={vi.fn()}
@@ -57,7 +57,7 @@ describe('library collections components', () => {
       const { config } = createTestAlbumCollectionConfig()
       const handleRemoveItem = vi.fn()
       const { user } = render(
-        <LibraryCollectionItemComponent
+        <CollectionItemComponent
           config={config}
           item={testAlbumItems[1]}
           handleRemoveItem={handleRemoveItem}
@@ -71,11 +71,11 @@ describe('library collections components', () => {
     })
   })
 
-  describe('LibraryCollectionItemComponent with tracks', () => {
+  describe('CollectionItemComponent with tracks', () => {
     it('displays the track duration when known', () => {
       const { config } = createTestPlaylistCollectionConfig()
       render(
-        <LibraryCollectionItemComponent
+        <CollectionItemComponent
           config={config}
           item={testPlaylistItems[0]}
           handleRemoveItem={vi.fn()}
@@ -88,7 +88,7 @@ describe('library collections components', () => {
     })
   })
 
-  describe('LibraryCollectionListPane', () => {
+  describe('CollectionListPane', () => {
     it('displays the collections and selects the clicked one', async () => {
       const otherCollection = {
         ...testAlbumCollection,
@@ -101,7 +101,7 @@ describe('library collections components', () => {
       ])
       const openCollectionModal = vi.fn()
       const { user, store } = render(
-        <LibraryCollectionListPane
+        <CollectionListPane
           config={config}
           switchPaneHandler={vi.fn()}
           openCollectionModal={openCollectionModal}
@@ -113,7 +113,7 @@ describe('library collections components', () => {
 
       await user.click(screen.getByText('Other albums'))
       expect(
-        store.getState().playlist.libraryCollections.albums.currentCollection
+        store.getState().collections.selection.albums.currentCollection
       ).toBe('albumCollection02')
 
       await user.click(screen.getByText('add'))
@@ -121,14 +121,11 @@ describe('library collections components', () => {
     })
   })
 
-  describe('LibraryCollectionDetailsPane', () => {
+  describe('CollectionDetailsPane', () => {
     it('displays the collection header and its items', () => {
       const { config } = createTestAlbumCollectionConfig()
       render(
-        <LibraryCollectionDetailsPane
-          config={config}
-          switchPaneHandler={vi.fn()}
-        />
+        <CollectionDetailsPane config={config} switchPaneHandler={vi.fn()} />
       )
 
       expect(screen.getByText('My albums')).toBeInTheDocument()
@@ -142,10 +139,7 @@ describe('library collections components', () => {
     it('plays and queues the collection from the header', async () => {
       const { config, mocks } = createTestAlbumCollectionConfig()
       const { user } = render(
-        <LibraryCollectionDetailsPane
-          config={config}
-          switchPaneHandler={vi.fn()}
-        />
+        <CollectionDetailsPane config={config} switchPaneHandler={vi.fn()} />
       )
 
       await user.click(screen.getByText('play_arrow'))
@@ -161,10 +155,7 @@ describe('library collections components', () => {
       // The test playlist contains track01 twice.
       const { config } = createTestPlaylistCollectionConfig()
       const { container } = render(
-        <LibraryCollectionDetailsPane
-          config={config}
-          switchPaneHandler={vi.fn()}
-        />
+        <CollectionDetailsPane config={config} switchPaneHandler={vi.fn()} />
       )
 
       const draggableIds = Array.from(
@@ -176,27 +167,19 @@ describe('library collections components', () => {
     it('displays nothing when there is no collection', () => {
       const { config } = createTestAlbumCollectionConfig([])
       render(
-        <LibraryCollectionDetailsPane
-          config={config}
-          switchPaneHandler={vi.fn()}
-        />
+        <CollectionDetailsPane config={config} switchPaneHandler={vi.fn()} />
       )
 
       expect(screen.queryByText('play_arrow')).not.toBeInTheDocument()
     })
   })
 
-  describe('LibraryCollectionEditModal', () => {
+  describe('CollectionEditModal', () => {
     it('creates a collection and selects it', async () => {
       const { config, mocks } = createTestAlbumCollectionConfig()
       const onClose = vi.fn()
       const { user, store } = render(
-        <LibraryCollectionEditModal
-          config={config}
-          addMode
-          isOpen
-          onClose={onClose}
-        />
+        <CollectionEditModal config={config} addMode isOpen onClose={onClose} />
       )
 
       await user.type(screen.getByRole('textbox'), 'New albums')
@@ -207,7 +190,7 @@ describe('library collections components', () => {
         ids: [],
       })
       expect(
-        store.getState().playlist.libraryCollections.albums.currentCollection
+        store.getState().collections.selection.albums.currentCollection
       ).toBe('new-id')
       expect(onClose).toHaveBeenCalled()
     })
@@ -215,7 +198,7 @@ describe('library collections components', () => {
     it('renames the current collection', async () => {
       const { config, mocks } = createTestAlbumCollectionConfig()
       const { user } = render(
-        <LibraryCollectionEditModal
+        <CollectionEditModal
           config={config}
           addMode={false}
           isOpen
@@ -235,7 +218,7 @@ describe('library collections components', () => {
     })
   })
 
-  describe('LibraryCollectionCarePane', () => {
+  describe('CollectionCarePane', () => {
     // After a library reset, "Album 1" exists again with a new id, "Album 2" is gone.
     const library = {
       ...libraryInitialState,
@@ -253,7 +236,7 @@ describe('library collections components', () => {
 
     it('replaces the items found again in the library and keeps the others', async () => {
       const { config, mocks } = createTestAlbumCollectionConfig()
-      const { user } = render(<LibraryCollectionCarePane config={config} />, {
+      const { user } = render(<CollectionCarePane config={config} />, {
         preloadedState: { library },
       })
 
@@ -284,30 +267,27 @@ describe('library collections components', () => {
 
     it('goes back to the collection details', async () => {
       const { config } = createTestAlbumCollectionConfig()
-      const { user, store } = render(
-        <LibraryCollectionCarePane config={config} />,
-        {
-          preloadedState: {
-            library,
-            playlist: {
-              ...playlistsInitialState,
-              libraryCollections: {
-                ...playlistsInitialState.libraryCollections,
-                albums: {
-                  currentCollection: '',
-                  currentPane: COLLECTION_PANE.fix,
-                },
+      const { user, store } = render(<CollectionCarePane config={config} />, {
+        preloadedState: {
+          library,
+          collections: {
+            ...collectionsInitialState,
+            selection: {
+              ...collectionsInitialState.selection,
+              albums: {
+                currentCollection: '',
+                currentPane: COLLECTION_PANE.fix,
               },
             },
           },
-        }
-      )
+        },
+      })
 
       await user.click(screen.getByRole('button', { name: 'common.back' }))
 
-      expect(
-        store.getState().playlist.libraryCollections.albums.currentPane
-      ).toBe(COLLECTION_PANE.detail)
+      expect(store.getState().collections.selection.albums.currentPane).toBe(
+        COLLECTION_PANE.detail
+      )
     })
   })
 })

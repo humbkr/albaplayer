@@ -5,7 +5,7 @@ import {
   albumCollectionConfig,
   artistCollectionConfig,
   playlistCollectionConfig,
-} from 'modules/collections/utils/libraryCollectionConfigs'
+} from 'modules/collections/utils/collectionConfigs'
 
 const library = {
   ...libraryInitialState,
@@ -32,7 +32,7 @@ const library = {
   },
 }
 
-describe('libraryCollectionConfigs', () => {
+describe('collectionConfigs', () => {
   describe('albumCollectionConfig', () => {
     it('finds an album again by title and rebuilds the item with its artist', () => {
       const item: AlbumCollectionItem = {

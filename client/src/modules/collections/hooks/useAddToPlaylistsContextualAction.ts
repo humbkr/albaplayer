@@ -4,7 +4,7 @@ import {
   useAddAlbumToPlaylist,
   useAddArtistToPlaylist,
   useAddTrackToPlaylist,
-} from 'modules/collections/services/services'
+} from 'modules/collections/services/playlists'
 import { notify } from 'common/utils/notifications'
 import { useTranslation } from 'react-i18next'
 

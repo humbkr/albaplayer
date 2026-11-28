@@ -5,7 +5,7 @@ import {
   useAddArtistToPlaylist,
   useAddCurrentQueueToPlaylist,
   useAddTrackToPlaylist,
-} from 'modules/collections/services/services'
+} from 'modules/collections/services/playlists'
 import {
   useCreateCollectionMutation,
   useGetCollectionsQuery,

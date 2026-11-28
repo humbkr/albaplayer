@@ -1,4 +1,4 @@
-import type { LibraryCollectionType } from 'modules/collections/store'
+import type { CollectionType } from 'modules/collections/store'
 import type { LibraryStateType } from 'modules/library/store'
 import {
   toCollectionAlbum,
@@ -41,7 +41,7 @@ import {
   useUpdateAlbumCollectionItems,
   useUpdateArtistCollectionInfo,
   useUpdateArtistCollectionItems,
-} from 'modules/collections/services/libraryCollections'
+} from 'modules/collections/services/collections'
 import {
   useAddAlbum,
   useAddArtist,
@@ -55,7 +55,7 @@ import {
 } from 'modules/browser/services'
 import useAddPlaylistToPlaylistsContextualAction from '../hooks/useAddPlaylistToPlaylistsContextualAction'
 
-export type LibraryCollectionItem =
+export type CollectionItem =
   | PlaylistItem
   | AlbumCollectionItem
   | ArtistCollectionItem
@@ -64,8 +64,8 @@ export type LibraryCollectionItem =
  * Everything the collection screens need to know about a collection type (playlists, album and
  * artist collections): the screens are shared, only this configuration differs.
  */
-export type LibraryCollectionConfig<TItem extends LibraryCollectionItem> = {
-  type: LibraryCollectionType
+export type CollectionConfig<TItem extends CollectionItem> = {
+  type: CollectionType
   // Prefix of the type specific translations, e.g. 'collections.albums'.
   i18nPrefix: string
   // Library entity (track, album or artist) of an item.
@@ -93,8 +93,8 @@ export type LibraryCollectionConfig<TItem extends LibraryCollectionItem> = {
   ) => TItem
 
   // Collections.
-  useGetCollections: () => LibraryCollection<TItem>[]
-  useGetCurrentCollection: () => LibraryCollection<TItem> | undefined
+  useGetCollections: () => Collection<TItem>[]
+  useGetCurrentCollection: () => Collection<TItem> | undefined
   useCreateCollection: () => (params: {
     title: string
     ids: string[]
@@ -105,14 +105,12 @@ export type LibraryCollectionConfig<TItem extends LibraryCollectionItem> = {
     collectionId: string
   ) => void
   useUpdateCollectionItems: () => (items: TItem[], collectionId: string) => void
-  useUpdateCollectionInfo: () => (collection: LibraryCollection<TItem>) => void
+  useUpdateCollectionInfo: () => (collection: Collection<TItem>) => void
   usePlayCollection: () => (collectionId: string) => void
   usePlayCollectionAfterCurrent: () => (collectionId: string) => void
   useAddCollectionToQueue: () => (collectionId: string) => void
   // Actions added to the collection menus.
-  useExtraCollectionActions?: () => ContextualActionsItem<
-    LibraryCollection<TItem>
-  >[]
+  useExtraCollectionActions?: () => ContextualActionsItem<Collection<TItem>>[]
 
   // Library entities, called with the entity id.
   usePlayItem: () => (id: string) => void
@@ -120,7 +118,7 @@ export type LibraryCollectionConfig<TItem extends LibraryCollectionItem> = {
   useAddItemToQueue: () => (id: string) => void
 }
 
-export const playlistCollectionConfig: LibraryCollectionConfig<PlaylistItem> = {
+export const playlistCollectionConfig: CollectionConfig<PlaylistItem> = {
   type: COLLECTION_TYPE.tracks,
   i18nPrefix: 'collections.playlists',
   getItemEntity: (item) => item.track,
@@ -164,95 +162,89 @@ export const playlistCollectionConfig: LibraryCollectionConfig<PlaylistItem> = {
   useAddItemToQueue: useAddTrack,
 }
 
-export const albumCollectionConfig: LibraryCollectionConfig<AlbumCollectionItem> =
-  {
-    type: COLLECTION_TYPE.albums,
-    i18nPrefix: 'collections.albums',
-    getItemEntity: (item) => item.album,
-    getItemEntityId: (item) => item.album.id,
-    addToPlaylistType: 'album',
-    getItemTitle: (item) => item.album.title,
-    getItemSubtitle: (item) =>
-      [item.album.year, item.album.artist?.name].filter(Boolean).join(' - ') ||
-      undefined,
-    getItemArtistId: (item) => item.album.artistId,
-    getItemAlbumId: (item) => item.album.id,
-    findSimilarEntities: (item, library) =>
-      findSimilarAlbums(item.album, library),
-    createItemFromEntity: (entity, position, library) => {
-      const album = entity as Album
-      const artist = album.artistId
-        ? library.artists[album.artistId]
-        : undefined
+export const albumCollectionConfig: CollectionConfig<AlbumCollectionItem> = {
+  type: COLLECTION_TYPE.albums,
+  i18nPrefix: 'collections.albums',
+  getItemEntity: (item) => item.album,
+  getItemEntityId: (item) => item.album.id,
+  addToPlaylistType: 'album',
+  getItemTitle: (item) => item.album.title,
+  getItemSubtitle: (item) =>
+    [item.album.year, item.album.artist?.name].filter(Boolean).join(' - ') ||
+    undefined,
+  getItemArtistId: (item) => item.album.artistId,
+  getItemAlbumId: (item) => item.album.id,
+  findSimilarEntities: (item, library) =>
+    findSimilarAlbums(item.album, library),
+  createItemFromEntity: (entity, position, library) => {
+    const album = entity as Album
+    const artist = album.artistId ? library.artists[album.artistId] : undefined
 
-      return { album: toCollectionAlbum(album, artist), position }
-    },
+    return { album: toCollectionAlbum(album, artist), position }
+  },
 
-    useGetCollections: useGetAlbumCollections,
-    useGetCurrentCollection: useGetCurrentAlbumCollection,
-    useCreateCollection: useCreateAlbumCollection,
-    useAddToCollection: useAddAlbumsToCollection,
-    useRemoveFromCollection: useRemoveAlbumsFromCollection,
-    useUpdateCollectionItems: useUpdateAlbumCollectionItems,
-    useUpdateCollectionInfo: useUpdateAlbumCollectionInfo,
-    usePlayCollection: usePlayAlbumCollection,
-    usePlayCollectionAfterCurrent: usePlayAlbumCollectionAfterCurrent,
-    useAddCollectionToQueue: useAddAlbumCollectionToQueue,
+  useGetCollections: useGetAlbumCollections,
+  useGetCurrentCollection: useGetCurrentAlbumCollection,
+  useCreateCollection: useCreateAlbumCollection,
+  useAddToCollection: useAddAlbumsToCollection,
+  useRemoveFromCollection: useRemoveAlbumsFromCollection,
+  useUpdateCollectionItems: useUpdateAlbumCollectionItems,
+  useUpdateCollectionInfo: useUpdateAlbumCollectionInfo,
+  usePlayCollection: usePlayAlbumCollection,
+  usePlayCollectionAfterCurrent: usePlayAlbumCollectionAfterCurrent,
+  useAddCollectionToQueue: useAddAlbumCollectionToQueue,
 
-    usePlayItem: usePlayAlbum,
-    usePlayItemAfterCurrent: usePlayAlbumAfterCurrent,
-    useAddItemToQueue: useAddAlbum,
-  }
+  usePlayItem: usePlayAlbum,
+  usePlayItemAfterCurrent: usePlayAlbumAfterCurrent,
+  useAddItemToQueue: useAddAlbum,
+}
 
-export const artistCollectionConfig: LibraryCollectionConfig<ArtistCollectionItem> =
-  {
-    type: COLLECTION_TYPE.artists,
-    i18nPrefix: 'collections.artists',
-    getItemEntity: (item) => item.artist,
-    getItemEntityId: (item) => item.artist.id,
-    addToPlaylistType: 'artist',
-    getItemTitle: (item) => item.artist.name,
-    getItemSubtitle: () => undefined,
-    getItemArtistId: (item) => item.artist.id,
-    getItemAlbumId: () => undefined,
-    findSimilarEntities: (item, library) =>
-      findSimilarArtists(item.artist, library),
-    createItemFromEntity: (entity, position) => ({
-      artist: toCollectionArtist(entity as Artist),
-      position,
-    }),
+export const artistCollectionConfig: CollectionConfig<ArtistCollectionItem> = {
+  type: COLLECTION_TYPE.artists,
+  i18nPrefix: 'collections.artists',
+  getItemEntity: (item) => item.artist,
+  getItemEntityId: (item) => item.artist.id,
+  addToPlaylistType: 'artist',
+  getItemTitle: (item) => item.artist.name,
+  getItemSubtitle: () => undefined,
+  getItemArtistId: (item) => item.artist.id,
+  getItemAlbumId: () => undefined,
+  findSimilarEntities: (item, library) =>
+    findSimilarArtists(item.artist, library),
+  createItemFromEntity: (entity, position) => ({
+    artist: toCollectionArtist(entity as Artist),
+    position,
+  }),
 
-    useGetCollections: useGetArtistCollections,
-    useGetCurrentCollection: useGetCurrentArtistCollection,
-    useCreateCollection: useCreateArtistCollection,
-    useAddToCollection: useAddArtistsToCollection,
-    useRemoveFromCollection: useRemoveArtistsFromCollection,
-    useUpdateCollectionItems: useUpdateArtistCollectionItems,
-    useUpdateCollectionInfo: useUpdateArtistCollectionInfo,
-    usePlayCollection: usePlayArtistCollection,
-    usePlayCollectionAfterCurrent: usePlayArtistCollectionAfterCurrent,
-    useAddCollectionToQueue: useAddArtistCollectionToQueue,
+  useGetCollections: useGetArtistCollections,
+  useGetCurrentCollection: useGetCurrentArtistCollection,
+  useCreateCollection: useCreateArtistCollection,
+  useAddToCollection: useAddArtistsToCollection,
+  useRemoveFromCollection: useRemoveArtistsFromCollection,
+  useUpdateCollectionItems: useUpdateArtistCollectionItems,
+  useUpdateCollectionInfo: useUpdateArtistCollectionInfo,
+  usePlayCollection: usePlayArtistCollection,
+  usePlayCollectionAfterCurrent: usePlayArtistCollectionAfterCurrent,
+  useAddCollectionToQueue: useAddArtistCollectionToQueue,
 
-    usePlayItem: usePlayArtist,
-    usePlayItemAfterCurrent: usePlayArtistAfterCurrent,
-    useAddItemToQueue: useAddArtist,
-  }
+  usePlayItem: usePlayArtist,
+  usePlayItemAfterCurrent: usePlayArtistAfterCurrent,
+  useAddItemToQueue: useAddArtist,
+}
 
 const useNoExtraCollectionActions = () => []
 
 // Hook returning the extra actions of the collection menus, to call unconditionally.
-export const getExtraCollectionActionsHook = <
-  TItem extends LibraryCollectionItem,
->(
-  config: LibraryCollectionConfig<TItem>
-): (() => ContextualActionsItem<LibraryCollection<TItem>>[]) =>
+export const getExtraCollectionActionsHook = <TItem extends CollectionItem>(
+  config: CollectionConfig<TItem>
+): (() => ContextualActionsItem<Collection<TItem>>[]) =>
   config.useExtraCollectionActions ?? useNoExtraCollectionActions
 
-type LibraryCollectionMenu = 'collection' | 'collectionActionsMore' | 'item'
+type CollectionMenu = 'collection' | 'collectionActionsMore' | 'item'
 
 // The screens of several types can be mounted at the same time (accordion animation), so their
 // menus need distinct ids.
-export const getLibraryCollectionMenuId = (
-  type: LibraryCollectionType,
-  menu: LibraryCollectionMenu
+export const getCollectionMenuId = (
+  type: CollectionType,
+  menu: CollectionMenu
 ) => `${type}-collection-${menu}-menu`

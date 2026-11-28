@@ -6,7 +6,7 @@ import {
   HookWrapper,
   testAlbumCollection,
   testAlbumItems,
-} from 'modules/collections/__tests__/libraryCollectionTestUtils'
+} from 'modules/collections/__tests__/collectionTestUtils'
 import { renderHook } from '@testing-library/react'
 import { Provider } from 'react-redux'
 import { makeStore } from 'store/store'
@@ -18,24 +18,21 @@ import useCollectionContextualActions from 'modules/collections/hooks/useCollect
 import useCollectionActionsContextualActions from 'modules/collections/hooks/useCollectionActionsContextualActions'
 import useCollectionItemContextualActions from 'modules/collections/hooks/useCollectionItemContextualActions'
 import useAddToCollectionsContextualAction from 'modules/collections/hooks/useAddToCollectionsContextualAction'
-import { useDeleteCollection } from 'modules/collections/services/libraryCollections'
+import { useDeleteCollection } from 'modules/collections/services/collections'
 import useAddPlaylistToPlaylistsContextualAction from '../../hooks/useAddPlaylistToPlaylistsContextualAction'
 
 vi.mock('common/utils/notifications', () => ({ notify: vi.fn() }))
 
 const mockDeleteCollection = vi.fn()
 const mockAddTrackItems = vi.fn()
-vi.mock(
-  'modules/collections/services/libraryCollections',
-  async (importOriginal) => ({
-    ...(await importOriginal<object>()),
-    useDeleteCollection: vi.fn(),
-    useGetTrackCollections: () => [
-      { id: 'playlist02', title: 'Other playlist', items: [] },
-    ],
-    useAddTrackItemsToCollection: () => mockAddTrackItems,
-  })
-)
+vi.mock('modules/collections/services/collections', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useDeleteCollection: vi.fn(),
+  useGetTrackCollections: () => [
+    { id: 'playlist02', title: 'Other playlist', items: [] },
+  ],
+  useAddTrackItemsToCollection: () => mockAddTrackItems,
+}))
 
 const findAction = (
   actions: ContextualActionsItem<any>[],
@@ -124,9 +121,9 @@ describe('collections > hooks', () => {
         testAlbumCollection
       )
 
-      expect(
-        store.getState().playlist.libraryCollections.albums.currentPane
-      ).toBe(COLLECTION_PANE.fix)
+      expect(store.getState().collections.selection.albums.currentPane).toBe(
+        COLLECTION_PANE.fix
+      )
     })
 
     it('deletes the collection only after confirmation', () => {

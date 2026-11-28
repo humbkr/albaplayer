@@ -11,27 +11,27 @@ import KeyboardNavPlayModal from 'common/components/KeyboardNavPlayModal'
 import { useAppDispatch, useAppSelector } from 'store/hooks'
 import CollectionItemList from 'modules/collections/components/CollectionItemList'
 import {
-  libraryCollectionSelectCollection,
-  libraryCollectionSelectItem,
+  selectCollection,
+  selectCollectionItem,
 } from 'modules/collections/store'
 import type {
-  LibraryCollectionConfig,
-  LibraryCollectionItem,
-} from 'modules/collections/utils/libraryCollectionConfigs'
-import { getLibraryCollectionMenuId } from 'modules/collections/utils/libraryCollectionConfigs'
+  CollectionConfig,
+  CollectionItem,
+} from 'modules/collections/utils/collectionConfigs'
+import { getCollectionMenuId } from 'modules/collections/utils/collectionConfigs'
 import {
-  LibraryCollectionActionsMoreContextMenu,
-  LibraryCollectionItemContextMenu,
-} from './LibraryCollectionMenus'
-import LibraryCollectionItemComponent from './LibraryCollectionItemComponent'
+  CollectionActionsMoreContextMenu,
+  CollectionItemContextMenu,
+} from './CollectionMenus'
+import CollectionItemComponent from './CollectionItemComponent'
 
-type Props<TItem extends LibraryCollectionItem> = {
-  config: LibraryCollectionConfig<TItem>
+type Props<TItem extends CollectionItem> = {
+  config: CollectionConfig<TItem>
   switchPaneHandler: (e: KeyboardEvent) => void
   ref?: Ref<HTMLDivElement>
 }
 
-function LibraryCollectionDetailsPane<TItem extends LibraryCollectionItem>({
+function CollectionDetailsPane<TItem extends CollectionItem>({
   config,
   switchPaneHandler,
   ref,
@@ -48,7 +48,7 @@ function LibraryCollectionDetailsPane<TItem extends LibraryCollectionItem>({
   const addItemToQueue = config.useAddItemToQueue()
 
   const { currentCollection: selectedCollectionId, currentItem } =
-    useAppSelector((state) => state.playlist.libraryCollections[config.type])
+    useAppSelector((state) => state.collections.selection[config.type])
   // The item selection belongs to the selected collection, which differs from the displayed one
   // when it has been deleted or is awaiting the collections refetch.
   const selectedItem =
@@ -76,15 +76,13 @@ function LibraryCollectionDetailsPane<TItem extends LibraryCollectionItem>({
     if (collection && collection.id !== selectedCollectionId) {
       // Adopt the displayed fallback collection so the item selection belongs to it.
       dispatch(
-        libraryCollectionSelectCollection({
+        selectCollection({
           type: config.type,
           collectionId: collection.id,
         })
       )
     }
-    dispatch(
-      libraryCollectionSelectItem({ type: config.type, itemId, position })
-    )
+    dispatch(selectCollectionItem({ type: config.type, itemId, position }))
   }
 
   const handleRemoveItem = (position: number) => {
@@ -107,7 +105,7 @@ function LibraryCollectionDetailsPane<TItem extends LibraryCollectionItem>({
   const handleCollectionActionsMore = (e: React.MouseEvent) => {
     e.preventDefault()
     contextMenu.show({
-      id: getLibraryCollectionMenuId(config.type, 'collectionActionsMore'),
+      id: getCollectionMenuId(config.type, 'collectionActionsMore'),
       event: e,
       props: {
         data: collection,
@@ -157,14 +155,14 @@ function LibraryCollectionDetailsPane<TItem extends LibraryCollectionItem>({
               onClick={handleCollectionActionsMore}
             />
           </Actions>
-          <LibraryCollectionActionsMoreContextMenu config={config} />
+          <CollectionActionsMoreContextMenu config={config} />
         </Header>
         <CollectionItemList
           collectionId={collection.id}
           items={collection.items}
           getItemId={getItemId}
           renderItem={({ item, selected, dragHandleProps, onContextMenu }) => (
-            <LibraryCollectionItemComponent
+            <CollectionItemComponent
               config={config}
               item={item}
               selected={selected}
@@ -190,12 +188,12 @@ function LibraryCollectionDetailsPane<TItem extends LibraryCollectionItem>({
           handleAddToQueue={addItemToQueue}
         />
       </List>
-      <LibraryCollectionItemContextMenu config={config} />
+      <CollectionItemContextMenu config={config} />
     </Wrapper>
   )
 }
 
-export default LibraryCollectionDetailsPane
+export default CollectionDetailsPane
 
 const Wrapper = styled.div`
   vertical-align: top;

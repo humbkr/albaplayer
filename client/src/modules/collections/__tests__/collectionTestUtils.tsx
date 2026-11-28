@@ -5,14 +5,14 @@ import type { PropsWithChildren } from 'react'
 import { Provider } from 'react-redux'
 import { MemoryRouter } from 'react-router'
 import type {
-  LibraryCollectionConfig,
-  LibraryCollectionItem,
-} from 'modules/collections/utils/libraryCollectionConfigs'
+  CollectionConfig,
+  CollectionItem,
+} from 'modules/collections/utils/collectionConfigs'
 import {
   albumCollectionConfig,
   artistCollectionConfig,
   playlistCollectionConfig,
-} from 'modules/collections/utils/libraryCollectionConfigs'
+} from 'modules/collections/utils/collectionConfigs'
 
 export const testAlbumItems: AlbumCollectionItem[] = [
   {
@@ -101,12 +101,12 @@ function createMocks() {
  * Returns a collection configuration whose hooks are mocks, so components and hooks can be tested
  * without the API.
  */
-function createTestConfig<TItem extends LibraryCollectionItem>(
-  baseConfig: LibraryCollectionConfig<TItem>,
-  collections: LibraryCollection<TItem>[]
+function createTestConfig<TItem extends CollectionItem>(
+  baseConfig: CollectionConfig<TItem>,
+  collections: Collection<TItem>[]
 ) {
   const mocks = createMocks()
-  const config: LibraryCollectionConfig<TItem> = {
+  const config: CollectionConfig<TItem> = {
     ...baseConfig,
     useGetCollections: () => collections,
     useGetCurrentCollection: () => collections[0],

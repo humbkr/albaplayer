@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useAppDispatch, useAppSelector } from 'store/hooks'
 import type { LibraryStateType } from 'modules/library/store'
 import { COLLECTION_TYPE } from 'modules/collections/utils/constants'
-import type { LibraryCollectionType } from 'modules/collections/store'
+import type { CollectionType } from 'modules/collections/store'
 import { immutableSortTracks } from 'common/utils/utils'
 import {
   addTracks,
@@ -24,12 +24,12 @@ import {
  * Track (playlists), album and artist collections share the same logic, only the way items are
  * built from the library and expanded into tracks differs.
  */
-type CollectionItem = { position: number }
+type PositionedItem = { position: number }
 
-type LibraryCollectionConfig<TItem extends CollectionItem> = {
-  type: LibraryCollectionType
+type CollectionServiceConfig<TItem extends PositionedItem> = {
+  type: CollectionType
   defaultTitleKey: string
-  getCollections: (collections?: Collections) => LibraryCollection<TItem>[]
+  getCollections: (collections?: Collections) => Collection<TItem>[]
   getItemId: (item: TItem) => string
   // If true, the same library entity can be added several times to a collection.
   allowDuplicates?: boolean
@@ -42,7 +42,7 @@ type LibraryCollectionConfig<TItem extends CollectionItem> = {
   getTracks: (item: TItem, library: LibraryStateType) => Track[]
 }
 
-const trackCollectionConfig: LibraryCollectionConfig<PlaylistItem> = {
+const trackCollectionConfig: CollectionServiceConfig<PlaylistItem> = {
   type: COLLECTION_TYPE.tracks,
   defaultTitleKey: 'collections.playlists.defaultCollectionName',
   getCollections: (collections) => collections?.playlists ?? [],
@@ -70,7 +70,7 @@ const trackCollectionConfig: LibraryCollectionConfig<PlaylistItem> = {
     library.tracks[item.track.id] ? [library.tracks[item.track.id]] : [],
 }
 
-const albumCollectionConfig: LibraryCollectionConfig<AlbumCollectionItem> = {
+const albumCollectionConfig: CollectionServiceConfig<AlbumCollectionItem> = {
   type: COLLECTION_TYPE.albums,
   defaultTitleKey: 'collections.albums.defaultCollectionName',
   getCollections: (collections) => collections?.albums ?? [],
@@ -94,7 +94,7 @@ const albumCollectionConfig: LibraryCollectionConfig<AlbumCollectionItem> = {
     ),
 }
 
-const artistCollectionConfig: LibraryCollectionConfig<ArtistCollectionItem> = {
+const artistCollectionConfig: CollectionServiceConfig<ArtistCollectionItem> = {
   type: COLLECTION_TYPE.artists,
   defaultTitleKey: 'collections.artists.defaultCollectionName',
   getCollections: (collections) => collections?.artists ?? [],
@@ -116,14 +116,14 @@ const artistCollectionConfig: LibraryCollectionConfig<ArtistCollectionItem> = {
     ),
 }
 
-function computePositions<TItem extends CollectionItem>(
+function computePositions<TItem extends PositionedItem>(
   items: TItem[]
 ): TItem[] {
   return items.map((item, index) => ({ ...item, position: index + 1 }))
 }
 
-function useGetLibraryCollection<TItem extends CollectionItem>(
-  config: LibraryCollectionConfig<TItem>
+function useGetCollection<TItem extends PositionedItem>(
+  config: CollectionServiceConfig<TItem>
 ) {
   const { data: collections } = useGetCollectionsQuery()
 
@@ -135,8 +135,8 @@ function useGetLibraryCollection<TItem extends CollectionItem>(
       : undefined
 }
 
-function useGetLibraryCollections<TItem extends CollectionItem>(
-  config: LibraryCollectionConfig<TItem>
+function useGetCollections<TItem extends PositionedItem>(
+  config: CollectionServiceConfig<TItem>
 ) {
   const { data: collections } = useGetCollectionsQuery()
 
@@ -147,12 +147,12 @@ function useGetLibraryCollections<TItem extends CollectionItem>(
  * Returns the selected collection, or the first one if the selection is empty or not in the
  * collections yet (e.g. a newly created collection waiting for the collections refetch).
  */
-function useGetCurrentLibraryCollection<TItem extends CollectionItem>(
-  config: LibraryCollectionConfig<TItem>
+function useGetCurrentCollection<TItem extends PositionedItem>(
+  config: CollectionServiceConfig<TItem>
 ) {
-  const collections = useGetLibraryCollections(config)
+  const collections = useGetCollections(config)
   const collectionId = useAppSelector(
-    (state) => state.playlist.libraryCollections[config.type].currentCollection
+    (state) => state.collections.selection[config.type].currentCollection
   )
 
   return (
@@ -161,8 +161,8 @@ function useGetCurrentLibraryCollection<TItem extends CollectionItem>(
   )
 }
 
-function useCreateLibraryCollection<TItem extends CollectionItem>(
-  config: LibraryCollectionConfig<TItem>
+function useCreateCollection<TItem extends PositionedItem>(
+  config: CollectionServiceConfig<TItem>
 ) {
   const library = useAppSelector((state) => state.library)
   const [createCollection] = useCreateCollectionMutation()
@@ -186,11 +186,11 @@ function useCreateLibraryCollection<TItem extends CollectionItem>(
  * provided. Items are added as is, even if their entity is missing from the library (e.g. when
  * copying a de-synchronised playlist).
  */
-function useAddItemsToLibraryCollection<TItem extends CollectionItem>(
-  config: LibraryCollectionConfig<TItem>
+function useAddItemsToCollection<TItem extends PositionedItem>(
+  config: CollectionServiceConfig<TItem>
 ) {
   const { t } = useTranslation()
-  const getCollection = useGetLibraryCollection(config)
+  const getCollection = useGetCollection(config)
   const [createCollection] = useCreateCollectionMutation()
   const [updateCollection] = useUpdateCollectionMutation()
 
@@ -222,12 +222,12 @@ function useAddItemsToLibraryCollection<TItem extends CollectionItem>(
  * collection id is provided. Entities missing from the library are ignored, as well as the ones
  * already in the collection unless the collection type allows duplicates.
  */
-function useAddToLibraryCollection<TItem extends CollectionItem>(
-  config: LibraryCollectionConfig<TItem>
+function useAddToCollection<TItem extends PositionedItem>(
+  config: CollectionServiceConfig<TItem>
 ) {
   const library = useAppSelector((state) => state.library)
-  const getCollection = useGetLibraryCollection(config)
-  const addItems = useAddItemsToLibraryCollection(config)
+  const getCollection = useGetCollection(config)
+  const addItems = useAddItemsToCollection(config)
 
   return (ids: string[], collectionId: string | null) => {
     const collection = getCollection(collectionId)
@@ -250,10 +250,10 @@ function useAddToLibraryCollection<TItem extends CollectionItem>(
   }
 }
 
-function useRemoveFromLibraryCollection<TItem extends CollectionItem>(
-  config: LibraryCollectionConfig<TItem>
+function useRemoveFromCollection<TItem extends PositionedItem>(
+  config: CollectionServiceConfig<TItem>
 ) {
-  const getCollection = useGetLibraryCollection(config)
+  const getCollection = useGetCollection(config)
   const [updateCollection] = useUpdateCollectionMutation()
 
   return (positions: number[], collectionId: string) => {
@@ -275,10 +275,10 @@ function useRemoveFromLibraryCollection<TItem extends CollectionItem>(
   }
 }
 
-function useUpdateLibraryCollectionItems<TItem extends CollectionItem>(
-  config: LibraryCollectionConfig<TItem>
+function useUpdateCollectionItems<TItem extends PositionedItem>(
+  config: CollectionServiceConfig<TItem>
 ) {
-  const getCollection = useGetLibraryCollection(config)
+  const getCollection = useGetCollection(config)
   const [updateCollection] = useUpdateCollectionMutation()
 
   return (newItems: TItem[], collectionId: string) => {
@@ -296,13 +296,13 @@ function useUpdateLibraryCollectionItems<TItem extends CollectionItem>(
   }
 }
 
-function useUpdateLibraryCollectionInfo<TItem extends CollectionItem>(
-  config: LibraryCollectionConfig<TItem>
+function useUpdateCollectionInfo<TItem extends PositionedItem>(
+  config: CollectionServiceConfig<TItem>
 ) {
   const { t } = useTranslation()
   const [updateCollection] = useUpdateCollectionMutation()
 
-  return (collection: LibraryCollection<TItem>) => {
+  return (collection: Collection<TItem>) => {
     updateCollection({
       id: collection.id,
       type: config.type,
@@ -316,11 +316,11 @@ function useUpdateLibraryCollectionInfo<TItem extends CollectionItem>(
  * Returns the tracks of all the collection items, in the collection order, hydrated with their
  * album and artist.
  */
-function useGetTracksFromLibraryCollection<TItem extends CollectionItem>(
-  config: LibraryCollectionConfig<TItem>
+function useGetTracksFromCollection<TItem extends PositionedItem>(
+  config: CollectionServiceConfig<TItem>
 ) {
   const library = useAppSelector((state) => state.library)
-  const getCollection = useGetLibraryCollection(config)
+  const getCollection = useGetCollection(config)
 
   return (collectionId: string): Track[] => {
     const collection = getCollection(collectionId)
@@ -338,12 +338,12 @@ function useGetTracksFromLibraryCollection<TItem extends CollectionItem>(
   }
 }
 
-function useDispatchLibraryCollectionTracks<TItem extends CollectionItem>(
-  config: LibraryCollectionConfig<TItem>,
+function useDispatchCollectionTracks<TItem extends PositionedItem>(
+  config: CollectionServiceConfig<TItem>,
   action: typeof playTracks | typeof addTracks | typeof playTracksAfterCurrent
 ) {
   const dispatch = useAppDispatch()
-  const getTracks = useGetTracksFromLibraryCollection(config)
+  const getTracks = useGetTracksFromCollection(config)
 
   return (collectionId: string) => {
     const tracks = getTracks(collectionId)
@@ -362,91 +362,82 @@ export function useDeleteCollection() {
 // Track collections (playlists).
 
 export const useGetTrackCollection = () =>
-  useGetLibraryCollection(trackCollectionConfig)
+  useGetCollection(trackCollectionConfig)
 export const useGetTrackCollections = () =>
-  useGetLibraryCollections(trackCollectionConfig)
+  useGetCollections(trackCollectionConfig)
 export const useGetCurrentTrackCollection = () =>
-  useGetCurrentLibraryCollection(trackCollectionConfig)
+  useGetCurrentCollection(trackCollectionConfig)
 export const useCreateTrackCollection = () =>
-  useCreateLibraryCollection(trackCollectionConfig)
+  useCreateCollection(trackCollectionConfig)
 export const useAddTracksToCollection = () =>
-  useAddToLibraryCollection(trackCollectionConfig)
+  useAddToCollection(trackCollectionConfig)
 export const useAddTrackItemsToCollection = () =>
-  useAddItemsToLibraryCollection(trackCollectionConfig)
+  useAddItemsToCollection(trackCollectionConfig)
 export const useRemoveTracksFromCollection = () =>
-  useRemoveFromLibraryCollection(trackCollectionConfig)
+  useRemoveFromCollection(trackCollectionConfig)
 export const useUpdateTrackCollectionItems = () =>
-  useUpdateLibraryCollectionItems(trackCollectionConfig)
+  useUpdateCollectionItems(trackCollectionConfig)
 export const useUpdateTrackCollectionInfo = () =>
-  useUpdateLibraryCollectionInfo(trackCollectionConfig)
+  useUpdateCollectionInfo(trackCollectionConfig)
 export const useGetTracksFromTrackCollection = () =>
-  useGetTracksFromLibraryCollection(trackCollectionConfig)
+  useGetTracksFromCollection(trackCollectionConfig)
 export const usePlayTrackCollection = () =>
-  useDispatchLibraryCollectionTracks(trackCollectionConfig, playTracks)
+  useDispatchCollectionTracks(trackCollectionConfig, playTracks)
 export const useAddTrackCollectionToQueue = () =>
-  useDispatchLibraryCollectionTracks(trackCollectionConfig, addTracks)
+  useDispatchCollectionTracks(trackCollectionConfig, addTracks)
 export const usePlayTrackCollectionAfterCurrent = () =>
-  useDispatchLibraryCollectionTracks(
-    trackCollectionConfig,
-    playTracksAfterCurrent
-  )
+  useDispatchCollectionTracks(trackCollectionConfig, playTracksAfterCurrent)
 
 // Album collections.
 
 export const useGetAlbumCollection = () =>
-  useGetLibraryCollection(albumCollectionConfig)
+  useGetCollection(albumCollectionConfig)
 export const useGetAlbumCollections = () =>
-  useGetLibraryCollections(albumCollectionConfig)
+  useGetCollections(albumCollectionConfig)
 export const useGetCurrentAlbumCollection = () =>
-  useGetCurrentLibraryCollection(albumCollectionConfig)
+  useGetCurrentCollection(albumCollectionConfig)
 export const useCreateAlbumCollection = () =>
-  useCreateLibraryCollection(albumCollectionConfig)
+  useCreateCollection(albumCollectionConfig)
 export const useAddAlbumsToCollection = () =>
-  useAddToLibraryCollection(albumCollectionConfig)
+  useAddToCollection(albumCollectionConfig)
 export const useRemoveAlbumsFromCollection = () =>
-  useRemoveFromLibraryCollection(albumCollectionConfig)
+  useRemoveFromCollection(albumCollectionConfig)
 export const useUpdateAlbumCollectionItems = () =>
-  useUpdateLibraryCollectionItems(albumCollectionConfig)
+  useUpdateCollectionItems(albumCollectionConfig)
 export const useUpdateAlbumCollectionInfo = () =>
-  useUpdateLibraryCollectionInfo(albumCollectionConfig)
+  useUpdateCollectionInfo(albumCollectionConfig)
 export const useGetTracksFromAlbumCollection = () =>
-  useGetTracksFromLibraryCollection(albumCollectionConfig)
+  useGetTracksFromCollection(albumCollectionConfig)
 export const usePlayAlbumCollection = () =>
-  useDispatchLibraryCollectionTracks(albumCollectionConfig, playTracks)
+  useDispatchCollectionTracks(albumCollectionConfig, playTracks)
 export const useAddAlbumCollectionToQueue = () =>
-  useDispatchLibraryCollectionTracks(albumCollectionConfig, addTracks)
+  useDispatchCollectionTracks(albumCollectionConfig, addTracks)
 export const usePlayAlbumCollectionAfterCurrent = () =>
-  useDispatchLibraryCollectionTracks(
-    albumCollectionConfig,
-    playTracksAfterCurrent
-  )
+  useDispatchCollectionTracks(albumCollectionConfig, playTracksAfterCurrent)
 
 // Artist collections.
 
 export const useGetArtistCollection = () =>
-  useGetLibraryCollection(artistCollectionConfig)
+  useGetCollection(artistCollectionConfig)
 export const useGetArtistCollections = () =>
-  useGetLibraryCollections(artistCollectionConfig)
+  useGetCollections(artistCollectionConfig)
 export const useGetCurrentArtistCollection = () =>
-  useGetCurrentLibraryCollection(artistCollectionConfig)
+  useGetCurrentCollection(artistCollectionConfig)
 export const useCreateArtistCollection = () =>
-  useCreateLibraryCollection(artistCollectionConfig)
+  useCreateCollection(artistCollectionConfig)
 export const useAddArtistsToCollection = () =>
-  useAddToLibraryCollection(artistCollectionConfig)
+  useAddToCollection(artistCollectionConfig)
 export const useRemoveArtistsFromCollection = () =>
-  useRemoveFromLibraryCollection(artistCollectionConfig)
+  useRemoveFromCollection(artistCollectionConfig)
 export const useUpdateArtistCollectionItems = () =>
-  useUpdateLibraryCollectionItems(artistCollectionConfig)
+  useUpdateCollectionItems(artistCollectionConfig)
 export const useUpdateArtistCollectionInfo = () =>
-  useUpdateLibraryCollectionInfo(artistCollectionConfig)
+  useUpdateCollectionInfo(artistCollectionConfig)
 export const useGetTracksFromArtistCollection = () =>
-  useGetTracksFromLibraryCollection(artistCollectionConfig)
+  useGetTracksFromCollection(artistCollectionConfig)
 export const usePlayArtistCollection = () =>
-  useDispatchLibraryCollectionTracks(artistCollectionConfig, playTracks)
+  useDispatchCollectionTracks(artistCollectionConfig, playTracks)
 export const useAddArtistCollectionToQueue = () =>
-  useDispatchLibraryCollectionTracks(artistCollectionConfig, addTracks)
+  useDispatchCollectionTracks(artistCollectionConfig, addTracks)
 export const usePlayArtistCollectionAfterCurrent = () =>
-  useDispatchLibraryCollectionTracks(
-    artistCollectionConfig,
-    playTracksAfterCurrent
-  )
+  useDispatchCollectionTracks(artistCollectionConfig, playTracksAfterCurrent)

@@ -9,24 +9,24 @@ import ActionButton from 'common/components/buttons/ActionButton'
 import LoaderPulse from 'common/components/LoaderPulse'
 import {
   COLLECTION_PANE,
-  libraryCollectionChangePane,
+  changeCollectionPane,
 } from 'modules/collections/store'
 import type {
-  LibraryCollectionConfig,
-  LibraryCollectionItem,
-} from 'modules/collections/utils/libraryCollectionConfigs'
-import type { LibraryCollectionCareItem } from './LibraryCollectionCareListItem'
-import LibraryCollectionCareListItem from './LibraryCollectionCareListItem'
+  CollectionConfig,
+  CollectionItem,
+} from 'modules/collections/utils/collectionConfigs'
+import type { CollectionCareItem } from './CollectionCareListItem'
+import CollectionCareListItem from './CollectionCareListItem'
 
-type Props<TItem extends LibraryCollectionItem> = {
-  config: LibraryCollectionConfig<TItem>
+type Props<TItem extends CollectionItem> = {
+  config: CollectionConfig<TItem>
 }
 
 /**
  * Tries to find the items of a collection again in the library, for collections that have become
  * de-synchronised from it (e.g. after a library reset). Items with a single match are replaced.
  */
-function LibraryCollectionCarePane<TItem extends LibraryCollectionItem>({
+function CollectionCarePane<TItem extends CollectionItem>({
   config,
 }: Props<TItem>) {
   const { t } = useTranslation()
@@ -38,9 +38,7 @@ function LibraryCollectionCarePane<TItem extends LibraryCollectionItem>({
 
   const [processing, setProcessing] = useState(false)
   const [processed, setProcessed] = useState(false)
-  const [careItems, setCareItems] = useState<
-    LibraryCollectionCareItem<TItem>[]
-  >(
+  const [careItems, setCareItems] = useState<CollectionCareItem<TItem>[]>(
     collection?.items.map((item) => ({
       item,
       similarEntities: [],
@@ -51,8 +49,8 @@ function LibraryCollectionCarePane<TItem extends LibraryCollectionItem>({
   // VirtualList only passes the item display props, bind the configuration here.
   const CareListItem = useMemo(
     () =>
-      function ({ item }: { item: LibraryCollectionCareItem<TItem> }) {
-        return <LibraryCollectionCareListItem config={config} careItem={item} />
+      function ({ item }: { item: CollectionCareItem<TItem> }) {
+        return <CollectionCareListItem config={config} careItem={item} />
       },
     [config]
   )
@@ -99,7 +97,7 @@ function LibraryCollectionCarePane<TItem extends LibraryCollectionItem>({
           aria-label={t('common.back')}
           onClick={() =>
             dispatch(
-              libraryCollectionChangePane({
+              changeCollectionPane({
                 type: config.type,
                 pane: COLLECTION_PANE.detail,
               })
@@ -149,7 +147,7 @@ function LibraryCollectionCarePane<TItem extends LibraryCollectionItem>({
   )
 }
 
-export default LibraryCollectionCarePane
+export default CollectionCarePane
 
 const Wrapper = styled.div`
   display: flex;
