@@ -7,8 +7,6 @@ import {
   libraryCollectionSelectCollection,
   libraryCollectionSelectItem,
   playlistSlice,
-  playlistSelectPlaylist,
-  playlistSelectTrack,
   playlistsInitialState,
 } from 'modules/collections/store'
 
@@ -24,42 +22,6 @@ describe('playlists (redux)', () => {
       expect(playlistSlice.reducer(undefined, { type: '' })).toEqual(
         playlistsInitialState
       )
-    })
-
-    it('should handle playlistSelectPlaylist action', () => {
-      const testState: PlaylistsStateType = {
-        ...playlistsInitialState,
-      }
-
-      expect(
-        playlistSlice.reducer(testState, {
-          type: playlistSelectPlaylist.type,
-          payload: 'playlist_id',
-        })
-      ).toEqual({
-        ...testState,
-        currentPlaylist: 'playlist_id',
-      })
-    })
-
-    it('should handle playlistSelectTrack action', () => {
-      const testState: PlaylistsStateType = {
-        ...playlistsInitialState,
-        currentPlaylist: 'playlist_id',
-      }
-
-      expect(
-        playlistSlice.reducer(testState, {
-          type: playlistSelectTrack.type,
-          payload: { trackId: '1', trackIndex: 0 },
-        })
-      ).toEqual({
-        ...testState,
-        currentTrack: {
-          id: '1',
-          position: 0,
-        },
-      })
     })
 
     it('should handle collectionsSelectSection action', () => {

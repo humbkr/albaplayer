@@ -28,12 +28,6 @@ export type LibraryCollectionSelection = {
 }
 
 export type PlaylistsStateType = {
-  currentPlaylist: string
-  currentTrack?: {
-    id: string
-    position: number
-  }
-  currentPane: COLLECTION_PANE
   // Last section opened in the collections screen.
   currentSection: COLLECTION_SECTION
   // Selected collection of each type, and selected item in each.
@@ -41,9 +35,6 @@ export type PlaylistsStateType = {
 }
 
 export const playlistsInitialState: PlaylistsStateType = {
-  currentPlaylist: '',
-  currentTrack: undefined,
-  currentPane: COLLECTION_PANE.detail,
   currentSection: COLLECTION_SECTION.playlists,
   libraryCollections: {
     [COLLECTION_TYPE.tracks]: {
@@ -65,23 +56,6 @@ export const playlistSlice = createAppSlice({
   name: 'playlist',
   initialState: playlistsInitialState,
   reducers: {
-    playlistSelectPlaylist(state, action: PayloadAction<string>) {
-      state.currentPlaylist = action.payload
-      state.currentTrack = undefined
-      state.currentPane = COLLECTION_PANE.detail
-    },
-    playlistSelectTrack(
-      state,
-      action: PayloadAction<{ trackId: string; trackIndex: number }>
-    ) {
-      state.currentTrack = {
-        id: action.payload.trackId,
-        position: action.payload.trackIndex,
-      }
-    },
-    playlistChangePane(state, action: PayloadAction<COLLECTION_PANE>) {
-      state.currentPane = action.payload
-    },
     collectionsSelectSection(state, action: PayloadAction<COLLECTION_SECTION>) {
       state.currentSection = action.payload
     },
@@ -125,9 +99,6 @@ export const playlistSlice = createAppSlice({
 })
 
 export const {
-  playlistSelectPlaylist,
-  playlistSelectTrack,
-  playlistChangePane,
   collectionsSelectSection,
   libraryCollectionSelectCollection,
   libraryCollectionSelectItem,

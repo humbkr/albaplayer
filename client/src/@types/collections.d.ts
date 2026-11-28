@@ -4,11 +4,6 @@ export declare global {
     position: number
   }
 
-  type PlaylistCareItem = PlaylistItem & {
-    similarTracks: Track[]
-    processed?: boolean
-  }
-
   type Playlist = {
     id: string
     title: string
