@@ -8,6 +8,7 @@ import {
   useCreateArtistCollection,
   useDeleteCollection,
   useGetAlbumCollection,
+  useGetCurrentAlbumCollection,
   useGetTracksFromAlbumCollection,
   useGetTracksFromArtistCollection,
   usePlayAlbumCollection,
@@ -192,6 +193,47 @@ describe('Collections > services > library collections', () => {
 
       expect(result.current('unknown')).toBeUndefined()
       expect(result.current(null)).toBeUndefined()
+    })
+  })
+
+  describe('useGetCurrentAlbumCollection', () => {
+    const otherCollection = { ...albumCollection, id: 'otherCollectionId' }
+
+    const mockSelectedCollection = (currentCollection: string) =>
+      useAppSelectorMock.mockImplementation((selector) =>
+        selector({
+          library: mockLibrary,
+          playlist: {
+            libraryCollections: {
+              albums: { currentCollection },
+              artists: { currentCollection: '' },
+            },
+          },
+        })
+      )
+
+    beforeEach(() => {
+      useGetCollectionsQueryMock.mockReturnValue({
+        data: {
+          playlists: [],
+          albums: [albumCollection, otherCollection],
+          artists: [],
+        },
+      })
+    })
+
+    test('returns the selected collection', () => {
+      mockSelectedCollection('otherCollectionId')
+      const { result } = renderHook(() => useGetCurrentAlbumCollection())
+
+      expect(result.current).toBe(otherCollection)
+    })
+
+    test('falls back to the first collection when the selection is unknown', () => {
+      mockSelectedCollection('unknown')
+      const { result } = renderHook(() => useGetCurrentAlbumCollection())
+
+      expect(result.current).toBe(albumCollection)
     })
   })
 

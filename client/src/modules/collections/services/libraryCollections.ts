@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useAppDispatch, useAppSelector } from 'store/hooks'
 import type { LibraryStateType } from 'modules/library/store'
 import { COLLECTION_TYPE } from 'modules/collections/utils/constants'
+import type { LibraryCollectionType } from 'modules/collections/store'
 import { immutableSortTracks } from 'common/utils/utils'
 import {
   addTracks,
@@ -26,7 +27,7 @@ import {
 type CollectionItem = { position: number }
 
 type LibraryCollectionConfig<TItem extends CollectionItem> = {
-  type: COLLECTION_TYPE
+  type: LibraryCollectionType
   defaultTitleKey: string
   getCollections: (collections?: Collections) => LibraryCollection<TItem>[]
   getItemId: (item: TItem) => string
@@ -102,6 +103,32 @@ function useGetLibraryCollection<TItem extends CollectionItem>(
           .getCollections(collections)
           .find((collection) => collection.id === collectionId)
       : undefined
+}
+
+function useGetLibraryCollections<TItem extends CollectionItem>(
+  config: LibraryCollectionConfig<TItem>
+) {
+  const { data: collections } = useGetCollectionsQuery()
+
+  return config.getCollections(collections)
+}
+
+/**
+ * Returns the selected collection, or the first one if the selection is empty or not in the
+ * collections yet (e.g. a newly created collection waiting for the collections refetch).
+ */
+function useGetCurrentLibraryCollection<TItem extends CollectionItem>(
+  config: LibraryCollectionConfig<TItem>
+) {
+  const collections = useGetLibraryCollections(config)
+  const collectionId = useAppSelector(
+    (state) => state.playlist.libraryCollections[config.type].currentCollection
+  )
+
+  return (
+    collections.find((collection) => collection.id === collectionId) ??
+    collections[0]
+  )
 }
 
 function useCreateLibraryCollection<TItem extends CollectionItem>(
@@ -287,6 +314,10 @@ export function useDeleteCollection() {
 
 export const useGetAlbumCollection = () =>
   useGetLibraryCollection(albumCollectionConfig)
+export const useGetAlbumCollections = () =>
+  useGetLibraryCollections(albumCollectionConfig)
+export const useGetCurrentAlbumCollection = () =>
+  useGetCurrentLibraryCollection(albumCollectionConfig)
 export const useCreateAlbumCollection = () =>
   useCreateLibraryCollection(albumCollectionConfig)
 export const useAddAlbumsToCollection = () =>
@@ -313,6 +344,10 @@ export const usePlayAlbumCollectionAfterCurrent = () =>
 
 export const useGetArtistCollection = () =>
   useGetLibraryCollection(artistCollectionConfig)
+export const useGetArtistCollections = () =>
+  useGetLibraryCollections(artistCollectionConfig)
+export const useGetCurrentArtistCollection = () =>
+  useGetCurrentLibraryCollection(artistCollectionConfig)
 export const useCreateArtistCollection = () =>
   useCreateLibraryCollection(artistCollectionConfig)
 export const useAddArtistsToCollection = () =>

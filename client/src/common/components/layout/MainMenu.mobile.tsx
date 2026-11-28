@@ -11,7 +11,7 @@ function MainMenu() {
       <NavLinkWrapper to="/library">
         <Icon>library_music</Icon>
       </NavLinkWrapper>
-      <NavLinkWrapper to="/playlists">
+      <NavLinkWrapper to="/collections">
         <Icon>view_list</Icon>
       </NavLinkWrapper>
       <NavLinkWrapper to="/inspiration">

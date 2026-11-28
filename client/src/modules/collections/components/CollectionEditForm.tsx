@@ -7,17 +7,17 @@ import type React from 'react'
 import { useMemo } from 'react'
 import TextField from 'common/components/forms/TextField'
 
-export type PlaylistEditFormData = {
+export type CollectionEditFormData = {
   title: string
 }
 
 type Props = {
   formRef?: React.RefObject<HTMLFormElement | null>
-  playlist?: Playlist
-  onSubmit: (data: PlaylistEditFormData) => void
+  collection?: { title: string }
+  onSubmit: (data: CollectionEditFormData) => void
 }
 
-function PlaylistEditForm({ formRef, playlist, onSubmit }: Props) {
+function CollectionEditForm({ formRef, collection, onSubmit }: Props) {
   const { t } = useTranslation()
 
   const schema = useMemo(
@@ -32,10 +32,10 @@ function PlaylistEditForm({ formRef, playlist, onSubmit }: Props) {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<PlaylistEditFormData>({
+  } = useForm<CollectionEditFormData>({
     resolver: zodResolver(schema),
     defaultValues: {
-      title: playlist?.title,
+      title: collection?.title,
     },
   })
 
@@ -43,7 +43,7 @@ function PlaylistEditForm({ formRef, playlist, onSubmit }: Props) {
     <form onSubmit={handleSubmit(onSubmit)} ref={formRef}>
       <TextField
         name="title"
-        label={t('collections.playlists.form.title')}
+        label={t('common.title')}
         required
         register={register}
         error={errors.title?.message}
@@ -54,4 +54,4 @@ function PlaylistEditForm({ formRef, playlist, onSubmit }: Props) {
   )
 }
 
-export default PlaylistEditForm
+export default CollectionEditForm

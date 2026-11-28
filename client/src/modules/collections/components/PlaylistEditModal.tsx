@@ -1,8 +1,8 @@
 import Modal from 'common/components/layout/Modal'
 import { useTranslation } from 'react-i18next'
 import { useRef } from 'react'
-import type { PlaylistEditFormData } from 'modules/collections/components/PlaylistEditForm'
-import PlaylistEditForm from 'modules/collections/components/PlaylistEditForm'
+import type { CollectionEditFormData } from 'modules/collections/components/CollectionEditForm'
+import CollectionEditForm from 'modules/collections/components/CollectionEditForm'
 import {
   useCreatePlaylist,
   useGetCurrentPlaylist,
@@ -33,7 +33,7 @@ function PlaylistEditModal({ addMode, isOpen, onClose }: Props) {
     )
   }
 
-  const onSubmit = async (data: PlaylistEditFormData) => {
+  const onSubmit = async (data: CollectionEditFormData) => {
     if (!addMode && playlist) {
       updateInfo({
         ...playlist,
@@ -65,9 +65,9 @@ function PlaylistEditModal({ addMode, isOpen, onClose }: Props) {
       cancelActionLabel={t('collections.playlists.actions.cancel')}
       mainActionLabel={actionLabel}
     >
-      <PlaylistEditForm
+      <CollectionEditForm
         formRef={formRef}
-        playlist={addMode ? undefined : playlist}
+        collection={addMode ? undefined : playlist}
         onSubmit={onSubmit}
       />
     </Modal>

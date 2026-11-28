@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { EditPlaylistContext } from 'modules/collections/PlaylistEditContext'
+import { EditCollectionContext } from 'modules/collections/CollectionEditContext'
 import styled from 'styled-components'
 import PlaylistDetailPane from 'modules/collections/components/PlaylistDetailsPane'
 import { useAppSelector } from 'store/hooks'
 import PlaylistEditModal from 'modules/collections/components/PlaylistEditModal'
-import { PLAYLIST_PANE } from 'modules/collections/store'
+import { COLLECTION_PANE } from 'modules/collections/store'
 import PlaylistListPane from '../components/PlaylistListPane'
 import PlaylistsCarePane from '../components/PlaylistCarePane'
-
-export { EditPlaylistContext }
 
 export default function Playlists() {
   const [modalPlaylistIsOpen, setModalPlaylistIsOpen] = useState(false)
@@ -56,25 +54,25 @@ export default function Playlists() {
 
   return (
     <Container>
-      <EditPlaylistContext.Provider value={handleEditPlaylist}>
+      <EditCollectionContext.Provider value={handleEditPlaylist}>
         <PlaylistListPane
           ref={playlistListPane}
           openPlaylistModal={handleNewPlaylist}
           switchPaneHandler={handleSwitchPaneList}
         />
-        {currentPane === PLAYLIST_PANE.detail && (
+        {currentPane === COLLECTION_PANE.detail && (
           <PlaylistDetailPane
             ref={playlistDetailPane}
             switchPaneHandler={handleSwitchPaneDetails}
           />
         )}
-        {currentPane === PLAYLIST_PANE.fix && <PlaylistsCarePane />}
+        {currentPane === COLLECTION_PANE.fix && <PlaylistsCarePane />}
         <PlaylistEditModal
           addMode={addNewPlaylist}
           isOpen={modalPlaylistIsOpen}
           onClose={handleOnModalClose}
         />
-      </EditPlaylistContext.Provider>
+      </EditCollectionContext.Provider>
     </Container>
   )
 }

@@ -1,17 +1,15 @@
 import styled from 'styled-components'
 import ActionButtonIcon from 'common/components/buttons/ActionButtonIcon'
-import { useTranslation } from 'react-i18next'
 
 type Props = {
+  title: string
   onAddClick: () => void
 }
 
-function PlaylistListHeader({ onAddClick }: Props) {
-  const { t } = useTranslation()
-
+function CollectionListHeader({ title, onAddClick }: Props) {
   return (
     <Wrapper>
-      <h2>{t('collections.playlists.title')}</h2>
+      <h2>{title}</h2>
       <Actions>
         <ActionButtonIcon icon="add" onClick={onAddClick} />
       </Actions>
@@ -19,7 +17,7 @@ function PlaylistListHeader({ onAddClick }: Props) {
   )
 }
 
-export default PlaylistListHeader
+export default CollectionListHeader
 
 const Wrapper = styled.div`
   display: flex;

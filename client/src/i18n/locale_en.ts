@@ -10,6 +10,7 @@ const en: Translation = {
     title: 'Title',
     edit: 'Edit',
     create: 'Create',
+    back: 'Back',
     cancel: 'Cancel',
     space: 'Space',
     enter: 'Enter',
@@ -28,7 +29,7 @@ const en: Translation = {
     navigation: {
       nowPlaying: 'Now Playing',
       libraryBrowser: 'Library Browser',
-      collections: 'Playlists',
+      collections: 'Collections',
       inspiration: 'Inspiration',
     },
   },
@@ -56,11 +57,49 @@ const en: Translation = {
   },
   collections: {
     title: 'Collections',
+    care: {
+      experimental: 'Experimental',
+      found: 'found',
+      notFound: 'not found',
+      start: 'Start',
+    },
     albums: {
+      title: 'Albums',
       defaultCollectionName: 'New album collection',
+      itemsCount: '{{count}} album(s)',
+      deleteConfirm: 'Are you sure you wish to delete this album collection?',
+      actions: {
+        addToCollection: 'Add to album collection...',
+        createNewCollection: '+ Create new album collection',
+        createANewCollection: 'Create a new album collection',
+        editCollection: 'Edit album collection',
+        deleteCollection: 'Delete album collection',
+        removeFromCollection: 'Remove from album collection',
+      },
+      care: {
+        fixDeadItems: 'Fix dead albums...',
+        description:
+          'fix an album collection that has become desynchronised from the library, for example after having cleaned up the library and rebuilt it. This will try to find your albums again and update the collection.',
+      },
     },
     artists: {
+      title: 'Artists',
       defaultCollectionName: 'New artist collection',
+      itemsCount: '{{count}} artist(s)',
+      deleteConfirm: 'Are you sure you wish to delete this artist collection?',
+      actions: {
+        addToCollection: 'Add to artist collection...',
+        createNewCollection: '+ Create new artist collection',
+        createANewCollection: 'Create a new artist collection',
+        editCollection: 'Edit artist collection',
+        deleteCollection: 'Delete artist collection',
+        removeFromCollection: 'Remove from artist collection',
+      },
+      care: {
+        fixDeadItems: 'Fix dead artists...',
+        description:
+          'fix an artist collection that has become desynchronised from the library, for example after having cleaned up the library and rebuilt it. This will try to find your artists again and update the collection.',
+      },
     },
     playlists: {
       form: {
@@ -142,6 +181,10 @@ const en: Translation = {
     removedFromQueue: '{{itemName}} removed from queue',
     removedFromPlaylist: '{{itemName}} removed from playlist',
     playlistDeleted: 'Playlist deleted',
+    addedToCollection: '{{itemName}} added to collection {{collectionName}}',
+    addedToNewCollection: '{{itemName}} added to new collection',
+    removedFromCollection: '{{itemName}} removed from collection',
+    collectionDeleted: 'Collection deleted',
   },
   dashboard: {
     noAlbumsFound: 'No album found in the library.',

@@ -8,7 +8,7 @@ import ActionButton from 'common/components/buttons/ActionButton'
 import type { LibraryStateType } from 'modules/library/store'
 import { useTranslation } from 'react-i18next'
 import LoaderPulse from 'common/components/LoaderPulse'
-import { PLAYLIST_PANE, playlistChangePane } from 'modules/collections/store'
+import { COLLECTION_PANE, playlistChangePane } from 'modules/collections/store'
 import {
   useGetCurrentPlaylist,
   useUpdatePlaylistItems,
@@ -70,7 +70,7 @@ function PlaylistsCarePane() {
     <Wrapper>
       <Header>
         <BackButton
-          onClick={() => dispatch(playlistChangePane(PLAYLIST_PANE.detail))}
+          onClick={() => dispatch(playlistChangePane(COLLECTION_PANE.detail))}
         >
           <BackButtonIcon size={40}>navigate_before</BackButtonIcon>
         </BackButton>

@@ -1,7 +1,8 @@
 import type { Ref } from 'react'
 import React, { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import styled from 'styled-components'
-import PlaylistsListHeader from 'modules/collections/components/PlaylistListHeader'
+import CollectionListHeader from 'modules/collections/components/CollectionListHeader'
 import { playlistSelectPlaylist } from 'modules/collections/store'
 import PlaylistContextMenu from 'modules/collections/components/PlaylistContextMenu'
 import { useAppDispatch } from 'store/hooks'
@@ -30,6 +31,7 @@ function PlaylistListPane({
   openPlaylistModal,
   forwardedRef,
 }: InternalProps) {
+  const { t } = useTranslation()
   const [modalPlayerIsOpen, setModalPlayerIsOpen] = useState(false)
 
   const currentPlaylist = useGetCurrentPlaylist()
@@ -74,7 +76,10 @@ function PlaylistListPane({
   return (
     <Wrapper>
       <List>
-        <PlaylistsListHeader onAddClick={openPlaylistModal} />
+        <CollectionListHeader
+          title={t('collections.playlists.title')}
+          onAddClick={openPlaylistModal}
+        />
         <VirtualList
           ref={forwardedRef}
           items={playlists}

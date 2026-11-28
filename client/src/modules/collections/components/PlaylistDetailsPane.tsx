@@ -19,9 +19,12 @@ import {
   playlistSelectTrack,
 } from 'modules/collections/store'
 import dayjs from 'dayjs'
-import PlaylistTrackList from './PlaylistTrackList'
+import CollectionItemList from './CollectionItemList'
+import PlaylistItemComponent from './PlaylistItemComponent'
 import PlaylistTrackContextMenu from './PlaylistTrackContextMenu'
 import PlaylistActionsMoreContextMenu from './PlaylistActionsMoreContextMenu'
+
+const getPlaylistItemId = (item: PlaylistItem) => item.track.id
 
 type Props = {
   switchPaneHandler: (e: KeyboardEvent) => void
@@ -155,13 +158,22 @@ function PlaylistDetailsPane({
           </Actions>
           <PlaylistActionsMoreContextMenu />
         </Header>
-        <PlaylistTrackList
-          playlistId={playlist.id}
+        <CollectionItemList
+          collectionId={playlist.id}
           items={playlist.items}
+          getItemId={getPlaylistItemId}
+          renderItem={({ item, selected, dragHandleProps, onContextMenu }) => (
+            <PlaylistItemComponent
+              item={item}
+              selected={selected}
+              onContextMenu={onContextMenu}
+              handleRemoveTrack={handleRemoveTrack}
+              dragHandleProps={dragHandleProps}
+            />
+          )}
           currentPosition={currentPosition}
           onItemClick={handlePlaylistSelectTrack}
-          handleRemoveTrack={handleRemoveTrack}
-          onTrackListUpdate={handlePlaylistUpdateTracklist}
+          onItemsUpdate={handlePlaylistUpdateTracklist}
           onKeyDown={onKeyDown}
           ref={forwardedRef}
         />

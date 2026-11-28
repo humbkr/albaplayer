@@ -1,7 +1,7 @@
 import { useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppDispatch } from 'store/hooks'
-import { PLAYLIST_PANE, playlistChangePane } from 'modules/collections/store'
+import { COLLECTION_PANE, playlistChangePane } from 'modules/collections/store'
 import {
   useAddPlaylistToPlaylist,
   useDeletePlaylist,
@@ -9,7 +9,7 @@ import {
 } from 'modules/collections/services/services'
 import { useGetCollectionsQuery } from 'modules/collections/services/api'
 import { notify } from 'common/utils/notifications'
-import { EditPlaylistContext } from 'modules/collections/PlaylistEditContext'
+import { EditCollectionContext } from 'modules/collections/CollectionEditContext'
 
 export default function usePlaylistActionsContextualActions(): ContextualActionsItem<Playlist>[] {
   const { t } = useTranslation()
@@ -19,7 +19,7 @@ export default function usePlaylistActionsContextualActions(): ContextualActions
   const addPlaylistToPlaylist = useAddPlaylistToPlaylist()
   const deletePlaylist = useDeletePlaylist()
   const playPlaylistAfterCurrent = usePlayPlaylistAfterCurrent()
-  const handleEditPlaylist = useContext(EditPlaylistContext)
+  const handleEditPlaylist = useContext(EditCollectionContext)
 
   const handlePlayAfter: ContextualAction<Playlist> = ({ id, title }) => {
     playPlaylistAfterCurrent(id)
@@ -95,7 +95,7 @@ export default function usePlaylistActionsContextualActions(): ContextualActions
       id: 'playlist-actions-fix',
       type: 'item',
       label: t('collections.playlists.care.fixDeadTracks'),
-      action: () => dispatch(playlistChangePane(PLAYLIST_PANE.fix)),
+      action: () => dispatch(playlistChangePane(COLLECTION_PANE.fix)),
     },
   ]
 }

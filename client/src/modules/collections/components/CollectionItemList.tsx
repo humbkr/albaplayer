@@ -1,46 +1,59 @@
-import type { Ref } from 'react'
+import type { ReactNode, Ref } from 'react'
 import React, { useEffect } from 'react'
 import styled, { useTheme } from 'styled-components'
 import type { VirtuosoHandle } from 'react-virtuoso'
 import { Virtuoso } from 'react-virtuoso'
 import VirtualListItem from 'common/components/virtualLists/VirtualListItem'
-import PlaylistItemComponent from 'modules/collections/components/PlaylistItemComponent'
-import type { DraggableProvided, DropResult } from '@hello-pangea/dnd'
+import type {
+  DraggableProvided,
+  DraggableProvidedDragHandleProps,
+  DropResult,
+} from '@hello-pangea/dnd'
 import { DragDropContext, Draggable, Droppable } from '@hello-pangea/dnd'
 import { arrayMoveImmutable } from 'common/utils/utils'
 
-type ItemProps = {
+export type CollectionItemRenderProps<TItem> = {
+  item: TItem
+  index: number
+  selected: boolean
+  dragHandleProps?: DraggableProvidedDragHandleProps | null
+  // Selects the item, to call on context click.
+  onContextMenu: () => void
+}
+
+type ItemProps<TItem> = {
   provided: DraggableProvided
-  item: PlaylistItem
+  item: TItem
   index: number
   isDragging: boolean
 }
 
-type Props = {
-  playlistId: string
-  items: PlaylistItem[]
+type Props<TItem> = {
+  collectionId: string
+  items: TItem[]
+  getItemId: (item: TItem) => string
+  renderItem: (props: CollectionItemRenderProps<TItem>) => ReactNode
   currentPosition: number
   onItemClick: (itemId: string, index: number) => void
   onKeyDown: (e: KeyboardEvent) => void
-  handleRemoveTrack: (trackIndex: number) => void
-  onTrackListUpdate: (playlistId: string, newTrackList: PlaylistItem[]) => void
+  onItemsUpdate: (collectionId: string, newItems: TItem[]) => void
+  ref?: Ref<HTMLDivElement>
 }
 
-type InternalProps = Props & {
-  forwardedRef: Ref<HTMLDivElement>
-}
-
-// Final list element.
-function PlaylistTrackList({
+/**
+ * Virtual list of collection items that can be reordered by drag and drop.
+ */
+function CollectionItemList<TItem>({
+  collectionId,
   items,
-  playlistId,
+  getItemId,
+  renderItem,
   currentPosition,
-  onKeyDown,
-  forwardedRef,
-  handleRemoveTrack,
   onItemClick,
-  onTrackListUpdate,
-}: InternalProps) {
+  onKeyDown,
+  onItemsUpdate,
+  ref: forwardedRef,
+}: Props<TItem>) {
   const theme = useTheme()
 
   useEffect(() => {
@@ -71,21 +84,19 @@ function PlaylistTrackList({
       const oldIndex = result.source.index
       const newIndex = result.destination.index
 
-      onTrackListUpdate(
-        playlistId,
-        arrayMoveImmutable(items, oldIndex, newIndex)
-      )
+      onItemsUpdate(collectionId, arrayMoveImmutable(items, oldIndex, newIndex))
       onItemClick(result.source.droppableId, newIndex)
     },
-    [items, onItemClick, onTrackListUpdate, playlistId]
+    [items, onItemClick, onItemsUpdate, collectionId]
   )
 
   const ref = React.useRef<VirtuosoHandle | null>(null)
 
   const Item = React.useMemo(
     () =>
-      function ({ provided, item, index, isDragging }: ItemProps) {
+      function ({ provided, item, index, isDragging }: ItemProps<TItem>) {
         const selected = index === currentPosition
+        const itemId = getItemId(item)
 
         return (
           <div
@@ -98,23 +109,22 @@ function PlaylistTrackList({
                 className={selected ? 'selected' : ''}
                 selected={selected}
                 border
-                key={item.track.id}
-                onClick={() => onItemClick(item.track.id, index)}
+                key={itemId}
+                onClick={() => onItemClick(itemId, index)}
               >
-                <PlaylistItemComponent
-                  item={item}
-                  selected={selected}
-                  // Select item on context click.
-                  onContextMenu={() => onItemClick(item.track.id, index)}
-                  handleRemoveTrack={handleRemoveTrack}
-                  dragHandleProps={provided.dragHandleProps}
-                />
+                {renderItem({
+                  item,
+                  index,
+                  selected,
+                  dragHandleProps: provided.dragHandleProps,
+                  onContextMenu: () => onItemClick(itemId, index),
+                })}
               </VirtualListItem>
             </DraggableItem>
           </div>
         )
       },
-    [currentPosition, handleRemoveTrack, onItemClick]
+    [currentPosition, getItemId, renderItem, onItemClick]
   )
 
   const HeightPreservingItem = React.useMemo(
@@ -149,13 +159,13 @@ function PlaylistTrackList({
           index: nextIndex,
           behavior: 'auto',
           done: () => {
-            onItemClick(items[nextIndex].track.id, nextIndex)
+            onItemClick(getItemId(items[nextIndex]), nextIndex)
           },
         })
         e.preventDefault()
       }
     },
-    [currentPosition, items, onItemClick, onKeyDown]
+    [currentPosition, getItemId, items, onItemClick, onKeyDown]
   )
 
   return (
@@ -193,9 +203,9 @@ function PlaylistTrackList({
               }}
               itemContent={(index, item) => (
                 <Draggable
-                  draggableId={item.track.id}
+                  draggableId={getItemId(item)}
                   index={index}
-                  key={item.track.id}
+                  key={getItemId(item)}
                 >
                   {(provided) => (
                     <Item
@@ -215,9 +225,7 @@ function PlaylistTrackList({
   )
 }
 
-export default React.forwardRef<HTMLDivElement, Props>((props, ref) => (
-  <PlaylistTrackList {...props} forwardedRef={ref} />
-))
+export default CollectionItemList
 
 const Wrapper = styled.div`
   display: flex;

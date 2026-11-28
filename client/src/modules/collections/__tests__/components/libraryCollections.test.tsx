@@ -1,0 +1,278 @@
+import {
+  createTestAlbumCollectionConfig,
+  testAlbumCollection,
+  testAlbumItems,
+} from 'modules/collections/__tests__/libraryCollectionTestUtils'
+import { renderWithProviders } from 'common/utils/testing/test-utils'
+import type { ReactElement } from 'react'
+import { screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import { VirtuosoMockContext } from 'react-virtuoso'
+import { libraryInitialState } from 'modules/library/store'
+import {
+  COLLECTION_PANE,
+  playlistsInitialState,
+} from 'modules/collections/store'
+import LibraryCollectionItemComponent from '../../components/libraryCollections/LibraryCollectionItemComponent'
+import LibraryCollectionListPane from '../../components/libraryCollections/LibraryCollectionListPane'
+import LibraryCollectionDetailsPane from '../../components/libraryCollections/LibraryCollectionDetailsPane'
+import LibraryCollectionEditModal from '../../components/libraryCollections/LibraryCollectionEditModal'
+import LibraryCollectionCarePane from '../../components/libraryCollections/LibraryCollectionCarePane'
+
+const render = (
+  ui: ReactElement,
+  options: Parameters<typeof renderWithProviders>[1] = {}
+) =>
+  renderWithProviders(
+    <MemoryRouter>
+      <VirtuosoMockContext.Provider
+        value={{ viewportHeight: 500, itemHeight: 50 }}
+      >
+        {ui}
+      </VirtuosoMockContext.Provider>
+    </MemoryRouter>,
+    options
+  )
+
+describe('library collections components', () => {
+  describe('LibraryCollectionItemComponent', () => {
+    it('displays the album title, year and artist', () => {
+      const { config } = createTestAlbumCollectionConfig()
+      render(
+        <LibraryCollectionItemComponent
+          config={config}
+          item={testAlbumItems[0]}
+          handleRemoveItem={vi.fn()}
+          onContextMenu={vi.fn()}
+        />
+      )
+
+      expect(screen.getByText('Album 1')).toBeInTheDocument()
+      expect(screen.getByText('2001 - Artist 1')).toBeInTheDocument()
+    })
+
+    it('removes the item when the delete button is clicked', async () => {
+      const { config } = createTestAlbumCollectionConfig()
+      const handleRemoveItem = vi.fn()
+      const { user } = render(
+        <LibraryCollectionItemComponent
+          config={config}
+          item={testAlbumItems[1]}
+          handleRemoveItem={handleRemoveItem}
+          onContextMenu={vi.fn()}
+        />
+      )
+
+      await user.click(screen.getByText('delete'))
+
+      expect(handleRemoveItem).toHaveBeenCalledWith(2)
+    })
+  })
+
+  describe('LibraryCollectionListPane', () => {
+    it('displays the collections and selects the clicked one', async () => {
+      const otherCollection = {
+        ...testAlbumCollection,
+        id: 'albumCollection02',
+        title: 'Other albums',
+      }
+      const { config } = createTestAlbumCollectionConfig([
+        testAlbumCollection,
+        otherCollection,
+      ])
+      const openCollectionModal = vi.fn()
+      const { user, store } = render(
+        <LibraryCollectionListPane
+          config={config}
+          switchPaneHandler={vi.fn()}
+          openCollectionModal={openCollectionModal}
+        />
+      )
+
+      expect(screen.getByText('collections.albums.title')).toBeInTheDocument()
+      expect(screen.getByText('My albums')).toBeInTheDocument()
+
+      await user.click(screen.getByText('Other albums'))
+      expect(
+        store.getState().playlist.libraryCollections.albums.currentCollection
+      ).toBe('albumCollection02')
+
+      await user.click(screen.getByText('add'))
+      expect(openCollectionModal).toHaveBeenCalled()
+    })
+  })
+
+  describe('LibraryCollectionDetailsPane', () => {
+    it('displays the collection header and its items', () => {
+      const { config } = createTestAlbumCollectionConfig()
+      render(
+        <LibraryCollectionDetailsPane
+          config={config}
+          switchPaneHandler={vi.fn()}
+        />
+      )
+
+      expect(screen.getByText('My albums')).toBeInTheDocument()
+      expect(
+        screen.getByText(/collections.albums.itemsCount {"count":2}/)
+      ).toBeInTheDocument()
+      expect(screen.getByText('Album 1')).toBeInTheDocument()
+      expect(screen.getByText('Album 2')).toBeInTheDocument()
+    })
+
+    it('plays and queues the collection from the header', async () => {
+      const { config, mocks } = createTestAlbumCollectionConfig()
+      const { user } = render(
+        <LibraryCollectionDetailsPane
+          config={config}
+          switchPaneHandler={vi.fn()}
+        />
+      )
+
+      await user.click(screen.getByText('play_arrow'))
+      await user.click(screen.getByText('playlist_add'))
+
+      expect(mocks.playCollection).toHaveBeenCalledWith('albumCollection01')
+      expect(mocks.addCollectionToQueue).toHaveBeenCalledWith(
+        'albumCollection01'
+      )
+    })
+
+    it('displays nothing when there is no collection', () => {
+      const { config } = createTestAlbumCollectionConfig([])
+      render(
+        <LibraryCollectionDetailsPane
+          config={config}
+          switchPaneHandler={vi.fn()}
+        />
+      )
+
+      expect(screen.queryByText('play_arrow')).not.toBeInTheDocument()
+    })
+  })
+
+  describe('LibraryCollectionEditModal', () => {
+    it('creates a collection and selects it', async () => {
+      const { config, mocks } = createTestAlbumCollectionConfig()
+      const onClose = vi.fn()
+      const { user, store } = render(
+        <LibraryCollectionEditModal
+          config={config}
+          addMode
+          isOpen
+          onClose={onClose}
+        />
+      )
+
+      await user.type(screen.getByRole('textbox'), 'New albums')
+      await user.click(screen.getByText('common.create'))
+
+      expect(mocks.createCollection).toHaveBeenCalledWith({
+        title: 'New albums',
+        ids: [],
+      })
+      expect(
+        store.getState().playlist.libraryCollections.albums.currentCollection
+      ).toBe('new-id')
+      expect(onClose).toHaveBeenCalled()
+    })
+
+    it('renames the current collection', async () => {
+      const { config, mocks } = createTestAlbumCollectionConfig()
+      const { user } = render(
+        <LibraryCollectionEditModal
+          config={config}
+          addMode={false}
+          isOpen
+          onClose={vi.fn()}
+        />
+      )
+
+      const input = screen.getByRole('textbox')
+      await user.clear(input)
+      await user.type(input, 'Renamed')
+      await user.click(screen.getByText('common.edit'))
+
+      expect(mocks.updateCollectionInfo).toHaveBeenCalledWith({
+        ...testAlbumCollection,
+        title: 'Renamed',
+      })
+    })
+  })
+
+  describe('LibraryCollectionCarePane', () => {
+    // After a library reset, "Album 1" exists again with a new id, "Album 2" is gone.
+    const library = {
+      ...libraryInitialState,
+      artists: { artist99: { id: 'artist99', name: 'Artist 1' } },
+      albums: {
+        album99: {
+          id: 'album99',
+          title: 'Album 1',
+          year: '2001',
+          artistId: 'artist99',
+          dateAdded: 5,
+        },
+      },
+    }
+
+    it('replaces the items found again in the library and keeps the others', async () => {
+      const { config, mocks } = createTestAlbumCollectionConfig()
+      const { user } = render(<LibraryCollectionCarePane config={config} />, {
+        preloadedState: { library },
+      })
+
+      await user.click(screen.getByText('collections.care.start'))
+
+      expect(mocks.updateCollectionItems).toHaveBeenCalledWith(
+        [
+          {
+            album: {
+              id: 'album99',
+              title: 'Album 1',
+              year: '2001',
+              artistId: 'artist99',
+              cover: undefined,
+              dateAdded: 5,
+              artist: { id: 'artist99', name: 'Artist 1' },
+            },
+            position: 1,
+          },
+          testAlbumItems[1],
+        ],
+        'albumCollection01'
+      )
+      expect(screen.getByText('collections.care.found')).toBeInTheDocument()
+      expect(screen.getByText('collections.care.notFound')).toBeInTheDocument()
+      expect(screen.getByText('2 / 2')).toBeInTheDocument()
+    })
+
+    it('goes back to the collection details', async () => {
+      const { config } = createTestAlbumCollectionConfig()
+      const { user, store } = render(
+        <LibraryCollectionCarePane config={config} />,
+        {
+          preloadedState: {
+            library,
+            playlist: {
+              ...playlistsInitialState,
+              libraryCollections: {
+                ...playlistsInitialState.libraryCollections,
+                albums: {
+                  currentCollection: '',
+                  currentPane: COLLECTION_PANE.fix,
+                },
+              },
+            },
+          },
+        }
+      )
+
+      await user.click(screen.getByRole('button', { name: 'common.back' }))
+
+      expect(
+        store.getState().playlist.libraryCollections.albums.currentPane
+      ).toBe(COLLECTION_PANE.detail)
+    })
+  })
+})

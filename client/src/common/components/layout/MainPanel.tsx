@@ -1,10 +1,10 @@
-import { Route, Routes } from 'react-router'
+import { Navigate, Route, Routes } from 'react-router'
 import LibraryBrowser from 'modules/browser/scenes/LibraryBrowser'
 import LibraryBrowserMobile from 'modules/browser/scenes/LibraryBrowser.mobile'
 import NowPlaying from 'modules/now_playing/scenes/NowPlaying'
 import LoadingScreen from 'common/components/layout/LoadingScreen'
 import Preferences from 'modules/settings/scenes/Preferences'
-import Playlists from 'modules/collections/scenes/Playlists'
+import Collections from 'modules/collections/scenes/Collections'
 import Dashboard from 'modules/dashboard/scenes/Dashboard'
 import { useAppSelector } from 'store/hooks'
 import type { Ref } from 'react'
@@ -63,7 +63,14 @@ export default function MainPanel({ ref }: Props) {
               />
             </>
           )}
-          <Route path={ROUTES.playlists} element={<Playlists />} />
+          <Route path={ROUTES.collections} element={<Collections />} />
+          <Route path={ROUTES.collectionsSection} element={<Collections />} />
+          <Route
+            path={ROUTES.playlists}
+            element={
+              <Navigate to={`${ROUTES.collections}/playlists`} replace />
+            }
+          />
           <Route path={ROUTES.preferences} element={<Preferences />} />
           <Route path={ROUTES.administration} element={<Administration />} />
         </Routes>

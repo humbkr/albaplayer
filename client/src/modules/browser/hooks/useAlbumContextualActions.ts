@@ -7,6 +7,8 @@ import {
 } from 'modules/browser/services'
 import { notify } from 'common/utils/notifications'
 import useAddToPlaylistsContextualAction from 'modules/collections/hooks/useAddToPlaylistsContextualAction'
+import useAddToCollectionsContextualAction from 'modules/collections/hooks/useAddToCollectionsContextualAction'
+import { albumCollectionConfig } from 'modules/collections/utils/libraryCollectionConfigs'
 
 export default function useAlbumContextualActions(): ContextualActionsItem<Album>[] {
   const { t } = useTranslation()
@@ -59,6 +61,10 @@ export default function useAlbumContextualActions(): ContextualActionsItem<Album
       type: 'separator',
     },
     useAddToPlaylistsContextualAction<Album>('album'),
+    useAddToCollectionsContextualAction<Album, AlbumCollectionItem>(
+      albumCollectionConfig,
+      (item) => item.title
+    ),
     {
       type: 'separator',
     },
