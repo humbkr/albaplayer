@@ -1,10 +1,14 @@
 import {
+  sortCollections,
   convertAPICollectionToAppPlaylist,
   toCollectionAlbum,
   toCollectionArtist,
   transformCollectionsResponse,
 } from 'modules/collections/services/utils'
-import { COLLECTION_TYPE } from 'modules/collections/utils/constants'
+import {
+  COLLECTION_SORT,
+  COLLECTION_TYPE,
+} from 'modules/collections/utils/constants'
 
 const mockItemsJson = `
   [{"track":{"id":"12","title":"No Man's Land","number":2,"duration":0,"disc":"",
@@ -319,6 +323,53 @@ describe('modules > collections > services > utils', () => {
         name: 'Dirty Greed',
         dateAdded: 1708682679,
       })
+    })
+  })
+
+  describe('sortCollections', () => {
+    const collection = (
+      title: string,
+      dateCreated: number,
+      dateModified: number
+    ) => ({
+      id: title,
+      title,
+      dateCreated,
+      dateModified,
+      items: [],
+    })
+    const collections = [
+      collection('banana', 10, 30),
+      collection('Apple', 20, 10),
+      collection('cherry', 20, 20),
+    ]
+
+    it('sorts by title, ignoring case', () => {
+      expect(
+        sortCollections(collections, COLLECTION_SORT.name).map((c) => c.title)
+      ).toEqual(['Apple', 'banana', 'cherry'])
+    })
+
+    it('sorts by creation date, oldest first, then by title', () => {
+      expect(
+        sortCollections(collections, COLLECTION_SORT.dateCreated).map(
+          (c) => c.title
+        )
+      ).toEqual(['banana', 'Apple', 'cherry'])
+    })
+
+    it('sorts by modification date, most recent first', () => {
+      expect(
+        sortCollections(collections, COLLECTION_SORT.dateModified).map(
+          (c) => c.title
+        )
+      ).toEqual(['banana', 'cherry', 'Apple'])
+    })
+
+    it('does not modify the given list', () => {
+      sortCollections(collections, COLLECTION_SORT.name)
+
+      expect(collections[0].title).toBe('banana')
     })
   })
 })

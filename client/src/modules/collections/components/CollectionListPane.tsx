@@ -2,12 +2,18 @@ import type { Ref } from 'react'
 import { useMemo, useState } from 'react'
 import styled from 'styled-components'
 import { useTranslation } from 'react-i18next'
-import { useAppDispatch } from 'store/hooks'
+import type React from 'react'
+import { useAppDispatch, useAppSelector } from 'store/hooks'
 import VirtualList from 'common/components/virtualLists/VirtualList'
 import VirtualListItem from 'common/components/virtualLists/VirtualListItem'
 import KeyboardNavPlayModal from 'common/components/KeyboardNavPlayModal'
 import CollectionListHeader from 'modules/collections/components/CollectionListHeader'
 import { selectCollection } from 'modules/collections/store'
+import { COLLECTION_SORT } from 'modules/collections/utils/constants'
+import {
+  selectUserConfig,
+  updateCollectionsConfig,
+} from 'modules/settings/userConfig'
 import type {
   CollectionConfig,
   CollectionItem,
@@ -89,17 +95,36 @@ function CollectionListPane<TItem extends CollectionItem>({
     }
   }
 
+  const sortBy = useAppSelector(
+    (state) => selectUserConfig(state).collections[config.sortConfigKey]
+  )
+  const sortOptions = Object.values(COLLECTION_SORT).map((value) => ({
+    value,
+    label: t(`collections.sort.${value}`),
+  }))
+
+  const onSortChange = (event: React.MouseEvent<HTMLSelectElement>) => {
+    dispatch(
+      updateCollectionsConfig({
+        [config.sortConfigKey]: event.currentTarget.value as COLLECTION_SORT,
+      })
+    )
+  }
+
   const currentIndex = collections.findIndex(
     (item) => item.id === currentCollection?.id
   )
   const currentPosition = currentIndex === -1 ? 0 : currentIndex
 
   return (
-    <Wrapper>
+    <Wrapper data-testid={`${config.type}-collection-list`}>
       <List>
         <CollectionListHeader
-          title={t(`${config.i18nPrefix}.title`)}
           onAddClick={openCollectionModal}
+          sortOptions={sortOptions}
+          sortValue={sortBy}
+          onSortChange={onSortChange}
+          sortSelectId={`${config.type}-collections-sort`}
         />
         <VirtualList
           ref={ref ?? null}

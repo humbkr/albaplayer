@@ -11,6 +11,7 @@ const en: Translation = {
     edit: 'Edit',
     create: 'Create',
     back: 'Back',
+    add: 'Add',
     cancel: 'Cancel',
     space: 'Space',
     enter: 'Enter',
@@ -57,6 +58,11 @@ const en: Translation = {
   },
   collections: {
     title: 'Collections',
+    sort: {
+      name: 'name',
+      dateCreated: 'created',
+      dateModified: 'last edited',
+    },
     care: {
       experimental: 'Experimental',
       found: 'found',
@@ -65,6 +71,7 @@ const en: Translation = {
     },
     albums: {
       title: 'Albums',
+      empty: 'You have no album collection yet',
       defaultCollectionName: 'New album collection',
       itemsCount: '{{count}} album(s)',
       deleteConfirm: 'Are you sure you wish to delete this album collection?',
@@ -85,6 +92,7 @@ const en: Translation = {
     },
     artists: {
       title: 'Artists',
+      empty: 'You have no artist collection yet',
       defaultCollectionName: 'New artist collection',
       itemsCount: '{{count}} artist(s)',
       deleteConfirm: 'Are you sure you wish to delete this artist collection?',
@@ -105,6 +113,7 @@ const en: Translation = {
     },
     playlists: {
       title: 'Playlists',
+      empty: 'You have no playlist yet',
       defaultCollectionName: 'New playlist',
       itemsCount: '{{count}} track(s)',
       deleteConfirm: 'Are you sure you wish to delete this playlist?',

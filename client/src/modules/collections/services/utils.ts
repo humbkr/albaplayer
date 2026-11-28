@@ -1,4 +1,7 @@
-import { COLLECTION_TYPE } from 'modules/collections/utils/constants'
+import {
+  COLLECTION_SORT,
+  COLLECTION_TYPE,
+} from 'modules/collections/utils/constants'
 import { immutableNestedSort } from 'common/utils/utils'
 
 export const convertAPICollectionToAppCollection = <TItem>(
@@ -79,4 +82,36 @@ export function toCollectionArtist(artist: Artist): CollectionArtist {
     name: artist.name,
     dateAdded: artist.dateAdded,
   }
+}
+
+// Date sorts: field and direction (1: oldest first, -1: most recent first).
+const SORT_DATES: Partial<
+  Record<
+    COLLECTION_SORT,
+    { field: 'dateCreated' | 'dateModified'; direction: 1 | -1 }
+  >
+> = {
+  [COLLECTION_SORT.dateCreated]: { field: 'dateCreated', direction: 1 },
+  [COLLECTION_SORT.dateModified]: { field: 'dateModified', direction: -1 },
+}
+
+const compareTitles = (a: { title: string }, b: { title: string }) =>
+  a.title.localeCompare(b.title, undefined, { sensitivity: 'base' })
+
+/**
+ * Sorts collections by title, by creation date (oldest first) or by modification date (most
+ * recent first). Collections with the same date are sorted by title.
+ */
+export function sortCollections<TCollection extends Collection<unknown>>(
+  collections: TCollection[],
+  sortBy: COLLECTION_SORT
+): TCollection[] {
+  const dateSort = SORT_DATES[sortBy]
+
+  return [...collections].sort((a, b) =>
+    dateSort
+      ? (a[dateSort.field] - b[dateSort.field]) * dateSort.direction ||
+        compareTitles(a, b)
+      : compareTitles(a, b)
+  )
 }

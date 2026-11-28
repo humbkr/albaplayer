@@ -37,6 +37,17 @@ import {
 } from 'modules/player/store/store'
 
 vi.mock('store/hooks')
+
+// The real module pulls the store in, which the partial mocks of this file can't build.
+vi.mock('modules/settings/userConfig', () => ({
+  selectUserConfig: () => ({
+    collections: {
+      sortPlaylists: 'name',
+      sortAlbumCollections: 'name',
+      sortArtistCollections: 'name',
+    },
+  }),
+}))
 const useAppSelectorMock = useAppSelector as unknown as Mock
 const useAppDispatchMock = useAppDispatch as unknown as Mock
 

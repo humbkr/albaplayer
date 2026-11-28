@@ -54,6 +54,39 @@ describe('HorizontalAccordion', () => {
     ).toHaveAttribute('aria-expanded', 'false')
   })
 
+  it('separates the open section content from the next header', () => {
+    renderWithProviders(
+      <HorizontalAccordion
+        sections={[
+          ...sections,
+          { id: 'third', title: 'Third', icon: 'queue_music', content: null },
+        ]}
+        openSection="second"
+        onOpen={vi.fn()}
+      />
+    )
+
+    expect(
+      screen.getByRole('button', { name: 'queue_music Third' })
+    ).toHaveStyle({ borderLeftStyle: 'solid' })
+    // Shadow on every header but the first.
+    expect(screen.getByRole('button', { name: 'person First' })).toHaveStyle({
+      boxShadow: 'none',
+    })
+    expect(screen.getByRole('button', { name: 'album Second' })).toHaveStyle({
+      boxShadow: '-6px 0 8px -4px rgba(0, 0, 0, 0.4)',
+    })
+    expect(
+      screen.getByRole('button', { name: 'queue_music Third' })
+    ).toHaveStyle({ boxShadow: '-6px 0 8px -4px rgba(0, 0, 0, 0.4)' })
+    expect(screen.getByRole('button', { name: 'album Second' })).toHaveStyle({
+      borderLeftStyle: 'none',
+    })
+    expect(screen.getByRole('button', { name: 'person First' })).toHaveStyle({
+      borderLeftStyle: 'none',
+    })
+  })
+
   it('calls onOpen with the section id when a header is clicked', async () => {
     const onOpen = vi.fn()
     const { user } = renderWithProviders(

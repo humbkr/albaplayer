@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import dayjs from 'dayjs'
 import { useAppDispatch, useAppSelector } from 'store/hooks'
 import VirtualList from 'common/components/virtualLists/VirtualList'
-import Icon from 'common/components/Icon'
 import ActionButton from 'common/components/buttons/ActionButton'
 import LoaderPulse from 'common/components/LoaderPulse'
 import {
@@ -15,6 +14,7 @@ import type {
   CollectionConfig,
   CollectionItem,
 } from 'modules/collections/utils/collectionConfigs'
+import ActionButtonIcon from 'common/components/buttons/ActionButtonIcon'
 import type { CollectionCareItem } from './CollectionCareListItem'
 import CollectionCareListItem from './CollectionCareListItem'
 
@@ -93,7 +93,8 @@ function CollectionCarePane<TItem extends CollectionItem>({
   return (
     <Wrapper>
       <Header>
-        <BackButton
+        <ActionButtonIcon
+          icon="navigate_before"
           aria-label={t('common.back')}
           onClick={() =>
             dispatch(
@@ -103,9 +104,8 @@ function CollectionCarePane<TItem extends CollectionItem>({
               })
             )
           }
-        >
-          <BackButtonIcon size={40}>navigate_before</BackButtonIcon>
-        </BackButton>
+          size={30}
+        />
         <Info>
           <Title>{collection.title}</Title>
           <Subtitle>
@@ -159,25 +159,10 @@ const Wrapper = styled.div`
 const Header = styled.div`
   display: flex;
   align-items: center;
+  gap: 5px;
+  padding-left: 5px;
   height: ${(props) => props.theme.layout.itemHeight};
   border-bottom: 1px solid ${(props) => props.theme.colors.separator};
-`
-const BackButton = styled.button`
-  border: 0;
-  background-color: transparent;
-`
-const BackButtonIcon = styled(Icon)`
-  height: ${(props) => props.theme.layout.itemHeight};
-  width: ${(props) => props.theme.layout.itemHeight};
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: ${(props) => props.theme.colors.textPrimary};
-
-  &:hover {
-    cursor: pointer;
-    color: ${(props) => props.theme.colors.elementHighlightFocus};
-  }
 `
 const Info = styled.div`
   display: inline-block;

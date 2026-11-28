@@ -128,9 +128,7 @@ const renderPlaylists = () =>
     { preloadedState: { library } }
   )
 
-const getPlaylistList = () =>
-  screen.getByText('collections.playlists.title', { selector: 'h2' })
-    .parentElement!.parentElement!
+const getPlaylistList = () => screen.getByTestId('tracks-collection-list')
 
 describe('Collections > playlists section', () => {
   beforeEach(() => {

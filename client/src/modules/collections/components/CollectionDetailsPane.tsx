@@ -230,6 +230,7 @@ const Header = styled.div`
 `
 const Actions = styled.div`
   display: inline-block;
+  padding-right: 5px;
 `
 const CollectionActionButton = styled(ActionButtonIcon)`
   color: ${(props) => props.theme.buttons.backgroundColor};

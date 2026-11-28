@@ -49,8 +49,10 @@ function HorizontalAccordion({ sections, openSection, onOpen }: Props) {
 
   return (
     <Container>
-      {sections.map((section) => {
+      {sections.map((section, index) => {
         const isOpen = section.id === openSection
+        // The header right after the open section separates it from its content.
+        const isAfterOpenSection = sections[index - 1]?.id === openSection
         const isClosing = section.id === closingSection
         const panelId = `accordion-panel-${section.id}`
 
@@ -58,6 +60,9 @@ function HorizontalAccordion({ sections, openSection, onOpen }: Props) {
           <Fragment key={section.id}>
             <Header
               type="button"
+              $isAfterOpenSection={isAfterOpenSection}
+              // The first header has nothing on its left to cast a shadow on.
+              $hasShadow={index > 0}
               aria-expanded={isOpen}
               aria-controls={panelId}
               onClick={() => onOpen(section.id)}
@@ -88,13 +93,19 @@ function HorizontalAccordion({ sections, openSection, onOpen }: Props) {
 
 export default HorizontalAccordion
 
+// Cast on the left of the headers.
+const HEADER_SHADOW = '-6px 0 8px -4px rgba(0, 0, 0, 0.4)'
+
 const Container = styled.div`
   display: flex;
   width: 100%;
   height: 100%;
   container-type: inline-size;
 `
-const Header = styled.button`
+const Header = styled.button<{
+  $isAfterOpenSection: boolean
+  $hasShadow: boolean
+}>`
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -108,15 +119,32 @@ const Header = styled.button`
   color: ${(props) => props.theme.colors.textSecondary};
   background: none;
   border: none;
-  //border-left: 1px solid ${(props) => props.theme.colors.separator};
+  // Only the header right after the open section needs a left border: elsewhere the previous
+  // header right border already separates them.
+  border-left: ${(props) =>
+    props.$isAfterOpenSection
+      ? `1px solid ${props.theme.colors.separator}`
+      : 'none'};
   border-right: 1px solid ${(props) => props.theme.colors.separator};
+  // Above the panels so that the shadow is cast on their content.
+  position: relative;
+  z-index: 1;
+  box-shadow: ${(props) => (props.$hasShadow ? HEADER_SHADOW : 'none')};
   cursor: pointer;
-  transition: 0.15s ease-in-out;
+  // Borders must not be animated: they would start from the text color.
+  transition:
+    color 0.15s ease-in-out,
+    background-color 0.15s ease-in-out;
 
-  &:hover,
+  &:hover {
+    color: ${(props) => props.theme.colors.textPrimary};
+  }
+
   &[aria-expanded='true'] {
     color: ${(props) => props.theme.colors.textPrimary};
-    background-color: ${(props) => props.theme.colors.elementHighlight};
+    // Lighter than the separator: halfway between it and the background, in every theme.
+    border-right-color: ${(props) =>
+      `color-mix(in srgb, ${props.theme.colors.separator} 50%, ${props.theme.colors.background})`};
   }
 
   // Sideways title reading from bottom to top, the icon stays upright.

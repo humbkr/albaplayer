@@ -1,4 +1,5 @@
 import type { CollectionType } from 'modules/collections/store'
+import type { UserConfig } from 'modules/settings/userConfig'
 import type { LibraryStateType } from 'modules/library/store'
 import {
   toCollectionAlbum,
@@ -68,6 +69,8 @@ export type CollectionConfig<TItem extends CollectionItem> = {
   type: CollectionType
   // Prefix of the type specific translations, e.g. 'collections.albums'.
   i18nPrefix: string
+  // User config setting holding the sort order of the collections list.
+  sortConfigKey: keyof UserConfig['collections']
   // Library entity (track, album or artist) of an item.
   getItemEntity: (item: TItem) => Track | CollectionAlbum | CollectionArtist
   getItemEntityId: (item: TItem) => string
@@ -121,6 +124,7 @@ export type CollectionConfig<TItem extends CollectionItem> = {
 export const playlistCollectionConfig: CollectionConfig<PlaylistItem> = {
   type: COLLECTION_TYPE.tracks,
   i18nPrefix: 'collections.playlists',
+  sortConfigKey: 'sortPlaylists',
   getItemEntity: (item) => item.track,
   getItemEntityId: (item) => item.track.id,
   addToPlaylistType: 'track',
@@ -165,6 +169,7 @@ export const playlistCollectionConfig: CollectionConfig<PlaylistItem> = {
 export const albumCollectionConfig: CollectionConfig<AlbumCollectionItem> = {
   type: COLLECTION_TYPE.albums,
   i18nPrefix: 'collections.albums',
+  sortConfigKey: 'sortAlbumCollections',
   getItemEntity: (item) => item.album,
   getItemEntityId: (item) => item.album.id,
   addToPlaylistType: 'album',
@@ -202,6 +207,7 @@ export const albumCollectionConfig: CollectionConfig<AlbumCollectionItem> = {
 export const artistCollectionConfig: CollectionConfig<ArtistCollectionItem> = {
   type: COLLECTION_TYPE.artists,
   i18nPrefix: 'collections.artists',
+  sortConfigKey: 'sortArtistCollections',
   getItemEntity: (item) => item.artist,
   getItemEntityId: (item) => item.artist.id,
   addToPlaylistType: 'artist',

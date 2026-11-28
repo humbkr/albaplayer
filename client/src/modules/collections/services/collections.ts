@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppDispatch, useAppSelector } from 'store/hooks'
 import type { LibraryStateType } from 'modules/library/store'
@@ -10,9 +11,12 @@ import {
   playTracksAfterCurrent,
 } from 'modules/player/store/store'
 import {
+  sortCollections,
   toCollectionAlbum,
   toCollectionArtist,
 } from 'modules/collections/services/utils'
+import type { UserConfig } from 'modules/settings/userConfig'
+import { selectUserConfig } from 'modules/settings/userConfig'
 import {
   useCreateCollectionMutation,
   useDeleteCollectionMutation,
@@ -30,6 +34,8 @@ type CollectionServiceConfig<TItem extends PositionedItem> = {
   type: CollectionType
   defaultTitleKey: string
   getCollections: (collections?: Collections) => Collection<TItem>[]
+  // User config setting holding the sort order of the collections list.
+  sortConfigKey: keyof UserConfig['collections']
   getItemId: (item: TItem) => string
   // If true, the same library entity can be added several times to a collection.
   allowDuplicates?: boolean
@@ -44,6 +50,7 @@ type CollectionServiceConfig<TItem extends PositionedItem> = {
 
 const trackCollectionConfig: CollectionServiceConfig<PlaylistItem> = {
   type: COLLECTION_TYPE.tracks,
+  sortConfigKey: 'sortPlaylists',
   defaultTitleKey: 'collections.playlists.defaultCollectionName',
   getCollections: (collections) => collections?.playlists ?? [],
   getItemId: (item) => item.track.id,
@@ -72,6 +79,7 @@ const trackCollectionConfig: CollectionServiceConfig<PlaylistItem> = {
 
 const albumCollectionConfig: CollectionServiceConfig<AlbumCollectionItem> = {
   type: COLLECTION_TYPE.albums,
+  sortConfigKey: 'sortAlbumCollections',
   defaultTitleKey: 'collections.albums.defaultCollectionName',
   getCollections: (collections) => collections?.albums ?? [],
   getItemId: (item) => item.album.id,
@@ -96,6 +104,7 @@ const albumCollectionConfig: CollectionServiceConfig<AlbumCollectionItem> = {
 
 const artistCollectionConfig: CollectionServiceConfig<ArtistCollectionItem> = {
   type: COLLECTION_TYPE.artists,
+  sortConfigKey: 'sortArtistCollections',
   defaultTitleKey: 'collections.artists.defaultCollectionName',
   getCollections: (collections) => collections?.artists ?? [],
   getItemId: (item) => item.artist.id,
@@ -135,12 +144,30 @@ function useGetCollection<TItem extends PositionedItem>(
       : undefined
 }
 
+/**
+ * True once the collections have been fetched, to tell "no collections" from "not loaded yet".
+ */
+export function useAreCollectionsLoaded() {
+  const { data } = useGetCollectionsQuery()
+
+  return data !== undefined
+}
+
+/**
+ * Returns the collections of a type, in the sort order chosen by the user.
+ */
 function useGetCollections<TItem extends PositionedItem>(
   config: CollectionServiceConfig<TItem>
 ) {
   const { data: collections } = useGetCollectionsQuery()
+  const sortBy = useAppSelector(
+    (state) => selectUserConfig(state).collections[config.sortConfigKey]
+  )
 
-  return config.getCollections(collections)
+  return useMemo(
+    () => sortCollections(config.getCollections(collections), sortBy),
+    [config, collections, sortBy]
+  )
 }
 
 /**

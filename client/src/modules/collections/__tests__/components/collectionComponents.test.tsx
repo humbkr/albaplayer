@@ -15,11 +15,19 @@ import {
   COLLECTION_PANE,
   collectionsInitialState,
 } from 'modules/collections/store'
+import { updateCollectionsConfig } from 'modules/settings/userConfig'
 import CollectionItemComponent from '../../components/CollectionItemComponent'
 import CollectionListPane from '../../components/CollectionListPane'
 import CollectionDetailsPane from '../../components/CollectionDetailsPane'
 import CollectionEditModal from '../../components/CollectionEditModal'
 import CollectionCarePane from '../../components/CollectionCarePane'
+
+vi.mock('modules/settings/userConfig', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  updateCollectionsConfig: vi.fn(() => ({
+    type: 'test/updateCollectionsConfig',
+  })),
+}))
 
 const render = (
   ui: ReactElement,
@@ -108,7 +116,6 @@ describe('collection components', () => {
         />
       )
 
-      expect(screen.getByText('collections.albums.title')).toBeInTheDocument()
       expect(screen.getByText('My albums')).toBeInTheDocument()
 
       await user.click(screen.getByText('Other albums'))
@@ -118,6 +125,35 @@ describe('collection components', () => {
 
       await user.click(screen.getByText('add'))
       expect(openCollectionModal).toHaveBeenCalled()
+    })
+  })
+
+  describe('CollectionListPane sort', () => {
+    it('displays the sort order of the collection type and saves its change', async () => {
+      const { config } = createTestAlbumCollectionConfig()
+      const { user } = render(
+        <CollectionListPane
+          config={config}
+          switchPaneHandler={vi.fn()}
+          openCollectionModal={vi.fn()}
+        />
+      )
+
+      const select = screen.getByRole('combobox')
+      expect(select).toHaveValue('name')
+      expect(
+        screen.getAllByRole('option').map((option) => option.textContent)
+      ).toEqual([
+        'collections.sort.name',
+        'collections.sort.dateCreated',
+        'collections.sort.dateModified',
+      ])
+
+      await user.selectOptions(select, 'dateModified')
+
+      expect(updateCollectionsConfig).toHaveBeenCalledWith({
+        sortAlbumCollections: 'dateModified',
+      })
     })
   })
 

@@ -5,8 +5,10 @@ import {
   parseUserConfig,
   selectUserConfig,
   updateBrowserConfig,
+  updateCollectionsConfig,
   updatePlayerConfig,
 } from 'modules/settings/userConfig'
+import { COLLECTION_SORT } from 'modules/collections/utils/constants'
 import {
   SETTINGS_BROWSER_ONCLICK,
   SETTINGS_BROWSER_TRACKS_PANE_DISPLAY,
@@ -109,6 +111,49 @@ describe('userConfig', () => {
       )
 
       expect(config.player).toEqual(defaultUserConfig.player)
+    })
+  })
+
+  describe('collections config', () => {
+    it('parses the sort order of each collections list', () => {
+      const config = parseUserConfig(
+        JSON.stringify({
+          collections: {
+            sortPlaylists: 'dateModified',
+            sortAlbumCollections: 'dateCreated',
+            sortArtistCollections: 'unknown',
+          },
+        })
+      )
+
+      expect(config.collections).toEqual({
+        sortPlaylists: COLLECTION_SORT.dateModified,
+        sortAlbumCollections: COLLECTION_SORT.dateCreated,
+        sortArtistCollections: COLLECTION_SORT.name,
+      })
+    })
+
+    it('saves the sort order of a collections list in the user data', async () => {
+      const fetchMock = mockFetchResponse(200, {
+        data: { updateUser: { id: 1 } },
+      })
+      const store = await makeStoreWithUser()
+
+      store.dispatch(
+        updateCollectionsConfig({
+          sortAlbumCollections: COLLECTION_SORT.dateCreated,
+        })
+      )
+
+      const config = selectUserConfig(store.getState())
+      expect(config.collections.sortAlbumCollections).toBe(
+        COLLECTION_SORT.dateCreated
+      )
+      expect(config.collections.sortPlaylists).toBe(COLLECTION_SORT.name)
+      await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
+      expect(String(fetchMock.mock.calls[0][1]?.body)).toContain(
+        'sortAlbumCollections'
+      )
     })
   })
 
