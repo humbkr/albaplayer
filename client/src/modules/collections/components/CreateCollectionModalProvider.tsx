@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Modal from 'common/components/layout/Modal'
 import { notify } from 'common/utils/notifications'
@@ -34,20 +34,12 @@ export default function CreateCollectionModalProvider({ children }: Props) {
   const [requestCount, setRequestCount] = useState(0)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const formRef = useRef<HTMLFormElement | null>(null)
-
   const openModal = useCallback((newRequest: CreateCollectionRequest) => {
     setRequest(newRequest)
     setRequestCount((count) => count + 1)
   }, [])
 
   const onClose = () => setRequest(null)
-
-  const onValidate = () => {
-    formRef.current?.dispatchEvent(
-      new Event('submit', { cancelable: true, bubbles: true })
-    )
-  }
 
   const onSubmit = async (data: CollectionEditFormData) => {
     // Pressing Enter submits the form even when the button is disabled.
@@ -81,7 +73,7 @@ export default function CreateCollectionModalProvider({ children }: Props) {
         id="create-collection-modal"
         isOpen={request !== null}
         onClose={onClose}
-        onValidate={onValidate}
+        formId="create-collection-form"
         title={t(`${i18nPrefix}.actions.createANewCollection`)}
         cancelActionLabel={t('common.cancel')}
         mainActionLabel={t('common.create')}
@@ -89,7 +81,7 @@ export default function CreateCollectionModalProvider({ children }: Props) {
       >
         <CollectionEditForm
           key={requestCount}
-          formRef={formRef}
+          id="create-collection-form"
           collection={
             request?.initialTitle ? { title: request.initialTitle } : undefined
           }

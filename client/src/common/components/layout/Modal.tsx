@@ -16,6 +16,8 @@ type Props = {
   onOpen?: () => void
   onClose?: () => void
   onValidate?: (content?: any) => void
+  // Id of the form submitted by the main action button.
+  formId?: string
   children?: React.ReactNode
   mainActionLabel?: string
   mainActionLoading?: boolean
@@ -31,6 +33,7 @@ function Modal({
   onOpen,
   onClose,
   onValidate,
+  formId,
   children,
   mainActionLabel,
   mainActionLoading,
@@ -92,6 +95,8 @@ function Modal({
           </ActionButton>
           <ActionButton
             raised
+            type={formId ? 'submit' : 'button'}
+            form={formId}
             onClick={onValidate}
             loading={mainActionLoading}
             disabled={mainActionLoading}
