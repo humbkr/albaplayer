@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next'
 import type { UserToUpdate } from 'modules/user/api'
 import { useCreateUserMutation, useUpdateUserMutation } from 'modules/user/api'
 import { notify } from 'common/utils/notifications'
-import { useRef } from 'react'
 import { USER_ROLE_LISTENER } from 'modules/user/constants'
 
 type Props = {
@@ -19,14 +18,6 @@ export default function UserEditModal({ user, isOpen, onClose }: Props) {
 
   const [createUser, { isLoading: isLoadingCreate }] = useCreateUserMutation()
   const [updateUser, { isLoading: isLoadingUpdate }] = useUpdateUserMutation()
-
-  const formRef = useRef<HTMLFormElement | null>(null)
-
-  const onValidate = () => {
-    formRef.current?.dispatchEvent(
-      new Event('submit', { cancelable: true, bubbles: true })
-    )
-  }
 
   const onSubmit = async (data: UserEditFormData) => {
     let response
@@ -80,13 +71,13 @@ export default function UserEditModal({ user, isOpen, onClose }: Props) {
       id="user-edit-modal"
       isOpen={isOpen}
       onClose={onClose}
-      onValidate={onValidate}
+      formId="user-edit-form"
       title={title}
       cancelActionLabel={t('user.usersManagement.form.editUserCancel')}
       mainActionLabel={actionLabel}
       mainActionLoading={isLoading}
     >
-      <UserEditForm formRef={formRef} user={user} onSubmit={onSubmit} />
+      <UserEditForm id="user-edit-form" user={user} onSubmit={onSubmit} />
     </Modal>
   )
 }

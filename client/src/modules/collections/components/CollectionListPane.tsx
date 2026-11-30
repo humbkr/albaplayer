@@ -2,7 +2,6 @@ import type { Ref } from 'react'
 import { useMemo, useState } from 'react'
 import styled from 'styled-components'
 import { useTranslation } from 'react-i18next'
-import type React from 'react'
 import { useAppDispatch, useAppSelector } from 'store/hooks'
 import VirtualList from 'common/components/virtualLists/VirtualList'
 import VirtualListItem from 'common/components/virtualLists/VirtualListItem'
@@ -103,10 +102,10 @@ function CollectionListPane<TItem extends CollectionItem>({
     label: t(`collections.sort.${value}`),
   }))
 
-  const onSortChange = (event: React.MouseEvent<HTMLSelectElement>) => {
+  const onSortChange = (value: string) => {
     dispatch(
       updateCollectionsConfig({
-        [config.sortConfigKey]: event.currentTarget.value as COLLECTION_SORT,
+        [config.sortConfigKey]: value as COLLECTION_SORT,
       })
     )
   }

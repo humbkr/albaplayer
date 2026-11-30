@@ -7,7 +7,8 @@ type Handler = (event: MouseEvent) => void
 function useOnClickOutside<T extends HTMLElement = HTMLElement>(
   ref: RefObject<T | null>,
   handler: Handler,
-  mouseEvent: 'mousedown' | 'mouseup' = 'mousedown'
+  // Pointerdown also covers taps on touch devices.
+  mouseEvent: 'mousedown' | 'mouseup' | 'pointerdown' = 'mousedown'
 ): void {
   useEventListener(mouseEvent, (event) => {
     const el = ref?.current

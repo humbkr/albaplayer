@@ -99,4 +99,18 @@ describe('Modal', () => {
 
     expect(mockHandleValidate).toHaveBeenCalledTimes(1)
   })
+
+  it('submits the form linked by formId on validate', async () => {
+    const mockHandleSubmit = vi.fn((event) => event.preventDefault())
+
+    renderWithProviders(
+      <Modal id="id" isOpen formId="test-form">
+        <form id="test-form" onSubmit={mockHandleSubmit} />
+      </Modal>
+    )
+
+    await userEvent.click(screen.getByText('common.validate'))
+
+    expect(mockHandleSubmit).toHaveBeenCalledTimes(1)
+  })
 })

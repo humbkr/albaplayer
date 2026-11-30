@@ -14,6 +14,7 @@ type Props = React.HTMLProps<HTMLButtonElement> & {
 
 function ActionButton({
   type = 'button',
+  form,
   onClick,
   icon = '',
   raised = false,
@@ -25,6 +26,7 @@ function ActionButton({
   return (
     <ActionButtonWrapper
       type={type}
+      form={form}
       raised={raised}
       disabled={disabled}
       onClick={onClick}

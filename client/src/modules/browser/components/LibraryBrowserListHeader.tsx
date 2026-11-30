@@ -1,4 +1,3 @@
-import type React from 'react'
 import styled from 'styled-components'
 import type { Option } from 'common/components/forms/SelectContainer'
 import SelectContainer from 'common/components/forms/SelectContainer'
@@ -9,7 +8,7 @@ type Props = {
   orderBy?: string
   title?: string
   icon?: string
-  onChange?: (event: React.MouseEvent<HTMLSelectElement>) => void
+  onChange?: (value: string) => void
   className?: string
 }
 

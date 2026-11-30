@@ -4,7 +4,6 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import i18n from 'i18n/i18n'
-import type React from 'react'
 import { useMemo } from 'react'
 import TextField from 'common/components/forms/TextField'
 import Checkboxes from 'common/components/forms/Checkboxes'
@@ -23,12 +22,12 @@ export type UserEditFormData = {
 }
 
 type Props = {
-  formRef?: React.RefObject<HTMLFormElement | null>
+  id?: string
   user?: User
   onSubmit: (data: UserEditFormData) => void
 }
 
-function UserEditForm({ formRef, user, onSubmit }: Props) {
+function UserEditForm({ id, user, onSubmit }: Props) {
   const { t } = useTranslation()
   const { data: currentUser } = useGetUserQuery()
 
@@ -101,8 +100,8 @@ function UserEditForm({ formRef, user, onSubmit }: Props) {
 
   return (
     <Form
+      id={id}
       onSubmit={handleSubmit(onSubmit)}
-      ref={formRef}
       data-testid="user-edit-form"
     >
       <TextField
