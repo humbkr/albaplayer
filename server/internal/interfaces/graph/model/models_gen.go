@@ -2,6 +2,12 @@
 
 package model
 
+import (
+	"fmt"
+	"io"
+	"strconv"
+)
+
 type CollectionInput struct {
 	UserID *int    `json:"userId,omitempty"`
 	Title  *string `json:"title,omitempty"`
@@ -22,9 +28,11 @@ type Query struct {
 }
 
 type ScanProgress struct {
-	IsUpdating     bool `json:"isUpdating"`
-	FilesProcessed int  `json:"filesProcessed"`
-	FilesTotal     int  `json:"filesTotal"`
+	IsUpdating     bool     `json:"isUpdating"`
+	Step           ScanStep `json:"step"`
+	FilesProcessed int      `json:"filesProcessed"`
+	FilesTotal     int      `json:"filesTotal"`
+	Errors         []string `json:"errors"`
 }
 
 type Settings struct {
@@ -49,4 +57,47 @@ type UserInput struct {
 type Variable struct {
 	Key   *string `json:"key,omitempty"`
 	Value *string `json:"value,omitempty"`
+}
+
+type ScanStep string
+
+const (
+	ScanStepCounting   ScanStep = "COUNTING"
+	ScanStepScanning   ScanStep = "SCANNING"
+	ScanStepCleaningUp ScanStep = "CLEANING_UP"
+)
+
+var AllScanStep = []ScanStep{
+	ScanStepCounting,
+	ScanStepScanning,
+	ScanStepCleaningUp,
+}
+
+func (e ScanStep) IsValid() bool {
+	switch e {
+	case ScanStepCounting, ScanStepScanning, ScanStepCleaningUp:
+		return true
+	}
+	return false
+}
+
+func (e ScanStep) String() string {
+	return string(e)
+}
+
+func (e *ScanStep) UnmarshalGQL(v interface{}) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = ScanStep(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid ScanStep", str)
+	}
+	return nil
+}
+
+func (e ScanStep) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
 }

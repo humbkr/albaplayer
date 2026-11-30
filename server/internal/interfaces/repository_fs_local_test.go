@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/suite"
 	"log"
 	"os"
+	"path/filepath"
 	"testing"
 	"time"
 )
@@ -72,15 +73,16 @@ func (suite *LocalFSRepoTestSuite) SetupTest() {}
 
 func (suite *LocalFSRepoTestSuite) TestScanMediaFiles() {
 	// Test with non-existing directory.
-	_, _, err := suite.LocalFSRepository.ScanMediaFiles("/what/ever", true, nil)
+	_, _, _, err := suite.LocalFSRepository.ScanMediaFiles("/what/ever", true, nil)
 	assert.NotNil(suite.T(), err)
 
 	// Test with empty directory.
-	_, _, err = suite.LocalFSRepository.ScanMediaFiles(TestFSEmptyLibDir, true, nil)
+	_, _, _, err = suite.LocalFSRepository.ScanMediaFiles(TestFSEmptyLibDir, true, nil)
 	assert.Nil(suite.T(), err)
 
-	processed, added, err := suite.LocalFSRepository.ScanMediaFiles(TestFSLibDir, true, nil)
+	processed, added, dirErrors, err := suite.LocalFSRepository.ScanMediaFiles(TestFSLibDir, true, nil)
 	assert.Nil(suite.T(), err)
+	assert.Empty(suite.T(), dirErrors)
 	// TODO change test once return values computing is coded.
 	assert.Equal(suite.T(), 0, processed)
 	assert.Equal(suite.T(), 0, added)
@@ -137,6 +139,39 @@ func (suite *LocalFSRepoTestSuite) TestScanMediaFiles() {
 	assert.Equal(suite.T(), business.LibraryDefaultCompilationArtist, compilationAlbumArtist.Name)
 
 	// TODO test more, this is not exhaustive.
+}
+
+func (suite *LocalFSRepoTestSuite) TestScanMediaFilesSkipsUnreadableDirectories() {
+	if os.Geteuid() == 0 {
+		suite.T().Skip("directory permissions are not enforced for root")
+	}
+
+	fixture, err := os.ReadFile(TestFSLibDir + "/no artist - no album - Track 1.mp3")
+	assert.Nil(suite.T(), err)
+
+	libraryDir := suite.T().TempDir()
+	readableDir := filepath.Join(libraryDir, "readable")
+	unreadableDir := filepath.Join(libraryDir, "unreadable")
+	for _, dir := range []string{readableDir, unreadableDir} {
+		assert.Nil(suite.T(), os.Mkdir(dir, 0755))
+		assert.Nil(suite.T(), os.WriteFile(filepath.Join(dir, "track.mp3"), fixture, 0644))
+	}
+	assert.Nil(suite.T(), os.Chmod(unreadableDir, 0000))
+	// Restore permissions so the temp directory can be removed.
+	defer os.Chmod(unreadableDir, 0755)
+
+	_, _, dirErrors, err := suite.LocalFSRepository.ScanMediaFiles(libraryDir, true, nil)
+	assert.Nil(suite.T(), err)
+	assert.Len(suite.T(), dirErrors, 1)
+	assert.Contains(suite.T(), dirErrors[0], unreadableDir)
+
+	// The readable directory has still been imported.
+	var count int
+	err = suite.TrackRepository.AppContext.DB.
+		QueryRow("SELECT COUNT(*) FROM tracks WHERE path = ?", filepath.Join(readableDir, "track.mp3")).
+		Scan(&count)
+	assert.Nil(suite.T(), err)
+	assert.Equal(suite.T(), 1, count)
 }
 
 func (suite *LocalFSRepoTestSuite) TestMediaFileExists() {

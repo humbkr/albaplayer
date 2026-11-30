@@ -165,8 +165,18 @@ const en: Translation = {
         'There are currently {{nbArtists}} artists, {{nbAlbums}} albums, and {{nbTracks}} tracks in the library.',
       updateButton: 'Scan library',
       updateInProgress: 'Library is updating. This could take several minutes.',
-      scanProgress: '{{processed}} / {{total}} files processed',
-      scanProgressComputing: '{{processed}} / computing...',
+      scanSteps: {
+        counting: 'Counting files...',
+        scanning: '{{processed}} / {{total}} files scanned',
+        cleaningUpStarting: 'Removing deleted files...',
+        cleaningUp: 'Removing deleted files: {{processed}} / {{total}}',
+      },
+      scanErrors: {
+        message_one: 'The last scan encountered {{count}} error.',
+        message_other: 'The last scan encountered {{count}} errors.',
+        detailsButton: 'See details',
+        modalTitle: 'Library scan errors',
+      },
       clearButton: 'Empty library',
       clearConfirm:
         'Are you sure you wish to empty the library? This cannot be undone.',

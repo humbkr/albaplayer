@@ -10,7 +10,9 @@ import {
   REGISTER,
 } from 'redux-persist'
 import { graphqlAPISlice, restAPISlice } from 'api/api'
+import { setTheme } from 'modules/settings/store'
 import rootReducer from './rootReducer'
+import { migrateLegacyStorage } from './legacyStorage'
 
 // The store setup is wrapped in `makeStore` to allow reuse
 // when setting up tests that need the same store config
@@ -36,4 +38,10 @@ export const makeStore = (preloadedState?: Partial<RootState>) => {
 }
 
 export const store = makeStore()
-export const persistor = persistStore(store)
+
+const legacyTheme = migrateLegacyStorage()
+export const persistor = persistStore(store, null, () => {
+  if (legacyTheme) {
+    store.dispatch(setTheme(legacyTheme))
+  }
+})
