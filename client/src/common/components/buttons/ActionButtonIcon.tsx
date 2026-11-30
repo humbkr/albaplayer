@@ -16,6 +16,7 @@ function ActionButtonIcon({
   size,
   testId = '',
   noBackgroundOnHover = false,
+  'aria-label': ariaLabel,
 }: Props) {
   const theme = useTheme()
 
@@ -25,6 +26,7 @@ function ActionButtonIcon({
       onClick={onClick}
       noBackgroundOnHover={noBackgroundOnHover}
       data-testid={testId}
+      aria-label={ariaLabel}
     >
       <Icon size={size || theme.buttons.iconSize}>{icon}</Icon>
     </Wrapper>

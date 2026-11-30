@@ -12,9 +12,9 @@ type CollectionDbRepository struct {
 	AppContext *AppContext
 }
 
-const selectCollectionQuery = "SELECT id, user_id, type, title, items, created_at FROM collections"
-const updateCollectionQuery = "UPDATE collections SET user_id = ?, type = ?, title = ?, items = ? WHERE id = ?"
-const insertCollectionQuery = "INSERT INTO collections(user_id, type, title, items, created_at) VALUES(?, ?, ?, ?, ?)"
+const selectCollectionQuery = "SELECT id, user_id, type, title, items, created_at, updated_at FROM collections"
+const updateCollectionQuery = "UPDATE collections SET user_id = ?, type = ?, title = ?, items = ?, updated_at = ? WHERE id = ?"
+const insertCollectionQuery = "INSERT INTO collections(user_id, type, title, items, created_at, updated_at) VALUES(?, ?, ?, ?, ?, ?)"
 
 // Get fetches a collection from the database.
 func (ar CollectionDbRepository) Get(id int) (entity domain.Collection, err error) {
@@ -49,21 +49,23 @@ func (ar CollectionDbRepository) Save(entity *domain.Collection) (err error) {
 
 	if entity.Id != 0 {
 		// Update.
+		entity.DateModified = time.Now().Unix()
 		stmt, err = ar.AppContext.DB.Prepare(updateCollectionQuery)
 		if err != nil {
 			return
 		}
 
-		_, err = stmt.Exec(entity.UserId, entity.Type, entity.Title, entity.Items, entity.Id)
+		_, err = stmt.Exec(entity.UserId, entity.Type, entity.Title, entity.Items, entity.DateModified, entity.Id)
 	} else {
 		// Insert new entity.
 		entity.Date = time.Now().Unix()
+		entity.DateModified = entity.Date
 		stmt, err = ar.AppContext.DB.Prepare(insertCollectionQuery)
 		if err != nil {
 			return
 		}
 
-		res, err := stmt.Exec(entity.UserId, entity.Type, entity.Title, entity.Items, entity.Date)
+		res, err := stmt.Exec(entity.UserId, entity.Type, entity.Title, entity.Items, entity.Date, entity.DateModified)
 		if err != nil {
 			return err
 		}
@@ -109,6 +111,7 @@ func processCollectionRows(rows *sql.Rows, error error) (entities []domain.Colle
 			&collection.Title,
 			&collection.Items,
 			&collection.Date,
+			&collection.DateModified,
 		)
 		if err != nil {
 			return

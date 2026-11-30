@@ -1,52 +1,105 @@
 import type { PayloadAction } from '@reduxjs/toolkit'
 import { createAppSlice } from 'store/createAppSlice'
+import { COLLECTION_TYPE } from 'modules/collections/utils/constants'
 
-export enum PLAYLIST_PANE {
+export enum COLLECTION_PANE {
   detail = 'detail',
   fix = 'fix',
 }
 
-export type PlaylistsStateType = {
-  currentPlaylist: string
-  currentTrack?: {
+export enum COLLECTION_SECTION {
+  artists = 'artists',
+  albums = 'albums',
+  playlists = 'playlists',
+}
+
+export type CollectionType =
+  | COLLECTION_TYPE.tracks
+  | COLLECTION_TYPE.albums
+  | COLLECTION_TYPE.artists
+
+export type CollectionSelection = {
+  currentCollection: string
+  currentPane: COLLECTION_PANE
+  currentItem?: {
     id: string
     position: number
   }
-  currentPane: PLAYLIST_PANE
 }
 
-export const playlistsInitialState: PlaylistsStateType = {
-  currentPlaylist: '',
-  currentTrack: undefined,
-  currentPane: PLAYLIST_PANE.detail,
+export type CollectionsStateType = {
+  // Last section opened in the collections screen.
+  currentSection: COLLECTION_SECTION
+  // Selected collection of each type, and selected item in each.
+  selection: Record<CollectionType, CollectionSelection>
 }
 
-export const playlistSlice = createAppSlice({
-  name: 'playlist',
-  initialState: playlistsInitialState,
-  reducers: {
-    playlistSelectPlaylist(state, action: PayloadAction<string>) {
-      state.currentPlaylist = action.payload
-      state.currentTrack = undefined
-      state.currentPane = PLAYLIST_PANE.detail
+export const collectionsInitialState: CollectionsStateType = {
+  currentSection: COLLECTION_SECTION.playlists,
+  selection: {
+    [COLLECTION_TYPE.tracks]: {
+      currentCollection: '',
+      currentPane: COLLECTION_PANE.detail,
     },
-    playlistSelectTrack(
+    [COLLECTION_TYPE.albums]: {
+      currentCollection: '',
+      currentPane: COLLECTION_PANE.detail,
+    },
+    [COLLECTION_TYPE.artists]: {
+      currentCollection: '',
+      currentPane: COLLECTION_PANE.detail,
+    },
+  },
+}
+
+export const collectionsSlice = createAppSlice({
+  name: 'collections',
+  initialState: collectionsInitialState,
+  reducers: {
+    selectCollectionsSection(state, action: PayloadAction<COLLECTION_SECTION>) {
+      state.currentSection = action.payload
+    },
+    selectCollection(
       state,
-      action: PayloadAction<{ trackId: string; trackIndex: number }>
+      action: PayloadAction<{
+        type: CollectionType
+        collectionId: string
+      }>
     ) {
-      state.currentTrack = {
-        id: action.payload.trackId,
-        position: action.payload.trackIndex,
+      state.selection[action.payload.type] = {
+        currentCollection: action.payload.collectionId,
+        currentItem: undefined,
+        currentPane: COLLECTION_PANE.detail,
       }
     },
-    playlistChangePane(state, action: PayloadAction<PLAYLIST_PANE>) {
-      state.currentPane = action.payload
+    changeCollectionPane(
+      state,
+      action: PayloadAction<{
+        type: CollectionType
+        pane: COLLECTION_PANE
+      }>
+    ) {
+      state.selection[action.payload.type].currentPane = action.payload.pane
+    },
+    selectCollectionItem(
+      state,
+      action: PayloadAction<{
+        type: CollectionType
+        itemId: string
+        position: number
+      }>
+    ) {
+      state.selection[action.payload.type].currentItem = {
+        id: action.payload.itemId,
+        position: action.payload.position,
+      }
     },
   },
 })
 
 export const {
-  playlistSelectPlaylist,
-  playlistSelectTrack,
-  playlistChangePane,
-} = playlistSlice.actions
+  selectCollectionsSection,
+  selectCollection,
+  selectCollectionItem,
+  changeCollectionPane,
+} = collectionsSlice.actions

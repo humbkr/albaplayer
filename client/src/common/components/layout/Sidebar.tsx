@@ -17,7 +17,7 @@ function Sidebar() {
         <SidebarNavLink to={ROUTES.libraryBrowser} icon="library_music">
           {t('sidebar.navigation.libraryBrowser')}
         </SidebarNavLink>
-        <SidebarNavLink to={ROUTES.playlists} icon="view_list">
+        <SidebarNavLink to={ROUTES.collections} icon="view_list">
           {t('sidebar.navigation.collections')}
         </SidebarNavLink>
         <SidebarNavLink to={ROUTES.dashboard} icon="lightbulb_outline">

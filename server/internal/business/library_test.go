@@ -589,6 +589,30 @@ func (suite *CollectionInteractorTestSuite) TestSaveCollection() {
 
 	errNoUserId := suite.Library.SaveCollection(newItemNoUserId)
 	assert.NotNil(suite.T(), errNoUserId)
+	assert.Equal(suite.T(), "cannot save collection: no user id provided", errNoUserId.Error())
+
+	// Test to insert a collection with an unsupported type.
+	newItemInvalidType := &domain.Collection{
+		UserId: 1,
+		Type:   "genres",
+		Title:  "A title",
+		Items:  "A list of items",
+	}
+
+	errInvalidType := suite.Library.SaveCollection(newItemInvalidType)
+	assert.NotNil(suite.T(), errInvalidType)
+
+	// Test to insert collections of every supported type.
+	for _, collectionType := range []string{domain.CollectionTypeTracks, domain.CollectionTypeAlbums, domain.CollectionTypeArtists} {
+		item := &domain.Collection{
+			UserId: 1,
+			Type:   collectionType,
+			Title:  "A title",
+			Items:  "[]",
+		}
+
+		assert.Nil(suite.T(), suite.Library.SaveCollection(item))
+	}
 }
 
 func (suite *CollectionInteractorTestSuite) TestDeleteCollection() {

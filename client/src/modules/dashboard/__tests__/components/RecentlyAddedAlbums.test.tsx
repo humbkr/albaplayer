@@ -65,13 +65,8 @@ const mockLibrary = {
   },
 }
 
-const mockPlaylist = {
-  currentPlaylist: '',
-}
-
 const mockState = {
   library: mockLibrary,
-  playlist: mockPlaylist,
 }
 
 describe('dashboard - RecentlyAddedAlbums', () => {
@@ -102,7 +97,6 @@ describe('dashboard - RecentlyAddedAlbums', () => {
         preloadedState: {
           library: libraryInitialState,
           dashboard: dashboardInitialState,
-          playlist: mockPlaylist,
         },
       }
     )
@@ -122,7 +116,6 @@ describe('dashboard - RecentlyAddedAlbums', () => {
         preloadedState: {
           library: libraryInitialState,
           dashboard: dashboardInitialState,
-          playlist: mockPlaylist,
         },
       }
     )

@@ -28,6 +28,7 @@ function generateMenuItems(items: ContextualActionsItem[]): ReactNode[] {
       return (
         <Item
           key={menuItem.id}
+          disabled={menuItem.disabled}
           onClick={(contexifyMenuItem) => {
             if (menuItem.action) {
               menuItem.action(contexifyMenuItem.props.data)
@@ -41,7 +42,11 @@ function generateMenuItems(items: ContextualActionsItem[]): ReactNode[] {
       return <Separator key={menuItem.id} />
     } else if (menuItem.type === 'subMenu' && menuItem.subActions?.length) {
       return (
-        <Submenu label={menuItem.label} key={menuItem.id}>
+        <Submenu
+          label={menuItem.label}
+          key={menuItem.id}
+          disabled={menuItem.disabled}
+        >
           {generateMenuItems(menuItem.subActions)}
         </Submenu>
       )

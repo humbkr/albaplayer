@@ -9,6 +9,9 @@ const ROUTES = {
   libraryBrowserAlbums: '/library/albums',
   libraryBrowserAlbum: '/library/albums/:albumId',
   libraryBrowserTracks: '/library/tracks',
+  collections: '/collections',
+  collectionsSection: '/collections/:section',
+  // Legacy route, redirects to the playlists section of the collections.
   playlists: '/playlists',
   dashboard: '/inspiration',
   preferences: '/preferences',
