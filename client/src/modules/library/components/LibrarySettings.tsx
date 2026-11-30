@@ -3,6 +3,7 @@ import styled from 'styled-components'
 import {
   eraseLibrary,
   setScanProgress,
+  setScanErrors,
   setLibraryNotUpdating,
   updateLibrary,
 } from 'modules/settings/store'
@@ -16,6 +17,7 @@ import Message, { MessageType } from 'common/components/Message'
 import { useGetUserQuery } from 'modules/user/api'
 import { userHasRole } from 'modules/user/utils'
 import { USER_ROLE_OWNER } from 'modules/user/constants'
+import ScanErrors from 'modules/library/components/ScanErrors'
 
 const POLL_INTERVAL_MS = 1500
 
@@ -37,8 +39,14 @@ function LibrarySettings() {
   const libraryIsUpdating = useAppSelector(
     (state) => state.settings.library.isUpdating
   )
+  const isStartingScan = useAppSelector(
+    (state) => state.settings.library.isStartingScan
+  )
   const scanProgress = useAppSelector(
     (state) => state.settings.library.scanProgress
+  )
+  const scanErrors = useAppSelector(
+    (state) => state.settings.library.scanErrors
   )
   const libraryError = useAppSelector((state) => state.settings.library.error)
   const librarySettings = useAppSelector(
@@ -57,6 +65,7 @@ function LibrarySettings() {
 
       dispatch(
         setScanProgress({
+          step: progress.step,
           filesProcessed: progress.filesProcessed,
           filesTotal: progress.filesTotal,
         })
@@ -71,6 +80,7 @@ function LibrarySettings() {
         // user sees the completed bar even for fast scans.
         setTimeout(() => {
           dispatch(setLibraryNotUpdating())
+          dispatch(setScanErrors(progress.errors))
           dispatch(initLibrary(true))
         }, 1500)
       }
@@ -80,22 +90,27 @@ function LibrarySettings() {
   }, [dispatch])
 
   useEffect(() => {
-    // Check scan status on mount (handles page reload during a scan).
+    // Check scan status on mount (handles page reload during or after a scan).
     libraryAPI.getScanProgress().then((res) => {
       const progress = res.data?.scanProgress
       if (progress?.isUpdating) {
         dispatch(
           setScanProgress({
+            step: progress.step,
             filesProcessed: progress.filesProcessed,
             filesTotal: progress.filesTotal,
           })
         )
+      } else if (progress) {
+        dispatch(setScanErrors(progress.errors))
       }
     })
   }, [dispatch])
 
   useEffect(() => {
-    if (!libraryIsUpdating) {
+    // Wait for the server to register the new scan, otherwise a poll could
+    // still report the previous scan as finished.
+    if (!libraryIsUpdating || isStartingScan) {
       return
     }
 
@@ -111,17 +126,26 @@ function LibrarySettings() {
         intervalRef.current = null
       }
     }
-  }, [libraryIsUpdating, pollProgress])
+  }, [libraryIsUpdating, isStartingScan, pollProgress])
 
-  const progressLabel =
-    scanProgress.filesTotal > 0
-      ? t('settings.library.scanProgress', {
-          processed: scanProgress.filesProcessed,
-          total: scanProgress.filesTotal,
-        })
-      : t('settings.library.scanProgressComputing', {
-          processed: scanProgress.filesProcessed,
-        })
+  const getProgressLabel = () => {
+    const counts = {
+      processed: scanProgress.filesProcessed,
+      total: scanProgress.filesTotal,
+    }
+
+    switch (scanProgress.step) {
+      case 'COUNTING':
+        return t('settings.library.scanSteps.counting')
+      case 'SCANNING':
+        return t('settings.library.scanSteps.scanning', counts)
+      case 'CLEANING_UP':
+        // The total is only known once the library tracks have been loaded.
+        return scanProgress.filesTotal > 0
+          ? t('settings.library.scanSteps.cleaningUp', counts)
+          : t('settings.library.scanSteps.cleaningUpStarting')
+    }
+  }
 
   return (
     <Block data-testid="settings-library">
@@ -161,11 +185,13 @@ function LibrarySettings() {
         <ActionWaiting data-testid="settings-library-updating">
           <ProgressBar
             value={scanProgress.filesProcessed}
-            max={scanProgress.filesTotal || 1}
-            label={progressLabel}
+            max={scanProgress.filesTotal}
+            label={getProgressLabel()}
+            animated
           />
         </ActionWaiting>
       )}
+      {!libraryIsUpdating && <ScanErrors errors={scanErrors} />}
       {libraryError && (
         <div>
           <Message type={MessageType.error}>{libraryError}</Message>

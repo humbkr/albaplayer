@@ -169,8 +169,19 @@ const fr: Translation = {
       updateButton: 'Scanner la librairie',
       updateInProgress:
         'La librairie est en train de se mettre à jour. Cela peut prendre quelques minutes.',
-      scanProgress: '{{processed}} / {{total}} fichiers traités',
-      scanProgressComputing: '{{processed}} / calcul en cours...',
+      scanSteps: {
+        counting: 'Comptage des fichiers...',
+        scanning: '{{processed}} / {{total}} fichiers scannés',
+        cleaningUpStarting: 'Suppression des fichiers effacés...',
+        cleaningUp:
+          'Suppression des fichiers effacés : {{processed}} / {{total}}',
+      },
+      scanErrors: {
+        message_one: 'Le dernier scan a rencontré {{count}} erreur.',
+        message_other: 'Le dernier scan a rencontré {{count}} erreurs.',
+        detailsButton: 'Voir les détails',
+        modalTitle: 'Erreurs du scan de la librairie',
+      },
       clearButton: 'Vider la librairie',
       clearConfirm:
         'Etes-vous sûr(e) de vouloir vider la librairie ? Cette action ne peut pas être annulée.',

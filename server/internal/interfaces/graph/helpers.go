@@ -6,6 +6,17 @@ import (
 	"github.com/humbkr/albaplayer/internal/interfaces/graph/model"
 )
 
+func convertScanStep(step business.ScanStep) model.ScanStep {
+	switch step {
+	case business.ScanStepScanning:
+		return model.ScanStepScanning
+	case business.ScanStepCleaningUp:
+		return model.ScanStepCleaningUp
+	default:
+		return model.ScanStepCounting
+	}
+}
+
 func convertArtist(artist domain.Artist) model.Artist {
 	return model.Artist{
 		ID:        artist.Id,

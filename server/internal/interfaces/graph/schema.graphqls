@@ -72,10 +72,21 @@ type LibraryUpdateState {
   artistsNumber: Int
 }
 
+enum ScanStep {
+  COUNTING
+  SCANNING
+  CLEANING_UP
+}
+
 type ScanProgress {
   isUpdating: Boolean!
+  step: ScanStep!
+  # Progress of the current step: audio files when scanning, library tracks
+  # checked for deleted files when cleaning up.
   filesProcessed: Int!
   filesTotal: Int!
+  # Errors encountered during the last scan (unreadable directories, scan failure).
+  errors: [String!]!
 }
 
 type Query {

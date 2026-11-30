@@ -109,6 +109,9 @@ type scanContext struct {
 
 	// Progress counter (atomic, shared with LibraryInteractor for polling).
 	progress *int64
+
+	// Directories that could not be read and were skipped (e.g. permission denied).
+	dirErrors []string
 }
 
 const checkpointInterval = 500 // commit and re-open transaction every N directories
@@ -274,13 +277,21 @@ type LocalFilesystemRepository struct {
 // ScanMediaFiles scans a directory and imports media file metadata and covers into the app.
 // If force is true, all files are re-scanned regardless of whether they changed since the last scan.
 // The progress pointer, if non-nil, is atomically incremented as files are processed.
+// Subdirectories that cannot be read are skipped and reported in dirErrors; err is
+// only returned when the scan could not be completed (missing library root, database error).
 // TODO: compute return values.
-func (r LocalFilesystemRepository) ScanMediaFiles(scanPath string, force bool, progress *int64) (processed int, added int, err error) {
+func (r LocalFilesystemRepository) ScanMediaFiles(scanPath string, force bool, progress *int64) (processed int, added int, dirErrors []string, err error) {
 	log.Println("scan folder " + scanPath)
+
+	// The library root must be readable, otherwise the clean up following the
+	// scan would consider every track as deleted.
+	if _, err = os.ReadDir(scanPath); err != nil {
+		return 0, 0, nil, err
+	}
 
 	sc, err := newScanContext(r.AppContext.DB, force)
 	if err != nil {
-		return 0, 0, err
+		return 0, 0, nil, err
 	}
 	sc.progress = progress
 
@@ -290,32 +301,30 @@ func (r LocalFilesystemRepository) ScanMediaFiles(scanPath string, force bool, p
 		Scan(&sc.variousArtistsId)
 	if err != nil {
 		sc.rollback()
-		return 0, 0, err
+		return 0, 0, nil, err
 	}
 
 	err = scanDirectory(scanPath, sc)
 	if err != nil {
 		sc.rollback()
-		return 0, 0, err
+		return 0, 0, sc.dirErrors, err
 	}
 
 	// Flush the file scan cache before committing.
 	if err = sc.flushFileCache(); err != nil {
 		sc.rollback()
-		return 0, 0, err
+		return 0, 0, sc.dirErrors, err
 	}
 
 	err = sc.commit()
 
-	return
+	return 0, 0, sc.dirErrors, err
 }
 
 // scanDirectory recursively browses a directory and imports/updates all audio files in the database.
+// A directory that cannot be read is skipped and recorded in sc.dirErrors; only
+// database errors are returned.
 func scanDirectory(dirPath string, sc *scanContext) (err error) {
-	if _, err = os.Stat(dirPath); os.IsNotExist(err) {
-		return
-	}
-
 	currentDir := filepath.Clean(dirPath) + string(os.PathSeparator)
 
 	// Collection of tracks found in the directory indexed by album.
@@ -323,9 +332,12 @@ func scanDirectory(dirPath string, sc *scanContext) (err error) {
 
 	potentialAlbumCover := ""
 
-	entries, err := os.ReadDir(dirPath)
-	if err != nil {
-		return
+	entries, errRead := os.ReadDir(dirPath)
+	if errRead != nil {
+		log.Printf("skipping directory: %s", errRead)
+		sc.dirErrors = append(sc.dirErrors, errRead.Error())
+
+		return nil
 	}
 
 	// audioFile pairs a path with its stat info for cache checking.

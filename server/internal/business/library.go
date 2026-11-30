@@ -3,6 +3,7 @@ package business
 import (
 	"errors"
 	"fmt"
+	"log"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -17,6 +18,15 @@ const LibraryDefaultArtist = "Unknown artist"
 const LibraryDefaultAlbum = "Unknown album"
 const LibraryDefaultCompilationArtist = "Various artists"
 
+// ScanStep is the current step of a library scan.
+type ScanStep int32
+
+const (
+	ScanStepCounting ScanStep = iota
+	ScanStepScanning
+	ScanStepCleaningUp
+)
+
 type LibraryInteractor struct {
 	ArtistRepository     ArtistRepository
 	AlbumRepository      AlbumRepository
@@ -30,17 +40,54 @@ type LibraryInteractor struct {
 	mutex                      sync.Mutex
 	LibraryIsUpdating          bool
 
-	// Scan progress counters (accessed atomically from multiple goroutines).
+	// Scan progress (accessed atomically from multiple goroutines).
+	// The counters track the progress of the current step.
+	scanStep           int32
 	scanFilesProcessed int64
 	scanFilesTotal     int64
+
+	// Errors encountered during the last scan (read from the scan progress resolver).
+	scanErrorsMutex sync.Mutex
+	scanErrors      []string
 }
 
-// ScanProgress returns the current scan progress.
-func (interactor *LibraryInteractor) ScanProgress() (filesProcessed int64, filesTotal int64) {
+// ScanProgress returns the current scan step and the progress of this step.
+func (interactor *LibraryInteractor) ScanProgress() (step ScanStep, filesProcessed int64, filesTotal int64) {
+	step = ScanStep(atomic.LoadInt32(&interactor.scanStep))
 	filesProcessed = atomic.LoadInt64(&interactor.scanFilesProcessed)
 	filesTotal = atomic.LoadInt64(&interactor.scanFilesTotal)
 
 	return
+}
+
+// startScanStep resets the progress counters and switches to the given step.
+func (interactor *LibraryInteractor) startScanStep(step ScanStep, filesTotal int64) {
+	atomic.StoreInt64(&interactor.scanFilesProcessed, 0)
+	atomic.StoreInt64(&interactor.scanFilesTotal, filesTotal)
+	atomic.StoreInt32(&interactor.scanStep, int32(step))
+}
+
+// ResetScanProgress clears the progress and errors of the previous scan.
+// Called before the scan goroutine starts so that the scan progress resolver
+// never reports the previous scan's state while the new one is starting.
+func (interactor *LibraryInteractor) ResetScanProgress() {
+	interactor.startScanStep(ScanStepCounting, 0)
+	interactor.setScanErrors(nil)
+}
+
+// ScanErrors returns the errors encountered during the last scan.
+func (interactor *LibraryInteractor) ScanErrors() []string {
+	interactor.scanErrorsMutex.Lock()
+	defer interactor.scanErrorsMutex.Unlock()
+
+	return append([]string{}, interactor.scanErrors...)
+}
+
+func (interactor *LibraryInteractor) setScanErrors(scanErrors []string) {
+	interactor.scanErrorsMutex.Lock()
+	defer interactor.scanErrorsMutex.Unlock()
+
+	interactor.scanErrors = scanErrors
 }
 
 // GetArtist gets an artist by id.
@@ -344,22 +391,52 @@ func (interactor *LibraryInteractor) CollectionExists(collectionId int) bool {
 
 // UpdateLibrary populates and update the library.
 // If force is true, all files are re-scanned regardless of whether they changed.
+// If the scan fails, the library clean up is skipped so that tracks are not
+// removed because their files could not be reached.
 func (interactor *LibraryInteractor) UpdateLibrary(force bool) {
 	interactor.mutex.Lock()
 	interactor.LibraryIsUpdating = true
+	defer func() {
+		interactor.LibraryIsUpdating = false
+		interactor.mutex.Unlock()
+	}()
 
-	// Reset progress counters.
-	atomic.StoreInt64(&interactor.scanFilesProcessed, 0)
-	atomic.StoreInt64(&interactor.scanFilesTotal, 0)
+	interactor.ResetScanProgress()
 
 	_ = interactor.CreateCompilationArtist()
 
 	// Count audio files for progress reporting (fast directory walk, no file I/O).
 	libraryPath := viper.GetString("Library.Path")
 	total := interactor.MediaFileRepository.CountAudioFiles(libraryPath)
-	atomic.StoreInt64(&interactor.scanFilesTotal, int64(total))
 
-	_, _, _ = interactor.MediaFileRepository.ScanMediaFiles(libraryPath, force, &interactor.scanFilesProcessed)
+	// An empty library folder while the library has tracks most likely means
+	// the folder is not reachable (e.g. unmounted drive): abort instead of
+	// letting the clean up remove every track. Use "Empty library" to clear it.
+	if total == 0 {
+		if tracksCount, errCount := interactor.TracksCount(); errCount == nil && tracksCount > 0 {
+			log.Printf("Library scan aborted: no audio files found in %s", libraryPath)
+			interactor.setScanErrors([]string{fmt.Sprintf(
+				"Scan aborted: no audio files found in %s but the library contains %d tracks. Check that the library folder is accessible.",
+				libraryPath,
+				tracksCount,
+			)})
+
+			return
+		}
+	}
+
+	interactor.startScanStep(ScanStepScanning, int64(total))
+	_, _, dirErrors, err := interactor.MediaFileRepository.ScanMediaFiles(libraryPath, force, &interactor.scanFilesProcessed)
+	if err != nil {
+		log.Printf("Library scan failed: %s", err)
+		interactor.setScanErrors(append(dirErrors, fmt.Sprintf("Scan failed: %s", err)))
+
+		return
+	}
+	interactor.setScanErrors(dirErrors)
+
+	// The total is set by CleanUpLibrary once the tracks are loaded.
+	interactor.startScanStep(ScanStepCleaningUp, 0)
 	interactor.CleanUpLibrary()
 
 	// Log the last time a scan occurred.
@@ -367,13 +444,10 @@ func (interactor *LibraryInteractor) UpdateLibrary(force bool) {
 		Key:   "library_last_updated",
 		Value: time.Now().Format("20060102150405"),
 	}
-	err := interactor.InternalVariableRepository.Save(&lastUpdated)
+	err = interactor.InternalVariableRepository.Save(&lastUpdated)
 	if err != nil {
-		fmt.Errorf("Error saving library last updated time: %s", err.Error())
+		log.Printf("Error saving library last updated time: %s", err)
 	}
-
-	interactor.LibraryIsUpdating = false
-	interactor.mutex.Unlock()
 }
 
 // EraseLibrary removes all data from library.
@@ -390,14 +464,18 @@ func (interactor *LibraryInteractor) EraseLibrary() {
 
 // CleanUpLibrary removes all dead files from library.
 // Also removes unused albums and artists.
+// The scan progress counters are updated as tracks are checked.
 func (interactor *LibraryInteractor) CleanUpLibrary() {
 	tracks, err := interactor.GetAllTracks()
 	if err == nil {
+		atomic.StoreInt64(&interactor.scanFilesTotal, int64(len(tracks)))
+
 		// Delete non-existent tracks.
 		for _, track := range tracks {
 			if !interactor.MediaFileRepository.MediaFileExists(track.Path) {
 				_ = interactor.DeleteTrack(&track)
 			}
+			atomic.AddInt64(&interactor.scanFilesProcessed, 1)
 		}
 	}
 

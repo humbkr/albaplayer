@@ -130,8 +130,10 @@ const getScanProgress = () => {
     query {
       scanProgress {
         isUpdating
+        step
         filesProcessed
         filesTotal
+        errors
       }
     }
   `

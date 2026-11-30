@@ -109,9 +109,11 @@ type ComplexityRoot struct {
 	}
 
 	ScanProgress struct {
+		Errors         func(childComplexity int) int
 		FilesProcessed func(childComplexity int) int
 		FilesTotal     func(childComplexity int) int
 		IsUpdating     func(childComplexity int) int
+		Step           func(childComplexity int) int
 	}
 
 	Settings struct {
@@ -565,6 +567,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.Query.Variable(childComplexity, args["key"].(string)), true
 
+	case "ScanProgress.errors":
+		if e.complexity.ScanProgress.Errors == nil {
+			break
+		}
+
+		return e.complexity.ScanProgress.Errors(childComplexity), true
+
 	case "ScanProgress.filesProcessed":
 		if e.complexity.ScanProgress.FilesProcessed == nil {
 			break
@@ -585,6 +594,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.ScanProgress.IsUpdating(childComplexity), true
+
+	case "ScanProgress.step":
+		if e.complexity.ScanProgress.Step == nil {
+			break
+		}
+
+		return e.complexity.ScanProgress.Step(childComplexity), true
 
 	case "Settings.adminUserCreated":
 		if e.complexity.Settings.AdminUserCreated == nil {
@@ -949,10 +965,21 @@ type LibraryUpdateState {
   artistsNumber: Int
 }
 
+enum ScanStep {
+  COUNTING
+  SCANNING
+  CLEANING_UP
+}
+
 type ScanProgress {
   isUpdating: Boolean!
+  step: ScanStep!
+  # Progress of the current step: audio files when scanning, library tracks
+  # checked for deleted files when cleaning up.
   filesProcessed: Int!
   filesTotal: Int!
+  # Errors encountered during the last scan (unreadable directories, scan failure).
+  errors: [String!]!
 }
 
 type Query {
@@ -3256,10 +3283,14 @@ func (ec *executionContext) fieldContext_Query_scanProgress(ctx context.Context,
 			switch field.Name {
 			case "isUpdating":
 				return ec.fieldContext_ScanProgress_isUpdating(ctx, field)
+			case "step":
+				return ec.fieldContext_ScanProgress_step(ctx, field)
 			case "filesProcessed":
 				return ec.fieldContext_ScanProgress_filesProcessed(ctx, field)
 			case "filesTotal":
 				return ec.fieldContext_ScanProgress_filesTotal(ctx, field)
+			case "errors":
+				return ec.fieldContext_ScanProgress_errors(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type ScanProgress", field.Name)
 		},
@@ -3623,6 +3654,50 @@ func (ec *executionContext) fieldContext_ScanProgress_isUpdating(ctx context.Con
 	return fc, nil
 }
 
+func (ec *executionContext) _ScanProgress_step(ctx context.Context, field graphql.CollectedField, obj *model.ScanProgress) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ScanProgress_step(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Step, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(model.ScanStep)
+	fc.Result = res
+	return ec.marshalNScanStep2githubᚗcomᚋhumbkrᚋalbaplayerᚋinternalᚋinterfacesᚋgraphᚋmodelᚐScanStep(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ScanProgress_step(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ScanProgress",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ScanStep does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _ScanProgress_filesProcessed(ctx context.Context, field graphql.CollectedField, obj *model.ScanProgress) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_ScanProgress_filesProcessed(ctx, field)
 	if err != nil {
@@ -3706,6 +3781,50 @@ func (ec *executionContext) fieldContext_ScanProgress_filesTotal(ctx context.Con
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ScanProgress_errors(ctx context.Context, field graphql.CollectedField, obj *model.ScanProgress) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ScanProgress_errors(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Errors, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.([]string)
+	fc.Result = res
+	return ec.marshalNString2ᚕstringᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ScanProgress_errors(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ScanProgress",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
 		},
 	}
 	return fc, nil
@@ -7441,6 +7560,11 @@ func (ec *executionContext) _ScanProgress(ctx context.Context, sel ast.Selection
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "step":
+			out.Values[i] = ec._ScanProgress_step(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "filesProcessed":
 			out.Values[i] = ec._ScanProgress_filesProcessed(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -7448,6 +7572,11 @@ func (ec *executionContext) _ScanProgress(ctx context.Context, sel ast.Selection
 			}
 		case "filesTotal":
 			out.Values[i] = ec._ScanProgress_filesTotal(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "errors":
+			out.Values[i] = ec._ScanProgress_errors(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -8205,6 +8334,16 @@ func (ec *executionContext) marshalNScanProgress2ᚖgithubᚗcomᚋhumbkrᚋalba
 	return ec._ScanProgress(ctx, sel, v)
 }
 
+func (ec *executionContext) unmarshalNScanStep2githubᚗcomᚋhumbkrᚋalbaplayerᚋinternalᚋinterfacesᚋgraphᚋmodelᚐScanStep(ctx context.Context, v interface{}) (model.ScanStep, error) {
+	var res model.ScanStep
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNScanStep2githubᚗcomᚋhumbkrᚋalbaplayerᚋinternalᚋinterfacesᚋgraphᚋmodelᚐScanStep(ctx context.Context, sel ast.SelectionSet, v model.ScanStep) graphql.Marshaler {
+	return v
+}
+
 func (ec *executionContext) unmarshalNString2string(ctx context.Context, v interface{}) (string, error) {
 	res, err := graphql.UnmarshalString(v)
 	return res, graphql.ErrorOnPath(ctx, err)
@@ -8218,6 +8357,38 @@ func (ec *executionContext) marshalNString2string(ctx context.Context, sel ast.S
 		}
 	}
 	return res
+}
+
+func (ec *executionContext) unmarshalNString2ᚕstringᚄ(ctx context.Context, v interface{}) ([]string, error) {
+	var vSlice []interface{}
+	if v != nil {
+		vSlice = graphql.CoerceList(v)
+	}
+	var err error
+	res := make([]string, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNString2string(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) marshalNString2ᚕstringᚄ(ctx context.Context, sel ast.SelectionSet, v []string) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	for i := range v {
+		ret[i] = ec.marshalNString2string(ctx, sel, v[i])
+	}
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
 }
 
 func (ec *executionContext) unmarshalNString2ᚖstring(ctx context.Context, v interface{}) (*string, error) {
