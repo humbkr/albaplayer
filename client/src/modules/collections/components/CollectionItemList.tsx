@@ -92,40 +92,43 @@ function CollectionItemList<TItem>({
 
   const ref = React.useRef<VirtuosoHandle | null>(null)
 
-  const Item = React.useMemo(
-    () =>
-      function ({ provided, item, index, isDragging }: ItemProps<TItem>) {
-        const selected = index === currentPosition
-        const itemId = getItemId(item)
+  // A render function rather than a component: a component recreated when the selection changes
+  // would remount the row between the two clicks of a double click, which then never fires.
+  const renderDraggableItem = ({
+    provided,
+    item,
+    index,
+    isDragging,
+  }: ItemProps<TItem>) => {
+    const selected = index === currentPosition
+    const itemId = getItemId(item)
 
-        return (
-          <div
-            {...provided.draggableProps}
-            ref={provided.innerRef}
-            style={{ ...provided.draggableProps.style }}
+    return (
+      <div
+        {...provided.draggableProps}
+        ref={provided.innerRef}
+        style={{ ...provided.draggableProps.style }}
+      >
+        <DraggableItem isDragging={isDragging}>
+          <VirtualListItem
+            className={selected ? 'selected' : ''}
+            selected={selected}
+            border
+            key={itemId}
+            onClick={() => onItemClick(itemId, index)}
           >
-            <DraggableItem isDragging={isDragging}>
-              <VirtualListItem
-                className={selected ? 'selected' : ''}
-                selected={selected}
-                border
-                key={itemId}
-                onClick={() => onItemClick(itemId, index)}
-              >
-                {renderItem({
-                  item,
-                  index,
-                  selected,
-                  dragHandleProps: provided.dragHandleProps,
-                  onContextMenu: () => onItemClick(itemId, index),
-                })}
-              </VirtualListItem>
-            </DraggableItem>
-          </div>
-        )
-      },
-    [currentPosition, getItemId, renderItem, onItemClick]
-  )
+            {renderItem({
+              item,
+              index,
+              selected,
+              dragHandleProps: provided.dragHandleProps,
+              onContextMenu: () => onItemClick(itemId, index),
+            })}
+          </VirtualListItem>
+        </DraggableItem>
+      </div>
+    )
+  }
 
   const HeightPreservingItem = React.useMemo(
     () =>
@@ -180,14 +183,14 @@ function CollectionItemList<TItem>({
         <Droppable
           droppableId="droppable"
           mode="virtual"
-          renderClone={(provided, snapshot, rubric) => (
-            <Item
-              provided={provided}
-              isDragging={snapshot.isDragging}
-              item={items[rubric.source.index]}
-              index={rubric.source.index}
-            />
-          )}
+          renderClone={(provided, snapshot, rubric) =>
+            renderDraggableItem({
+              provided,
+              isDragging: snapshot.isDragging,
+              item: items[rubric.source.index],
+              index: rubric.source.index,
+            })
+          }
         >
           {(provided) => (
             <Virtuoso
@@ -208,14 +211,14 @@ function CollectionItemList<TItem>({
                   index={index}
                   key={`${getItemId(item)}-${index}`}
                 >
-                  {(provided) => (
-                    <Item
-                      provided={provided}
-                      item={item}
-                      isDragging={false}
-                      index={index}
-                    />
-                  )}
+                  {(provided) =>
+                    renderDraggableItem({
+                      provided,
+                      item,
+                      isDragging: false,
+                      index,
+                    })
+                  }
                 </Draggable>
               )}
             />

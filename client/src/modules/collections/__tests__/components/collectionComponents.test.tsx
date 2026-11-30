@@ -187,6 +187,18 @@ describe('collection components', () => {
       )
     })
 
+    it('plays an item that was not selected on double click', async () => {
+      const { config, mocks } = createTestAlbumCollectionConfig()
+      const { user } = render(
+        <CollectionDetailsPane config={config} switchPaneHandler={vi.fn()} />
+      )
+
+      // The first click selects the item, the row must not be remounted before the second one.
+      await user.dblClick(screen.getByText('Album 2'))
+
+      expect(mocks.playItem).toHaveBeenCalledWith('album02')
+    })
+
     it('gives a distinct drag id to an entity present several times', () => {
       // The test playlist contains track01 twice.
       const { config } = createTestPlaylistCollectionConfig()
