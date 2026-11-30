@@ -1,18 +1,12 @@
 import type React from 'react'
 import styled from 'styled-components'
-import ActionButton from 'common/components/buttons/ActionButton'
-import { queueClear } from 'modules/player/store/store'
 import { contextMenu } from 'react-contexify'
-import { useAppDispatch, useAppSelector } from 'store/hooks'
-import { useTranslation } from 'react-i18next'
+import { useAppSelector } from 'store/hooks'
 import ActionButtonIcon from 'common/components/buttons/ActionButtonIcon'
 import QueueActionsMoreContextMenu from './QueueActionsMoreContextMenu'
 
 function NowPlayingQueueActions() {
-  const { t } = useTranslation()
-
   const { items } = useAppSelector((state) => state.queue)
-  const dispatch = useAppDispatch()
 
   const handleQueueActionsMore = (e: React.MouseEvent) => {
     e.preventDefault()
@@ -27,9 +21,6 @@ function NowPlayingQueueActions() {
 
   return (
     <QueueActionsWrapper>
-      <ActionButton onClick={() => dispatch(queueClear())} icon="close">
-        {t('common.clear')}
-      </ActionButton>
       <QueueActionButton
         icon="more_horiz"
         size={25}

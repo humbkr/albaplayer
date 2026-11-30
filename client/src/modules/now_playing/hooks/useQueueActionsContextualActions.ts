@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import { useAppSelector } from 'store/hooks'
+import { contextMenu } from 'react-contexify'
+import { useAppDispatch, useAppSelector } from 'store/hooks'
+import { queueClear } from 'modules/player/store/store'
 import { useGetCollectionsQuery } from 'modules/collections/services/api'
 import { useAddCurrentQueueToPlaylist } from 'modules/collections/services/playlists'
 import { notify } from 'common/utils/notifications'
@@ -12,8 +14,21 @@ export default function useQueueActionsContextualActions(): ContextualActionsIte
   const addCurrentQueueToPlaylist = useAddCurrentQueueToPlaylist()
   const openCreateCollectionModal = useOpenCreateCollectionModal()
   const isQueueEmpty = useAppSelector((state) => state.queue.items.length === 0)
+  const dispatch = useAppDispatch()
 
   return [
+    {
+      id: 'queue-clear',
+      type: 'item',
+      label: t('player.queueActions.clearQueue'),
+      disabled: isQueueEmpty,
+      action: () => {
+        // Clearing disables this item, which interrupts the closing animation of the menu.
+        contextMenu.hideAll()
+        dispatch(queueClear())
+      },
+    },
+    { type: 'separator' },
     {
       id: 'queue-add-to-playlist',
       type: 'subMenu',

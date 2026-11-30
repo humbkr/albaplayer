@@ -50,6 +50,7 @@ const en: Translation = {
     queueActions: {
       playTrack: 'Play track',
       removeTrack: 'Remove track from queue',
+      clearQueue: 'Clear queue',
     },
     queueItem: {
       disc: 'disc {{disc}}',
