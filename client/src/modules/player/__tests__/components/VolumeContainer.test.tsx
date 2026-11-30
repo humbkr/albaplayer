@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import VolumeContainer from 'modules/player/components/VolumeContainer'
 import { renderWithProviders } from 'common/utils/testing/test-utils'
@@ -52,6 +52,21 @@ describe('VolumeContainer', () => {
     expect(screen.getByTestId('volume-overlay')).toBeVisible()
 
     await userEvent.unhover(screen.getByTestId('player-volume-low-icon'))
+
+    expect(screen.getByTestId('volume-overlay')).not.toBeVisible()
+  })
+
+  it('hides the overlay on a tap outside the element', async () => {
+    renderWithProviders(
+      <VolumeContainer volume={0.4} setVolume={mockSetVolume} />
+    )
+
+    await userEvent.hover(screen.getByTestId('player-volume-low-icon'))
+
+    expect(screen.getByTestId('volume-overlay')).toBeVisible()
+
+    // A tap does not move the pointer out of the element first, unlike userEvent.click().
+    fireEvent.pointerDown(document.body)
 
     expect(screen.getByTestId('volume-overlay')).not.toBeVisible()
   })
