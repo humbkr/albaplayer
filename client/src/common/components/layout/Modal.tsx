@@ -52,6 +52,7 @@ function Modal({
       bottom: 'auto',
       border: `1px solid ${theme.colors.sidebarSeparator}`,
       marginRight: '-50%',
+      minWidth: '400px',
       transform: 'translate(-50%, -50%)',
       boxShadow: '0 10px 20px rgba(0,0,0,0.19), 0 6px 6px rgba(0,0,0,0.23)',
       padding: '20px',

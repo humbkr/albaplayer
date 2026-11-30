@@ -139,8 +139,7 @@ describe('collection components', () => {
         />
       )
 
-      const select = screen.getByRole('combobox')
-      expect(select).toHaveValue('name')
+      await user.click(screen.getByText('collections.sort.name'))
       expect(
         screen.getAllByRole('option').map((option) => option.textContent)
       ).toEqual([
@@ -149,7 +148,7 @@ describe('collection components', () => {
         'collections.sort.dateModified',
       ])
 
-      await user.selectOptions(select, 'dateModified')
+      await user.click(screen.getByText('collections.sort.dateModified'))
 
       expect(updateCollectionsConfig).toHaveBeenCalledWith({
         sortAlbumCollections: 'dateModified',

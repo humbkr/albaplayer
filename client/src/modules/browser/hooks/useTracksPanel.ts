@@ -1,6 +1,5 @@
 import { useAppDispatch, useAppSelector } from 'store/hooks'
 import { getTracksList, libraryBrowserSelectTrack } from 'modules/browser/store'
-import type React from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   useAddAlbumDisc,
@@ -49,10 +48,10 @@ export function useTracksPanel() {
   ]
 
   // Change event handler for LibraryBrowserListHeader.
-  const onSortChangeHandler = (event: React.MouseEvent<HTMLSelectElement>) => {
+  const onSortChangeHandler = (value: string) => {
     dispatch(
       updateBrowserConfig({
-        sortTracks: event.currentTarget.value as TracksSortOptions,
+        sortTracks: value as TracksSortOptions,
       })
     )
   }
