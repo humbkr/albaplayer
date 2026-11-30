@@ -2,35 +2,52 @@ import type React from 'react'
 import { useState } from 'react'
 import styled from 'styled-components'
 import NowPlayingQueue from 'modules/now_playing/components/NowPlayingQueue'
-import NowPlayingHeader from 'modules/now_playing/components/NowPlayingHeader'
+import NowPlayingHeader, {
+  HEADER_ACTIONS_MOVED_THRESHOLD,
+  HEADER_COLLAPSE_RANGE,
+  HEADER_COLLAPSE_VAR,
+  HEADER_PINNED_THRESHOLD,
+} from 'modules/now_playing/components/NowPlayingHeader'
 import Scroller from 'common/components/Scroller'
 import { devices } from 'themes/breakpoints'
 import useBreakpoints from 'common/utils/useLayoutBreakpoints'
 
 function NowPlaying() {
   const [headerIsPinned, setHeaderIsPinned] = useState(false)
+  const [headerActionsMoved, setHeaderActionsMoved] = useState(false)
   const [contentRef, setContentRef] = useState<HTMLDivElement>()
   const { isMD } = useBreakpoints()
 
   const onScroll = (e: React.UIEvent<HTMLDivElement, UIEvent>) => {
-    if (e.currentTarget.scrollTop > 210) {
-      setHeaderIsPinned(true)
-    } else if (e.currentTarget.scrollTop <= 210) {
-      setHeaderIsPinned(false)
+    if (!isMD || !contentRef) {
+      return
     }
-  }
 
-  const pinHeader = isMD && headerIsPinned
+    // The header shrinks by the distance scrolled once it reaches the top of the scroller.
+    const paddingTop = parseFloat(getComputedStyle(contentRef).paddingTop)
+    const scrolledPastTop = e.currentTarget.scrollTop - paddingTop
+    const collapse = Math.min(
+      Math.max(scrolledPastTop / HEADER_COLLAPSE_RANGE, 0),
+      1
+    )
+
+    // Set on the DOM directly: re-rendering at each scroll event would re-render the queue too.
+    contentRef.style.setProperty(HEADER_COLLAPSE_VAR, collapse.toString())
+    setHeaderIsPinned(collapse >= HEADER_PINNED_THRESHOLD)
+    setHeaderActionsMoved(collapse >= HEADER_ACTIONS_MOVED_THRESHOLD)
+  }
 
   return (
     <Scroller onScroll={onScroll}>
       <Container
         // @ts-ignore
         ref={setContentRef}
-        headerIsPinned={pinHeader}
       >
-        <NowPlayingHeader pinned={pinHeader} />
-        <NowPlayingQueueWrapper headerIsPinned={pinHeader}>
+        <NowPlayingHeader
+          pinned={isMD && headerIsPinned}
+          actionsMoved={isMD && headerActionsMoved}
+        />
+        <NowPlayingQueueWrapper>
           <NowPlayingQueue contentElement={contentRef} />
         </NowPlayingQueueWrapper>
       </Container>
@@ -40,7 +57,7 @@ function NowPlaying() {
 
 export default NowPlaying
 
-const Container = styled.div<{ headerIsPinned: boolean }>`
+const Container = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -56,26 +73,10 @@ const Container = styled.div<{ headerIsPinned: boolean }>`
   @media only screen and ${devices.lg} {
     padding: 30px 50px;
   }
-
-  ${({ headerIsPinned }) =>
-    headerIsPinned &&
-    `
-    padding: 210px 10px 20px;
-    
-    @media only screen and ${devices.lg} {
-      padding: 210px 10px 20px;
-    }
-  `}
 `
-const NowPlayingQueueWrapper = styled.div<{ headerIsPinned: boolean }>`
+const NowPlayingQueueWrapper = styled.div`
   width: 100%;
   padding: 30px 0;
-
-  ${({ headerIsPinned }) =>
-    headerIsPinned &&
-    `
-    padding: 30px 50px 30px;
-  `}
 
   > h2 {
     margin-bottom: 20px;
