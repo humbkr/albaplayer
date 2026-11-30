@@ -251,11 +251,20 @@ func (r *mutationResolver) CreateCollection(ctx context.Context, input model.Col
 		return nil, errors.New("unauthorized operation")
 	}
 
+	if input.Title == nil || input.Type == nil {
+		return nil, errors.New("cannot create collection: title and type are required")
+	}
+
+	items := "[]"
+	if input.Items != nil {
+		items = *input.Items
+	}
+
 	dbCollection := domain.Collection{
 		UserId: user.Id,
 		Title:  *input.Title,
 		Type:   *input.Type,
-		Items:  *input.Items,
+		Items:  items,
 	}
 
 	err := r.Library.SaveCollection(&dbCollection)
@@ -284,9 +293,16 @@ func (r *mutationResolver) UpdateCollection(ctx context.Context, id int, input m
 		return nil, errors.New("unauthorized operation")
 	}
 
-	dbCollection.Title = *input.Title
-	dbCollection.Type = *input.Type
-	dbCollection.Items = *input.Items
+	// Partial update: fields not provided keep their current value.
+	if input.Title != nil {
+		dbCollection.Title = *input.Title
+	}
+	if input.Type != nil {
+		dbCollection.Type = *input.Type
+	}
+	if input.Items != nil {
+		dbCollection.Items = *input.Items
+	}
 
 	err = r.Library.SaveCollection(&dbCollection)
 	if err != nil {
@@ -361,14 +377,22 @@ func (r *queryResolver) Artists(ctx context.Context) ([]*model.Artist, error) {
 
 // Collection is the resolver for the collection field.
 func (r *queryResolver) Collection(ctx context.Context, id int) (*model.Collection, error) {
-	var result model.Collection
-	collection, err := r.Library.GetCollection(id)
-
-	if err == nil {
-		result = convertCollection(collection)
+	user := auth.GetUserFromContext(ctx)
+	if user.Id == 0 {
+		return nil, errors.New("unauthorized operation")
 	}
 
-	return &result, err
+	collection, err := r.Library.GetCollection(id)
+	if err != nil {
+		return nil, errors.New("collection not found")
+	}
+	if user.Id != collection.UserId {
+		return nil, errors.New("unauthorized operation")
+	}
+
+	result := convertCollection(collection)
+
+	return &result, nil
 }
 
 // Collections is the resolver for the collections field.

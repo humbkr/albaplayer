@@ -6,7 +6,7 @@ import { playerSlice, queueSlice } from 'modules/player/store/store'
 import { graphqlAPISlice, restAPISlice } from 'api/api'
 import { librarySlice } from 'modules/library/store'
 import { browserSlice } from 'modules/browser/store'
-import { playlistSlice } from 'modules/collections/store'
+import { collectionsSlice } from 'modules/collections/store'
 import { settingsSlice } from 'modules/settings/store'
 import { dashboardSlice } from 'modules/dashboard/store'
 
@@ -65,7 +65,7 @@ const rootReducer = combineSlices(
       settingsSlice.reducer
     ),
   },
-  playlistSlice,
+  collectionsSlice,
   queueSlice,
   restAPISlice,
   graphqlAPISlice

@@ -345,7 +345,7 @@ func (interactor *LibraryInteractor) GetCollection(collectionId int) (domain.Col
 }
 
 // GetAllCollections gets all collections for a given type.
-// If no tracks found, returns an empty collection.
+// If no collections found, returns an empty slice.
 func (interactor *LibraryInteractor) GetAllCollections(collectionType string, userId int) ([]domain.Collection, error) {
 	return interactor.CollectionRepository.GetAll(collectionType, userId)
 }
@@ -361,8 +361,11 @@ func (interactor *LibraryInteractor) SaveCollection(collection *domain.Collectio
 	if collection.Type == "" {
 		invalid = true
 		message = "cannot save collection: no type provided"
+	} else if !domain.IsValidCollectionType(collection.Type) {
+		invalid = true
+		message = "cannot save collection: invalid type " + collection.Type
 	}
-	if collection.Type == "" {
+	if collection.UserId == 0 {
 		invalid = true
 		message = "cannot save collection: no user id provided"
 	}

@@ -9,6 +9,8 @@ const fr: Translation = {
     title: 'Titre',
     edit: 'Modifier',
     create: 'Créer',
+    back: 'Retour',
+    add: 'Ajouter',
     cancel: 'Annuler',
     space: 'Espace',
     enter: 'Entrer',
@@ -28,7 +30,7 @@ const fr: Translation = {
     navigation: {
       nowPlaying: 'Liste de lecture',
       libraryBrowser: 'Librairie',
-      collections: 'Playlists',
+      collections: 'Collections',
       inspiration: 'Inspiration',
     },
   },
@@ -56,32 +58,84 @@ const fr: Translation = {
   },
   collections: {
     title: 'Collections',
-    playlists: {
-      form: {
-        title: 'Titre',
+    createError: 'Impossible de créer "{{title}}", veuillez réessayer.',
+    sort: {
+      name: 'nom',
+      dateCreated: 'création',
+      dateModified: 'dernière modification',
+    },
+    care: {
+      experimental: 'Expérimental',
+      found: 'trouvé',
+      notFound: 'non trouvé',
+      start: 'Commencer',
+    },
+    albums: {
+      title: 'Albums',
+      empty: "Vous n'avez pas encore de collection d'albums",
+      defaultCollectionName: "Nouvelle collection d'albums",
+      itemsCount: '{{count}} album(s)',
+      deleteConfirm:
+        "Êtes-vous sûr de vouloir supprimer cette collection d'albums ?",
+      deleted: "Collection d'albums supprimée",
+      actions: {
+        addToCollection: "Ajouter à une collection d'albums...",
+        createNewCollection: "+ Créer une nouvelle collection d'albums",
+        createANewCollection: "Créer une nouvelle collection d'albums",
+        editCollection: "Modifier la collection d'albums",
+        deleteCollection: "Supprimer la collection d'albums",
+        removeFromCollection: "Retirer de la collection d'albums",
       },
+      care: {
+        fixDeadItems: 'Réparer les albums manquants...',
+        description:
+          "répare une collection d'albums désynchronisée de la librairie, par exemple après avoir nettoyé puis reconstruit la librairie. Cela va tenter de retrouver vos albums et mettre à jour la collection.",
+      },
+    },
+    artists: {
+      title: 'Artistes',
+      empty: "Vous n'avez pas encore de collection d'artistes",
+      defaultCollectionName: "Nouvelle collection d'artistes",
+      itemsCount: '{{count}} artiste(s)',
+      deleteConfirm:
+        "Êtes-vous sûr de vouloir supprimer cette collection d'artistes ?",
+      deleted: "Collection d'artistes supprimée",
+      actions: {
+        addToCollection: "Ajouter à une collection d'artistes...",
+        createNewCollection: "+ Créer une nouvelle collection d'artistes",
+        createANewCollection: "Créer une nouvelle collection d'artistes",
+        editCollection: "Modifier la collection d'artistes",
+        deleteCollection: "Supprimer la collection d'artistes",
+        removeFromCollection: "Retirer de la collection d'artistes",
+      },
+      care: {
+        fixDeadItems: 'Réparer les artistes manquants...',
+        description:
+          "répare une collection d'artistes désynchronisée de la librairie, par exemple après avoir nettoyé puis reconstruit la librairie. Cela va tenter de retrouver vos artistes et mettre à jour la collection.",
+      },
+    },
+    playlists: {
+      title: 'Playlists',
+      empty: "Vous n'avez pas encore de playlist",
+      defaultCollectionName: 'Nouvelle playlist',
+      copyOf: 'Copie de {{title}}',
+      itemsCount: '{{count}} piste(s)',
+      deleteConfirm: 'Etes-vous sûr(e) de vouloir supprimer cette playlist ?',
+      deleted: 'Playlist supprimée',
       actions: {
         addToPlaylist: 'Ajouter à la playlist...',
         createNewPlaylist: '+ Créer une nouvelle playlist',
-        createANewPlaylist: 'Créer une nouvelle playlist',
         duplicatePlaylist: '+ Dupliquer la playlist',
-        editPlaylist: 'Modifier la playlist',
-        deletePlaylist: 'Supprimer la playlist',
-        removeFromPlaylist: 'Supprimer de la playlist',
-        cancel: 'annuler',
+        createANewCollection: 'Créer une nouvelle playlist',
+        editCollection: 'Modifier la playlist',
+        deleteCollection: 'Supprimer la playlist',
+        removeFromCollection: 'Supprimer de la playlist',
       },
-      defaultPlaylistName: 'Nouvelle playlist',
-      deleteConfirm: 'Etes-vous sûr(e) de vouloir supprimer cette playlist ?',
       care: {
-        fixDeadTracks: 'Corriger les chansons manquantes...',
-        notFound: 'non trouvé',
-        found: 'trouvé',
-        experimental: 'Expérimental',
+        fixDeadItems: 'Corriger les chansons manquantes...',
         description:
           "Corriger une playlist qui s'est désynchronisée de la librairie, par exemple suite à une suppression et re-scan de celle-ci. Cette fonctionnalité va tenter de retrouver les chansons et de mettre à jour la playlist.",
-        start: 'Commencer',
       },
-      title: 'Playlists',
     },
   },
   browser: {
@@ -131,14 +185,13 @@ const fr: Translation = {
     playingNext: '{{itemName}} sera joué après',
     addedToQueue: '{{itemName}} ajouté à la liste de lecture',
     addedToPlaylist: '{{itemName}} ajouté à la playlist {{playlistName}}',
-    addedToNewPlaylist: '{{itemName}} ajouté à une nouvelle playlist',
     playlistDuplicated: 'Playlist dupliquée',
     queueAddedToPlaylist:
       'Liste de lecture ajoutée à la playlist {{playlistName}}',
-    queueAddedToNewPlaylist: 'Liste de lecture ajoutée à une nouvelle playlist',
     removedFromQueue: '{{itemName}} supprimé de la liste de lecture',
     removedFromPlaylist: '{{itemName}} supprimé de la playlist',
-    playlistDeleted: 'Playlist supprimée',
+    addedToCollection: '{{itemName}} ajouté à la collection {{collectionName}}',
+    removedFromCollection: '{{itemName}} retiré de la collection',
   },
   dashboard: {
     noAlbumsFound: 'Aucun album trouvé dans la librairie.',

@@ -39,6 +39,7 @@ type Collection {
     title: String!
     items: String
     dateAdded: Int
+    dateModified: Int
 }
 
 type Variable {

@@ -13,8 +13,8 @@ vi.mock('modules/now_playing/scenes/NowPlaying', () => ({
 vi.mock('modules/settings/scenes/Preferences', () => ({
   default: () => <div data-testid="preferences" />,
 }))
-vi.mock('modules/collections/scenes/Playlists', () => ({
-  default: () => <div data-testid="playlists" />,
+vi.mock('modules/collections/scenes/Collections', () => ({
+  default: () => <div data-testid="collections" />,
 }))
 vi.mock('modules/dashboard/scenes/Dashboard', () => ({
   default: () => <div data-testid="dashboard" />,

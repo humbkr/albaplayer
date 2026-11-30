@@ -6,6 +6,7 @@ import {
   SETTINGS_PLAYER_TIME_VISIBILITY,
 } from 'modules/settings/constants'
 import { selectCurrentUser, userConfigApi } from 'modules/user/api'
+import { COLLECTION_SORT } from 'modules/collections/utils/constants'
 
 /*
  * User settings stored in the backend, as JSON in the user `data` field, so
@@ -23,6 +24,12 @@ export type UserConfig = {
     timeDisplay: SETTINGS_PLAYER_TIME_DISPLAY
     timeVisibility: SETTINGS_PLAYER_TIME_VISIBILITY
   }
+  // Sort order of each collections list.
+  collections: {
+    sortPlaylists: COLLECTION_SORT
+    sortAlbumCollections: COLLECTION_SORT
+    sortArtistCollections: COLLECTION_SORT
+  }
 }
 
 export const defaultUserConfig: UserConfig = {
@@ -36,6 +43,11 @@ export const defaultUserConfig: UserConfig = {
   player: {
     timeDisplay: SETTINGS_PLAYER_TIME_DISPLAY.elapsed,
     timeVisibility: SETTINGS_PLAYER_TIME_VISIBILITY.always,
+  },
+  collections: {
+    sortPlaylists: COLLECTION_SORT.name,
+    sortAlbumCollections: COLLECTION_SORT.name,
+    sortArtistCollections: COLLECTION_SORT.name,
   },
 }
 
@@ -56,6 +68,11 @@ const configOptions: {
   player: {
     timeDisplay: Object.values(SETTINGS_PLAYER_TIME_DISPLAY),
     timeVisibility: Object.values(SETTINGS_PLAYER_TIME_VISIBILITY),
+  },
+  collections: {
+    sortPlaylists: Object.values(COLLECTION_SORT),
+    sortAlbumCollections: Object.values(COLLECTION_SORT),
+    sortArtistCollections: Object.values(COLLECTION_SORT),
   },
 }
 
@@ -93,6 +110,7 @@ export function parseUserConfig(data?: string): UserConfig {
 
   const storedBrowser = getStoredSection(stored, 'browser')
   const storedPlayer = getStoredSection(stored, 'player')
+  const storedCollections = getStoredSection(stored, 'collections')
 
   return {
     browser: {
@@ -109,6 +127,23 @@ export function parseUserConfig(data?: string): UserConfig {
     player: {
       timeDisplay: getOption('player', storedPlayer, 'timeDisplay'),
       timeVisibility: getOption('player', storedPlayer, 'timeVisibility'),
+    },
+    collections: {
+      sortPlaylists: getOption(
+        'collections',
+        storedCollections,
+        'sortPlaylists'
+      ),
+      sortAlbumCollections: getOption(
+        'collections',
+        storedCollections,
+        'sortAlbumCollections'
+      ),
+      sortArtistCollections: getOption(
+        'collections',
+        storedCollections,
+        'sortArtistCollections'
+      ),
     },
   }
 }
@@ -215,3 +250,7 @@ export const updateBrowserConfig = (
 export const updatePlayerConfig = (
   changes: Partial<UserConfig['player']>
 ): AppThunk => updateUserConfig('player', changes)
+
+export const updateCollectionsConfig = (
+  changes: Partial<UserConfig['collections']>
+): AppThunk => updateUserConfig('collections', changes)

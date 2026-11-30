@@ -19,6 +19,7 @@ const collectionApi = graphqlAPISlice
                 title
                 items
                 dateAdded
+                dateModified
               }
             }
           `,
