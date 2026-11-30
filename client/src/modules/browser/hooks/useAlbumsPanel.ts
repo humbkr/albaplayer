@@ -1,6 +1,5 @@
 import { useAppDispatch, useAppSelector } from 'store/hooks'
 import { getAlbumsList, selectAlbum } from 'modules/browser/store'
-import type React from 'react'
 import { addAlbum, playAlbum } from 'modules/player/store/store'
 import { useTranslation } from 'react-i18next'
 import {
@@ -27,10 +26,10 @@ export function useAlbumsPanel() {
   ]
 
   // Change event handler for LibraryBrowserListHeader.
-  const onSortChangeHandler = (event: React.MouseEvent<HTMLSelectElement>) => {
+  const onSortChangeHandler = (value: string) => {
     dispatch(
       updateBrowserConfig({
-        sortAlbums: event.currentTarget.value as AlbumsSortOptions,
+        sortAlbums: value as AlbumsSortOptions,
       })
     )
   }

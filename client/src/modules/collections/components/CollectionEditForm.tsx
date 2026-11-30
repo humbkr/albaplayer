@@ -3,7 +3,6 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import i18n from 'i18n/i18n'
-import type React from 'react'
 import { useMemo } from 'react'
 import TextField from 'common/components/forms/TextField'
 
@@ -12,12 +11,12 @@ export type CollectionEditFormData = {
 }
 
 type Props = {
-  formRef?: React.RefObject<HTMLFormElement | null>
+  id?: string
   collection?: { title: string }
   onSubmit: (data: CollectionEditFormData) => void
 }
 
-function CollectionEditForm({ formRef, collection, onSubmit }: Props) {
+function CollectionEditForm({ id, collection, onSubmit }: Props) {
   const { t } = useTranslation()
 
   const schema = useMemo(
@@ -40,7 +39,7 @@ function CollectionEditForm({ formRef, collection, onSubmit }: Props) {
   })
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} ref={formRef}>
+    <form id={id} onSubmit={handleSubmit(onSubmit)}>
       <TextField
         name="title"
         label={t('common.title')}

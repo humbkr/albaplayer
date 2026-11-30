@@ -1,23 +1,26 @@
-import type React from 'react'
-import type { InputHTMLAttributes } from 'react'
-import styled from 'styled-components'
-import selectArrowLight from 'common/assets/images/select-arrow-light.svg'
-import selectArrowDark from 'common/assets/images/select-arrow-dark.svg'
+import Select from 'react-select'
+import styled, { useTheme } from 'styled-components'
 import Label from 'common/components/forms/Label'
+import { getSelectedOption } from 'common/components/forms/SelectField'
 
 export type Option = {
   value: string
   label: string
 }
 
-type Props = InputHTMLAttributes<HTMLSelectElement> & {
+type Props = {
   label?: string
   value: string
-  onChangeHandler: (event: React.MouseEvent<HTMLSelectElement>) => void
+  onChangeHandler: (value: string) => void
   options: Array<Option>
   id?: string
+  tabIndex?: number
 }
 
+/**
+ * Compact borderless select, for list headers. Its menu looks like the context menus, without the
+ * highlight colors of the form selects.
+ */
 function SelectContainer({
   value,
   onChangeHandler,
@@ -25,74 +28,96 @@ function SelectContainer({
   tabIndex,
   label,
   id = 'select-field',
-  ...props
 }: Props) {
-  const optionsHtml = options.map((option: Option) => (
-    <option key={option.value} value={option.value}>
-      {option.label}
-    </option>
-  ))
+  const theme = useTheme()
 
   return (
     <SelectWrapper>
       {label && <Label htmlFor={id}>{label}</Label>}
-      <Select
+      <Select<Option>
+        inputId={id}
         tabIndex={tabIndex}
-        id={id}
-        value={value}
-        onChange={onChangeHandler}
-        {...props}
-      >
-        {optionsHtml}
-      </Select>
+        options={options}
+        value={getSelectedOption(options, value)}
+        onChange={(option) => {
+          if (option) {
+            onChangeHandler(option.value)
+          }
+        }}
+        isSearchable={false}
+        styles={{
+          control: (baseStyles) => ({
+            ...baseStyles,
+            minHeight: 0,
+            border: 0,
+            boxShadow: 'none',
+            backgroundColor: 'transparent',
+            cursor: 'pointer',
+          }),
+          valueContainer: (baseStyles) => ({
+            ...baseStyles,
+            padding: 0,
+          }),
+          singleValue: (baseStyles) => ({
+            ...baseStyles,
+            margin: 0,
+            color: theme.colors.textPrimary,
+            fontWeight: 'bold',
+          }),
+          indicatorSeparator: () => ({
+            display: 'none',
+          }),
+          dropdownIndicator: (baseStyles) => ({
+            ...baseStyles,
+            padding: '0 0 0 4px',
+            color: theme.colors.textPrimary,
+            ':hover': {
+              color: theme.colors.textPrimary,
+            },
+            svg: {
+              width: '16px',
+              height: '16px',
+            },
+          }),
+          menu: (baseStyles) => ({
+            ...baseStyles,
+            // The selects are on the right side of the headers.
+            right: 0,
+            width: 'max-content',
+            minWidth: '100%',
+            overflow: 'hidden',
+            borderRadius: '3px',
+            border: `1px solid ${theme.colors.contextMenuSeparator}`,
+            backgroundColor: theme.colors.contextMenuBackground,
+          }),
+          menuList: (baseStyles) => ({
+            ...baseStyles,
+            paddingTop: 0,
+            paddingBottom: 0,
+          }),
+          option: (baseStyles, state) => ({
+            ...baseStyles,
+            cursor: 'pointer',
+            fontWeight: state.isSelected ? 'bold' : 'normal',
+            // Focused covers both the mouse hover and the keyboard navigation.
+            color: state.isFocused
+              ? theme.colors.contextMenuItemHoverText
+              : theme.colors.textPrimary,
+            backgroundColor: state.isFocused
+              ? theme.colors.contextMenuItemHoverBackground
+              : 'transparent',
+            ':active': {
+              backgroundColor: theme.colors.contextMenuItemHoverBackground,
+            },
+          }),
+        }}
+      />
     </SelectWrapper>
   )
 }
 
 export default SelectContainer
 
-const Select = styled.select<any>`
-  font-weight: bold;
-  font-size: 1em;
-  text-align-last: center;
-  color: ${(props) => props.theme.colors.textPrimary};
-  display: block;
-  line-height: 1.3;
-  padding: 0.6em 1.4em 0.5em 0.8em;
-  box-sizing: border-box;
-  margin: 0;
-  appearance: none;
-  border: 0;
-  background-color: transparent;
-  background-image: url('${(props) =>
-    props.theme.isDark
-      ? selectArrowLight.replaceAll("'", '"')
-      : selectArrowDark.replaceAll("'", '"')}');
-  background-repeat: no-repeat, repeat;
-  background-position:
-    right 0.3rem top 52%,
-    0 0;
-  background-size:
-    0.65em auto,
-    100%;
-
-  &::-ms-expand {
-    display: none;
-  }
-
-  &:hover {
-    cursor: pointer;
-    outline: none;
-  }
-
-  &:focus {
-    outline: none;
-  }
-
-  option {
-    font-weight: normal;
-  }
-`
 const SelectWrapper = styled.div`
   text-align: right;
 `

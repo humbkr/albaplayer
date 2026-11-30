@@ -1,4 +1,3 @@
-import type React from 'react'
 import styled from 'styled-components'
 import ActionButtonIcon from 'common/components/buttons/ActionButtonIcon'
 import type { Option } from 'common/components/forms/SelectContainer'
@@ -8,7 +7,7 @@ type Props = {
   onAddClick: () => void
   sortOptions: Option[]
   sortValue: string
-  onSortChange: (event: React.MouseEvent<HTMLSelectElement>) => void
+  onSortChange: (value: string) => void
   // Distinct ids: the headers of several collection types can be mounted at the same time.
   sortSelectId: string
 }

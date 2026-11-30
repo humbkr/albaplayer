@@ -139,8 +139,7 @@ describe('collection components', () => {
         />
       )
 
-      const select = screen.getByRole('combobox')
-      expect(select).toHaveValue('name')
+      await user.click(screen.getByText('collections.sort.name'))
       expect(
         screen.getAllByRole('option').map((option) => option.textContent)
       ).toEqual([
@@ -149,7 +148,7 @@ describe('collection components', () => {
         'collections.sort.dateModified',
       ])
 
-      await user.selectOptions(select, 'dateModified')
+      await user.click(screen.getByText('collections.sort.dateModified'))
 
       expect(updateCollectionsConfig).toHaveBeenCalledWith({
         sortAlbumCollections: 'dateModified',
@@ -185,6 +184,18 @@ describe('collection components', () => {
       expect(mocks.addCollectionToQueue).toHaveBeenCalledWith(
         'albumCollection01'
       )
+    })
+
+    it('plays an item that was not selected on double click', async () => {
+      const { config, mocks } = createTestAlbumCollectionConfig()
+      const { user } = render(
+        <CollectionDetailsPane config={config} switchPaneHandler={vi.fn()} />
+      )
+
+      // The first click selects the item, the row must not be remounted before the second one.
+      await user.dblClick(screen.getByText('Album 2'))
+
+      expect(mocks.playItem).toHaveBeenCalledWith('album02')
     })
 
     it('gives a distinct drag id to an entity present several times', () => {

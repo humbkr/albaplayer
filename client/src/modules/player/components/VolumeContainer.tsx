@@ -1,7 +1,8 @@
 import type { FunctionComponent, SVGProps } from 'react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import ReactSlider from 'react-slider'
 import styled from 'styled-components'
+import useOnClickOutside from 'common/utils/useOnClickOutside'
 import MuteIcon from '../assets/mute.svg?react'
 import VolumeLowIcon from '../assets/volume_low.svg?react'
 import VolumeHighIcon from '../assets/volume_high.svg?react'
@@ -16,6 +17,10 @@ type Props = {
 function VolumeContainer({ volume, setVolume, forceOverlay }: Props) {
   const [mouseOverBox, setMouseOverBox] = useState(false)
   const [mutedVolume, setMutedVolume] = useState(0)
+  const wrapperRef = useRef<HTMLDivElement>(null)
+
+  // On touch devices there is no mouse leave to close the overlay.
+  useOnClickOutside(wrapperRef, () => setMouseOverBox(false), 'pointerdown')
 
   const onMouseOver = () => {
     setMouseOverBox(true)
@@ -58,6 +63,7 @@ function VolumeContainer({ volume, setVolume, forceOverlay }: Props) {
 
   return (
     <VolumeContainerWrapper
+      ref={wrapperRef}
       onMouseEnter={onMouseOver}
       onMouseLeave={onMouseOut}
     >

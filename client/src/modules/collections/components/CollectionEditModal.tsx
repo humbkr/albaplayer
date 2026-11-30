@@ -1,4 +1,3 @@
-import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import Modal from 'common/components/layout/Modal'
 import type { CollectionEditFormData } from 'modules/collections/components/CollectionEditForm'
@@ -28,13 +27,7 @@ function CollectionEditModal<TItem extends CollectionItem>({
 
   const collection = config.useGetCurrentCollection()
 
-  const formRef = useRef<HTMLFormElement | null>(null)
-
-  const onValidate = () => {
-    formRef.current?.dispatchEvent(
-      new Event('submit', { cancelable: true, bubbles: true })
-    )
-  }
+  const formId = `${config.type}-collection-edit-form`
 
   const onSubmit = (data: CollectionEditFormData) => {
     if (collection) {
@@ -49,13 +42,13 @@ function CollectionEditModal<TItem extends CollectionItem>({
       id={`${config.type}-collection-edit-modal`}
       isOpen={isOpen}
       onClose={onClose}
-      onValidate={onValidate}
+      formId={formId}
       title={t(`${config.i18nPrefix}.actions.editCollection`)}
       cancelActionLabel={t('common.cancel')}
       mainActionLabel={t('common.edit')}
     >
       <CollectionEditForm
-        formRef={formRef}
+        id={formId}
         collection={collection}
         onSubmit={onSubmit}
       />
