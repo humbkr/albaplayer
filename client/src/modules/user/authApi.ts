@@ -32,17 +32,37 @@ export async function login(
   }
 }
 
-export async function refreshToken() {
-  const response = await fetch(
-    `${constants.BACKEND_BASE_URL}/auth/refresh-token`,
-    {
-      method: 'POST',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+// Status of a refresh that could not reach the server.
+const NETWORK_ERROR_STATUS = 0
+// Delay before retrying a refresh that could not reach the server, in ms.
+const REFRESH_RETRY_DELAY = 1000
+
+const fetchRefreshToken = () =>
+  fetch(`${constants.BACKEND_BASE_URL}/auth/refresh-token`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  })
+
+// The network may not be available yet when the app resumes after being idle, so a refresh that
+// cannot reach the server is retried once.
+async function requestTokenRefresh(): Promise<AuthApiResponse<undefined>> {
+  let response: Response
+  try {
+    response = await fetchRefreshToken()
+  } catch {
+    await new Promise((resolve) => setTimeout(resolve, REFRESH_RETRY_DELAY))
+    try {
+      response = await fetchRefreshToken()
+    } catch {
+      return {
+        status: NETWORK_ERROR_STATUS,
+        error: i18n.t('common.errors.unknown'),
+      }
     }
-  )
+  }
 
   return {
     status: response.status,
@@ -53,6 +73,23 @@ export async function refreshToken() {
         : i18n.t('user.login.errors.invalidCredentials'),
   }
 }
+
+let pendingRefresh: Promise<AuthApiResponse<undefined>> | undefined
+
+// Requests rejected at the same time (e.g. when the app resumes after being idle) share a single
+// refresh, so that the new cookies are only set once.
+export function refreshToken() {
+  pendingRefresh ??= requestTokenRefresh().finally(() => {
+    pendingRefresh = undefined
+  })
+
+  return pendingRefresh
+}
+
+// The server answers 400 to a missing or invalid refresh token: the session is over. Other failures
+// (network, server restarting) are transient and must not log the user out.
+export const isRefreshTokenRejected = (status: number) =>
+  status === 400 || status === 401
 
 export async function logout() {
   const response = await fetch(`${constants.BACKEND_BASE_URL}/auth/logout`, {

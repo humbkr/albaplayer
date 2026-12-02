@@ -1,4 +1,5 @@
 import { makeStore } from 'store/store'
+import { notify } from 'common/utils/notifications'
 import { userConfigApi } from 'modules/user/api'
 import {
   defaultUserConfig,
@@ -15,6 +16,8 @@ import {
   SETTINGS_PLAYER_TIME_DISPLAY,
   SETTINGS_PLAYER_TIME_VISIBILITY,
 } from 'modules/settings/constants'
+
+vi.mock('common/utils/notifications', () => ({ notify: vi.fn() }))
 
 const user: User = { id: 1, name: 'root', roles: ['root'] }
 
@@ -194,6 +197,40 @@ describe('userConfig', () => {
           SETTINGS_BROWSER_ONCLICK.play
         )
       )
+      expect(notify).toHaveBeenCalledWith('settings.saveError', 'error')
+    })
+
+    it('refreshes the session and saves again when it has expired', async () => {
+      const fetchMock = vi
+        .spyOn(globalThis, 'fetch')
+        .mockImplementation(async (url) => {
+          if (String(url).includes('/auth/refresh-token')) {
+            return new Response(null, { status: 200 })
+          }
+
+          // The access token cookie has expired on the first save.
+          return fetchMock.mock.calls.length === 1
+            ? new Response('No authentication token found', { status: 401 })
+            : new Response(
+                JSON.stringify({ data: { updateUser: { id: 1 } } }),
+                {
+                  status: 200,
+                  headers: { 'Content-Type': 'application/json' },
+                }
+              )
+        })
+      const store = await makeStoreWithUser()
+
+      store.dispatch(updateBrowserConfig({ sortAlbums: 'year' }))
+
+      await vi.waitFor(() =>
+        expect(
+          Object.values(store.getState().graphqlApi.mutations)[0]?.status
+        ).toBe('fulfilled')
+      )
+      expect(fetchMock).toHaveBeenCalledTimes(3)
+      expect(selectUserConfig(store.getState()).browser.sortAlbums).toBe('year')
+      expect(notify).not.toHaveBeenCalled()
     })
 
     it('sends the saves one at a time, the last one carrying the latest config', async () => {
@@ -279,6 +316,8 @@ describe('userConfig', () => {
       const { browser } = selectUserConfig(store.getState())
       expect(browser.sortAlbums).toBe('year')
       expect(browser.onClickBehavior).toBe(SETTINGS_BROWSER_ONCLICK.add)
+      // The failed changes were carried by the next save.
+      expect(notify).not.toHaveBeenCalled()
     })
 
     describe('when the user changes while a save is in flight', () => {

@@ -47,5 +47,12 @@ export default defineConfig(({ command }) => ({
     environment: 'jsdom',
     mockReset: true,
     setupFiles: 'src/common/utils/testing/setupTests',
+    alias: {
+      // The package has no "exports" field: Node would load its CommonJS build, which uses another
+      // copy of graphql-request's ClientError than the app, so the API errors would not be caught.
+      // Use its ES module build, as the browser bundle does.
+      '@rtk-query/graphql-request-base-query':
+        '@rtk-query/graphql-request-base-query/dist/index.module.js',
+    },
   },
 }))

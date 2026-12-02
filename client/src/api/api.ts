@@ -3,7 +3,7 @@ import { graphqlRequestBaseQuery } from '@rtk-query/graphql-request-base-query'
 import constants from 'api/constants'
 import type { ClientError } from 'graphql-request'
 import { gql, GraphQLClient } from 'graphql-request'
-import { refreshToken } from 'modules/user/authApi'
+import { isRefreshTokenRejected, refreshToken } from 'modules/user/authApi'
 import { logoutUser } from 'modules/user/services'
 
 export type GraphQLApiResponse = {
@@ -41,7 +41,9 @@ export async function request(
       } else {
         response.status = refreshResult.status
         response.error = refreshResult.error
-        await logoutUser()
+        if (isRefreshTokenRejected(refreshResult.status)) {
+          await logoutUser()
+        }
       }
     } else {
       response.status = error.response.status
@@ -103,7 +105,7 @@ const baseQueryWithReauth: (...args: any[]) => Promise<any> = async (
       // New token has been stored, retry the initial query.
       // @ts-ignore
       result = await baseQuery(...args)
-    } else {
+    } else if (isRefreshTokenRejected(refreshResult.status)) {
       await logoutUser()
     }
   }
