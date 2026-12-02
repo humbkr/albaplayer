@@ -9,6 +9,13 @@ export type AuthApiResponse<T> = {
   error?: string
 }
 
+// Set from a logout until the next login. Logging out resets the API state, which refetches the
+// queries still mounted (e.g. the current user): their 401 must not trigger a new refresh and logout,
+// which would loop.
+let sessionOver = false
+
+export const isSessionOver = () => sessionOver
+
 export async function login(
   username: string,
   password: string
@@ -21,6 +28,10 @@ export async function login(
     },
     body: JSON.stringify({ username, password }),
   })
+
+  if (response.status === 200) {
+    sessionOver = false
+  }
 
   return {
     status: response.status,
@@ -92,6 +103,7 @@ export const isRefreshTokenRejected = (status: number) =>
   status === 400 || status === 401
 
 export async function logout() {
+  sessionOver = true
   const response = await fetch(`${constants.BACKEND_BASE_URL}/auth/logout`, {
     method: 'POST',
     credentials: 'include',

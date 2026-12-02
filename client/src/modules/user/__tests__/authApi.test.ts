@@ -1,4 +1,10 @@
-import { isRefreshTokenRejected, refreshToken } from 'modules/user/authApi'
+import {
+  isRefreshTokenRejected,
+  isSessionOver,
+  login,
+  logout,
+  refreshToken,
+} from 'modules/user/authApi'
 
 const mockFetchStatus = (status: number) =>
   vi
@@ -78,6 +84,33 @@ describe('authApi', () => {
 
     it.each([0, 500, 502])('is false for a %i response', (status) => {
       expect(isRefreshTokenRejected(status)).toBe(false)
+    })
+  })
+
+  describe('isSessionOver', () => {
+    it('is set by a logout and cleared by a successful login', async () => {
+      mockFetchStatus(200)
+
+      await logout()
+      expect(isSessionOver()).toBe(true)
+
+      vi.restoreAllMocks()
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+        new Response(JSON.stringify({ id: 1 }), { status: 200 })
+      )
+      await login('root', 'password')
+      expect(isSessionOver()).toBe(false)
+    })
+
+    it('is not cleared by a failed login', async () => {
+      mockFetchStatus(200)
+      await logout()
+
+      vi.restoreAllMocks()
+      mockFetchStatus(401)
+      await login('root', 'wrong password')
+
+      expect(isSessionOver()).toBe(true)
     })
   })
 })

@@ -3,7 +3,11 @@ import { graphqlRequestBaseQuery } from '@rtk-query/graphql-request-base-query'
 import constants from 'api/constants'
 import type { ClientError } from 'graphql-request'
 import { gql, GraphQLClient } from 'graphql-request'
-import { isRefreshTokenRejected, refreshToken } from 'modules/user/authApi'
+import {
+  isRefreshTokenRejected,
+  isSessionOver,
+  refreshToken,
+} from 'modules/user/authApi'
 import { logoutUser } from 'modules/user/services'
 
 export type GraphQLApiResponse = {
@@ -31,7 +35,7 @@ export async function request(
   try {
     response.data = await graphQLClient.request(query, variables)
   } catch (error: any) {
-    if (error.response.status === 401) {
+    if (error.response.status === 401 && !isSessionOver()) {
       // Try to get a new token.
       const refreshResult = await refreshToken()
       if (!refreshResult.error) {
@@ -98,7 +102,7 @@ const baseQueryWithReauth: (...args: any[]) => Promise<any> = async (
   // @ts-ignore
   let result = await baseQuery(...args)
 
-  if (result.error && result.error.errorCode === '401') {
+  if (result.error && result.error.errorCode === '401' && !isSessionOver()) {
     // Try to get a new token.
     const refreshResult = await refreshToken()
     if (!refreshResult.error) {
