@@ -57,9 +57,7 @@ import {
 import useAddPlaylistToPlaylistsContextualAction from '../hooks/useAddPlaylistToPlaylistsContextualAction'
 
 export type CollectionItem =
-  | PlaylistItem
-  | AlbumCollectionItem
-  | ArtistCollectionItem
+  PlaylistItem | AlbumCollectionItem | ArtistCollectionItem
 
 /**
  * Everything the collection screens need to know about a collection type (playlists, album and

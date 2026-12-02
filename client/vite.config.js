@@ -1,19 +1,18 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
-import tsconfigPaths from 'vite-tsconfig-paths'
 import svgr from 'vite-plugin-svgr'
 
 // https://vitejs.dev/config/
 export default defineConfig(({ command }) => ({
-  plugins: [
-    react({
-      babel: {
-        plugins: [['styled-components', { displayName: command === 'serve' }]],
-      },
-    }),
-    tsconfigPaths(),
-    svgr(),
-  ],
+  plugins: [react(), svgr()],
+  resolve: {
+    tsconfigPaths: true,
+  },
+  oxc: {
+    plugins: {
+      styledComponents: { displayName: command === 'serve' },
+    },
+  },
   build: {
     sourcemap: true,
   },
@@ -35,6 +34,8 @@ export default defineConfig(({ command }) => ({
   test: {
     coverage: {
       provider: 'v8',
+      // Vitest 4+ only reports files loaded by the tests unless include is set.
+      include: ['src/**/*.{ts,tsx}'],
       thresholds: {
         lines: 50,
         statements: 50,

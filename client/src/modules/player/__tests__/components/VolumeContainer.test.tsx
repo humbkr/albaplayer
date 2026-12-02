@@ -2,10 +2,10 @@ import { fireEvent, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import VolumeContainer from 'modules/player/components/VolumeContainer'
 import { renderWithProviders } from 'common/utils/testing/test-utils'
+import ResizeObserver from 'resize-observer-polyfill'
 
 // Required to test components using react-slider.
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-global.ResizeObserver = require('resize-observer-polyfill')
+globalThis.ResizeObserver = ResizeObserver
 
 const mockSetVolume = vi.fn()
 

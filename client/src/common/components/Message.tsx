@@ -3,9 +3,9 @@ import styled from 'styled-components'
 import Icon from 'common/components/Icon'
 
 enum MessageType {
-  'info' = 'info',
-  'warning' = 'warning',
-  'error' = 'error',
+  info = 'info',
+  warning = 'warning',
+  error = 'error',
 }
 
 type Props = {

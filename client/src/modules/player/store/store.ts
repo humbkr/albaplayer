@@ -420,8 +420,8 @@ export const setPreviousTrack = (): AppThunk =>
     const state = getState()
     const position = getNavigationPosition(state)
 
-    let prevTrackId = '0'
-    let newQueuePosition = 0
+    let prevTrackId: string
+    let newQueuePosition: number
 
     // Get trackId of the previous track in playlist.
     if (!state.player.track) {

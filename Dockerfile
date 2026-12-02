@@ -1,5 +1,5 @@
 ## Client build phase
-FROM node:22 AS build_client
+FROM node:24 AS build_client
 
 ADD client /app
 WORKDIR /app
