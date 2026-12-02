@@ -226,7 +226,7 @@ const Container = styled.div`
 
   @media only screen and ${devices.md} {
     position: sticky;
-    z-index: 666;
+    z-index: 10;
     top: 0;
     padding-top: calc(10px * ${collapse});
     margin-bottom: calc(${HEADER_COLLAPSE_RANGE}px * ${collapse});
