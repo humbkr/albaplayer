@@ -4,6 +4,8 @@ FROM node:26 AS build_client
 ADD client /app
 WORKDIR /app
 
+# Node images ship without Yarn since Node 26.
+RUN npm install -g yarn@1.22.22
 RUN yarn install
 RUN yarn build
 
