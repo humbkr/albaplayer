@@ -8,7 +8,7 @@ RUN yarn install
 RUN yarn build
 
 ## Server build phase
-FROM golang:1.25 AS build_server
+FROM golang:1.26 AS build_server
 
 # Install GCC for target architecture (required for sqlite).
 RUN dpkg --add-architecture amd64 \

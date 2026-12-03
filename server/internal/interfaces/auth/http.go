@@ -5,11 +5,11 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"slices"
 	"time"
 
 	"github.com/humbkr/albaplayer/internal/business"
 	"github.com/spf13/viper"
-	"golang.org/x/exp/slices"
 )
 
 type AuthHandlers struct {
