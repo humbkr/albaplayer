@@ -37,8 +37,11 @@ type LibraryInteractor struct {
 	LibraryRepository          LibraryRepository
 	MediaFileRepository        MediaFileRepository
 	InternalVariableRepository InternalVariableRepository
-	mutex                      sync.Mutex
-	LibraryIsUpdating          bool
+
+	// Serializes library updates and erasures.
+	mutex sync.Mutex
+	// True while the library is being updated or erased (read by the scan progress resolver).
+	updating atomic.Bool
 
 	// Scan progress (accessed atomically from multiple goroutines).
 	// The counters track the progress of the current step.
@@ -49,6 +52,19 @@ type LibraryInteractor struct {
 	// Errors encountered during the last scan (read from the scan progress resolver).
 	scanErrorsMutex sync.Mutex
 	scanErrors      []string
+}
+
+// IsUpdating tells if the library is being updated or erased.
+func (interactor *LibraryInteractor) IsUpdating() bool {
+	return interactor.updating.Load()
+}
+
+// TryStartUpdate flags the library as updating, unless it already is.
+// Returns false if an update or erasure is already in progress.
+// Lets callers reject concurrent requests and run UpdateLibrary or EraseLibrary
+// in a goroutine while IsUpdating already reports true.
+func (interactor *LibraryInteractor) TryStartUpdate() bool {
+	return interactor.updating.CompareAndSwap(false, true)
 }
 
 // ScanProgress returns the current scan step and the progress of this step.
@@ -398,9 +414,9 @@ func (interactor *LibraryInteractor) CollectionExists(collectionId int) bool {
 // removed because their files could not be reached.
 func (interactor *LibraryInteractor) UpdateLibrary(force bool) {
 	interactor.mutex.Lock()
-	interactor.LibraryIsUpdating = true
+	interactor.updating.Store(true)
 	defer func() {
-		interactor.LibraryIsUpdating = false
+		interactor.updating.Store(false)
 		interactor.mutex.Unlock()
 	}()
 
@@ -456,13 +472,14 @@ func (interactor *LibraryInteractor) UpdateLibrary(force bool) {
 // EraseLibrary removes all data from library.
 func (interactor *LibraryInteractor) EraseLibrary() {
 	interactor.mutex.Lock()
-	interactor.LibraryIsUpdating = true
+	interactor.updating.Store(true)
+	defer func() {
+		interactor.updating.Store(false)
+		interactor.mutex.Unlock()
+	}()
 
 	interactor.LibraryRepository.Erase()
 	_ = interactor.MediaFileRepository.DeleteCovers()
-
-	interactor.LibraryIsUpdating = false
-	interactor.mutex.Unlock()
 }
 
 // CleanUpLibrary removes all dead files from library.

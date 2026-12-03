@@ -2,6 +2,8 @@ package business
 
 import (
 	"errors"
+	"sync"
+	"sync/atomic"
 
 	"github.com/humbkr/albaplayer/internal/domain"
 	"github.com/stretchr/testify/assert"
@@ -666,7 +668,7 @@ func (suite *MediaFilesInteractorTestSuite) SetupSuite() {
 func (suite *MediaFilesInteractorTestSuite) TestUpdateLibrary() {
 	suite.Library.UpdateLibrary(false)
 	assert.Empty(suite.T(), suite.Library.ScanErrors())
-	assert.False(suite.T(), suite.Library.LibraryIsUpdating)
+	assert.False(suite.T(), suite.Library.IsUpdating())
 
 	// The scan ends on the clean up step, with every library track checked.
 	step, filesProcessed, filesTotal := suite.Library.ScanProgress()
@@ -721,7 +723,7 @@ func (suite *MediaFilesInteractorTestSuite) TestUpdateLibraryReportsScanErrors()
 	mediaRepository.scanErr = errors.New("database is locked")
 	library.UpdateLibrary(false)
 	assert.Equal(suite.T(), []string{"open /music/private: permission denied", "Scan failed: database is locked"}, library.ScanErrors())
-	assert.False(suite.T(), library.LibraryIsUpdating)
+	assert.False(suite.T(), library.IsUpdating())
 
 	// The scan is aborted when the library folder is empty but the library has tracks.
 	mediaRepository.audioFilesCount = 0
@@ -731,7 +733,7 @@ func (suite *MediaFilesInteractorTestSuite) TestUpdateLibraryReportsScanErrors()
 	assert.Len(suite.T(), scanErrors, 1)
 	assert.Contains(suite.T(), scanErrors[0], "Scan aborted: no audio files found")
 	assert.Contains(suite.T(), scanErrors[0], "the library contains 42 tracks")
-	assert.False(suite.T(), library.LibraryIsUpdating)
+	assert.False(suite.T(), library.IsUpdating())
 
 	// Errors are reset by the next scan.
 	mediaRepository.audioFilesCount = 42
@@ -743,6 +745,72 @@ func (suite *MediaFilesInteractorTestSuite) TestUpdateLibraryReportsScanErrors()
 
 func (suite *MediaFilesInteractorTestSuite) TestEraseLibrary() {
 	suite.Library.EraseLibrary()
+	assert.False(suite.T(), suite.Library.IsUpdating())
+}
+
+func (suite *MediaFilesInteractorTestSuite) TestTryStartUpdate() {
+	library := createMockLibraryInteractor()
+
+	assert.True(suite.T(), library.TryStartUpdate())
+	assert.True(suite.T(), library.IsUpdating())
+	// Rejected while an update is in progress.
+	assert.False(suite.T(), library.TryStartUpdate())
+
+	// The update clears the flag when it ends.
+	library.UpdateLibrary(false)
+	assert.False(suite.T(), library.IsUpdating())
+	assert.True(suite.T(), library.TryStartUpdate())
+
+	library.EraseLibrary()
+	assert.False(suite.T(), library.IsUpdating())
+}
+
+// Run with -race: concurrent update requests while the scan progress is polled.
+func (suite *MediaFilesInteractorTestSuite) TestConcurrentUpdateRequests() {
+	library := createMockLibraryInteractor()
+
+	var started, running atomic.Int32
+	var overlap atomic.Bool
+	var requests sync.WaitGroup
+	for range 20 {
+		requests.Go(func() {
+			if library.TryStartUpdate() {
+				started.Add(1)
+				// Same as the updateLibrary mutation, which runs the update in a goroutine.
+				if running.Add(1) > 1 {
+					overlap.Store(true)
+				}
+				library.ResetScanProgress()
+				running.Add(-1)
+				library.UpdateLibrary(false)
+			}
+		})
+	}
+
+	done := make(chan struct{})
+	var poller sync.WaitGroup
+	poller.Go(func() {
+		for {
+			select {
+			case <-done:
+				return
+			default:
+				_ = library.IsUpdating()
+				_, _, _ = library.ScanProgress()
+				_ = library.ScanErrors()
+			}
+		}
+	})
+
+	requests.Wait()
+	close(done)
+	poller.Wait()
+
+	// Requests arriving after an update ended may start another one,
+	// but never while an update is in progress.
+	assert.GreaterOrEqual(suite.T(), started.Load(), int32(1))
+	assert.False(suite.T(), overlap.Load())
+	assert.False(suite.T(), library.IsUpdating())
 }
 
 func (suite *MediaFilesInteractorTestSuite) TestCleanUpLibrary() {
