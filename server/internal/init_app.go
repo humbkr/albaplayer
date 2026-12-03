@@ -11,7 +11,7 @@ import (
 	"gopkg.in/natefinch/lumberjack.v2"
 )
 
-func InitApp() (business.LibraryInteractor, business.UsersInteractor, business.InternalVariableInteractor) {
+func InitApp() (*business.LibraryInteractor, business.UsersInteractor, business.InternalVariableInteractor) {
 	// Set default configuration.
 	// Database.
 	viper.SetDefault("DB.Driver", "sqlite3")
@@ -71,7 +71,7 @@ func InitApp() (business.LibraryInteractor, business.UsersInteractor, business.I
 	appContext.DB = datasource
 
 	// Instantiate all we need to work on the media library.
-	libraryInteractor := business.LibraryInteractor{}
+	libraryInteractor := &business.LibraryInteractor{}
 	libraryInteractor.ArtistRepository = interfaces.ArtistDbRepository{AppContext: &appContext}
 	libraryInteractor.AlbumRepository = interfaces.AlbumDbRepository{AppContext: &appContext}
 	libraryInteractor.TrackRepository = interfaces.TrackDbRepository{AppContext: &appContext}

@@ -43,7 +43,7 @@ var serveCmd = &cobra.Command{
 		}
 
 		initialData := graph.GraphQLServerInitialData{
-			LibraryInteractor:          &libraryInteractor,
+			LibraryInteractor:          libraryInteractor,
 			SettingsInteractor:         &settingsInteractor,
 			UsersInteractor:            &usersInteractor,
 			InternalVariableInteractor: &internalVariablesInteractor,
@@ -71,14 +71,14 @@ var serveCmd = &cobra.Command{
 		}
 
 		// Serve media files streaming endpoint.
-		mediaFilesHandler := interfaces.NewMediaStreamHandler(&libraryInteractor)
+		mediaFilesHandler := interfaces.NewMediaStreamHandler(libraryInteractor)
 		mux.Handle("/stream/", http.StripPrefix("/stream/", streamMiddleware(mediaFilesHandler)))
 
 		// Serve media files streaming endpoint.
-		coverFilesHandler := interfaces.NewCoverStreamHandler(&libraryInteractor)
+		coverFilesHandler := interfaces.NewCoverStreamHandler(libraryInteractor)
 		mux.Handle("/covers/", http.StripPrefix("/covers/", middleware(coverFilesHandler)))
 
-		authHandlers := &auth.AuthHandlers{UserInteractor: &usersInteractor, LibraryInteractor: &libraryInteractor}
+		authHandlers := &auth.AuthHandlers{UserInteractor: &usersInteractor, LibraryInteractor: libraryInteractor}
 		// Root user creation must always be available (used at first launch even
 		// when auth is disabled, so the account exists for later use).
 		mux.HandleFunc("/auth/create-root", authHandlers.CreateRootUser)

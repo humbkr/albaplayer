@@ -76,11 +76,10 @@ func (r *artistResolver) Albums(ctx context.Context, obj *model.Artist) ([]*mode
 
 // UpdateLibrary is the resolver for the updateLibrary field.
 func (r *mutationResolver) UpdateLibrary(ctx context.Context, force *bool) (*model.LibraryUpdateState, error) {
-	if r.Library.LibraryIsUpdating {
+	if !r.Library.TryStartUpdate() {
 		return nil, fmt.Errorf("library currently updating")
 	}
 
-	r.Library.LibraryIsUpdating = true
 	r.Library.ResetScanProgress()
 
 	forceRescan := force != nil && *force
@@ -99,7 +98,7 @@ func (r *mutationResolver) EraseLibrary(ctx context.Context) (*model.LibraryUpda
 		return nil, errors.New("unauthorized operation")
 	}
 
-	if r.Library.LibraryIsUpdating {
+	if !r.Library.TryStartUpdate() {
 		return nil, fmt.Errorf("library currently updating")
 	}
 
@@ -480,7 +479,7 @@ func (r *queryResolver) Settings(ctx context.Context) (*model.Settings, error) {
 // ScanProgress is the resolver for the scanProgress field.
 func (r *queryResolver) ScanProgress(ctx context.Context) (*model.ScanProgress, error) {
 	step, filesProcessed, filesTotal := r.Library.ScanProgress()
-	isUpdating := r.Library.LibraryIsUpdating
+	isUpdating := r.Library.IsUpdating()
 
 	fp := int(filesProcessed)
 	ft := int(filesTotal)
