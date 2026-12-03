@@ -265,6 +265,7 @@ const en: Translation = {
       version: 'Version: {{version}}',
     },
     refreshAppData: 'Synchronise',
+    saveError: 'Your settings could not be saved, please try again.',
     updateAvailable: 'A new version is available. Click to update.',
     libraryUpdateAvailable: 'The library has been updated. Click to refresh.',
   },

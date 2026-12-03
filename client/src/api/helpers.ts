@@ -1,5 +1,9 @@
 import constants from 'api/constants'
-import { refreshToken } from 'modules/user/authApi'
+import {
+  isRefreshTokenRejected,
+  isSessionOver,
+  refreshToken,
+} from 'modules/user/authApi'
 import { logoutUser } from 'modules/user/services'
 
 export const processApiError = (response: any): string => {
@@ -26,13 +30,13 @@ export async function getAuthAssetURL(url: string): Promise<string> {
 
   const response = await fetch(uri, { credentials: 'include' })
 
-  if (!response.ok && response.status === 401) {
+  if (!response.ok && response.status === 401 && !isSessionOver()) {
     // Try to get a new token.
     const refreshResult = await refreshToken()
     if (!refreshResult.error) {
       // Let the browser retry the request.
       return uri
-    } else {
+    } else if (isRefreshTokenRejected(refreshResult.status)) {
       await logoutUser()
     }
   }

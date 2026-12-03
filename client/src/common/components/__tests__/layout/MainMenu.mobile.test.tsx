@@ -1,5 +1,5 @@
 import { screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter } from 'react-router'
 import MainMenu from 'common/components/layout/MainMenu.mobile'
 import { renderWithProviders } from 'common/utils/testing/test-utils'
 

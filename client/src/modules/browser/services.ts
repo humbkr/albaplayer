@@ -20,7 +20,7 @@ function useGetTrackIds() {
   const currentTracks = useAppSelector((state) => state.libraryBrowser.tracks)
 
   return (trackId: string) => {
-    let trackIds = []
+    let trackIds: string[]
     if (trackId === '0') {
       const tracksArray = Object.values(currentTracks) as Track[]
       trackIds = tracksArray.map((track: Track) => track.id)
@@ -63,7 +63,7 @@ function useGetAlbumIds() {
   const currentAlbums = useAppSelector((state) => state.libraryBrowser.albums)
 
   return (albumId: string) => {
-    let albumsIds = []
+    let albumsIds: string[]
     if (albumId === '0') {
       const tracksArray = Object.values(currentAlbums) as Album[]
       albumsIds = tracksArray.map((album: Album) => album.id)
@@ -130,7 +130,7 @@ function useGetArtistIds() {
   const currentArtists = useAppSelector((state) => state.libraryBrowser.artists)
 
   return (albumId: string) => {
-    let artistsIds = []
+    let artistsIds: string[]
     if (albumId === '0') {
       const tracksArray = Object.values(currentArtists) as Album[]
       artistsIds = tracksArray.map((album: Album) => album.id)

@@ -16,10 +16,10 @@ import {
   playerSetProgress,
 } from 'modules/player/store/store'
 import { renderWithProviders } from 'common/utils/testing/test-utils'
+import ResizeObserver from 'resize-observer-polyfill'
 
 // Required to test components using react-slider.
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-global.ResizeObserver = require('resize-observer-polyfill')
+globalThis.ResizeObserver = ResizeObserver
 
 // Mock audio element
 window.HTMLMediaElement.prototype.load = vi.fn()
@@ -27,8 +27,8 @@ window.HTMLMediaElement.prototype.play = vi.fn().mockResolvedValue(undefined)
 window.HTMLMediaElement.prototype.pause = vi.fn()
 
 // Mock mediaSession stuff.
-global.MediaMetadata = vi.fn().mockImplementation(() => ({}))
-Object.defineProperty(global.navigator, 'mediaSession', {
+globalThis.MediaMetadata = vi.fn().mockImplementation(() => ({}))
+Object.defineProperty(globalThis.navigator, 'mediaSession', {
   value: {
     metadata: {},
     setActionHandler: vi.fn(),

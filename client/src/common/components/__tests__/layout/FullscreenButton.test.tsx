@@ -4,7 +4,7 @@ import FullscreenButton from 'common/components/layout/FullscreenButton'
 import { renderWithProviders } from 'common/utils/testing/test-utils'
 import ResizeObserver from 'resize-observer-polyfill'
 
-global.ResizeObserver = ResizeObserver
+globalThis.ResizeObserver = ResizeObserver
 
 function setDocumentProperty(name: string, value: unknown) {
   Object.defineProperty(document, name, { configurable: true, value })

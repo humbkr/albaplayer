@@ -1,6 +1,6 @@
 import { combineSlices } from '@reduxjs/toolkit'
 import { persistReducer } from 'redux-persist'
-import storage from 'redux-persist/lib/storage'
+import storage from 'redux-persist/es/storage'
 import indexedDBStorage from 'store/indexedDBStorage'
 import { playerSlice, queueSlice } from 'modules/player/store/store'
 import { graphqlAPISlice, restAPISlice } from 'api/api'

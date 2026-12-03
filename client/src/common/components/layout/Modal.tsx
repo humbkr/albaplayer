@@ -1,11 +1,17 @@
 import styled, { useTheme } from 'styled-components'
-import ReactModal from 'react-modal'
+import ReactModalModule from 'react-modal'
 import { useTranslation } from 'react-i18next'
 import ActionButton from 'common/components/buttons/ActionButton'
 import ActionButtonIcon from 'common/components/buttons/ActionButtonIcon'
 
+// The react-modal package only ships CommonJS. As this package is "type": "module", Vite returns its whole
+// module.exports object as the default import, while Vitest unwraps its default export.
+const ReactModal =
+  (ReactModalModule as unknown as { default?: typeof ReactModalModule })
+    .default ?? ReactModalModule
+
 // http://reactcommunity.org/react-modal/accessibility/
-if (process.env.NODE_ENV !== 'test') {
+if (import.meta.env.MODE !== 'test') {
   ReactModal.setAppElement('#root')
 }
 

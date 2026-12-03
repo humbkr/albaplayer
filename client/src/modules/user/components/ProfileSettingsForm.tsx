@@ -13,12 +13,6 @@ import SettingsTabContent from 'modules/settings/components/SettingsTabContent'
 import { notify } from 'common/utils/notifications'
 import { USER_MIN_PASSWORD_LENGTH } from 'modules/user/constants'
 
-type FormData = {
-  username: string
-  currentPassword: string
-  newPassword: string
-}
-
 const schema = z
   .object({
     username: z.string().trim().min(1, i18n.t('common.forms.requiredField')),
@@ -41,6 +35,8 @@ const schema = z
     message: i18n.t('user.profile.errors.noWhitespace'),
     path: ['username'],
   })
+
+type FormData = z.infer<typeof schema>
 
 function ProfileSettingsForm() {
   const { t } = useTranslation()

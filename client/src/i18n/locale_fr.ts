@@ -272,6 +272,8 @@ const fr: Translation = {
       version: 'Version: {{version}}',
     },
     refreshAppData: 'Synchroniser',
+    saveError:
+      "Vos paramètres n'ont pas pu être enregistrés, veuillez réessayer.",
     updateAvailable:
       'Une nouvelle version est disponible. Cliquez pour mettre à jour.',
     libraryUpdateAvailable:

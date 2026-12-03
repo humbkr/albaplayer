@@ -185,7 +185,7 @@ export const selectArtist =
   (dispatch, getState) => {
     const { libraryBrowser, library } = getState()
 
-    let filteredAlbums: Album[] = []
+    let filteredAlbums: Album[]
     let filteredTracks: Track[] = []
 
     const userHasSearched = libraryBrowser.search.term !== ''

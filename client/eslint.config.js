@@ -1,15 +1,25 @@
 import eslintPlugin from '@eslint/js'
-import importPlugin from 'eslint-plugin-import'
+import { fixupPluginRules } from '@eslint/compat'
+import { createNodeResolver, importX } from 'eslint-plugin-import-x'
 import tsEslintPlugin from 'typescript-eslint'
 import reactPlugin from 'eslint-plugin-react'
 import reactHooks from 'eslint-plugin-react-hooks'
 import prettierPluginConfigRecommended from 'eslint-plugin-prettier/recommended'
 
+// eslint-plugin-react does not support ESLint 10 yet: restore the removed rule context methods.
+const react = fixupPluginRules(reactPlugin)
+
 export default tsEslintPlugin.config([
   eslintPlugin.configs.recommended,
   tsEslintPlugin.configs.recommended,
-  reactPlugin.configs.flat.recommended,
-  reactPlugin.configs.flat['jsx-runtime'],
+  {
+    ...reactPlugin.configs.flat.recommended,
+    plugins: { react },
+  },
+  {
+    ...reactPlugin.configs.flat['jsx-runtime'],
+    plugins: { react },
+  },
   prettierPluginConfigRecommended,
   {
     plugins: {
@@ -23,10 +33,14 @@ export default tsEslintPlugin.config([
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
-      importPlugin.flatConfigs.recommended,
-      importPlugin.flatConfigs.typescript
+      importX.flatConfigs.recommended,
+      importX.flatConfigs.typescript
     ],
     settings: {
+      // Same resolution as eslint-plugin-import's typescript preset (node resolution with TS extensions).
+      'import-x/resolver-next': [
+        createNodeResolver({ extensions: ['.ts', '.tsx', '.cts', '.mts', '.js', '.jsx', '.cjs', '.mjs'] }),
+      ],
       react: {
         version: 'detect',
       }
@@ -73,13 +87,13 @@ export default tsEslintPlugin.config([
         'functions': 'ignore',
       }],
       'curly': ['warn', 'all'],
-      'import/order': ['warn'],
-      'import/no-anonymous-default-export': 'off',
-      'import/no-duplicates': 'error',
-      'import/no-extraneous-dependencies': ['error', { 'devDependencies': true }],
-      'import/no-named-as-default': 'off',
+      'import-x/order': ['warn'],
+      'import-x/no-anonymous-default-export': 'off',
+      'import-x/no-duplicates': 'error',
+      'import-x/no-extraneous-dependencies': ['error', { 'devDependencies': true }],
+      'import-x/no-named-as-default': 'off',
       // Does not work with typescript baseUrl config.
-      'import/no-unresolved': 'off',
+      'import-x/no-unresolved': 'off',
       'linebreak-style': [2, 'unix'],
       'max-len': ['warn', { code: 120 }],
       'no-case-declarations': 'off',

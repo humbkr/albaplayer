@@ -7,6 +7,8 @@ import {
 } from 'modules/settings/constants'
 import { selectCurrentUser, userConfigApi } from 'modules/user/api'
 import { COLLECTION_SORT } from 'modules/collections/utils/constants'
+import { notify } from 'common/utils/notifications'
+import i18n from 'i18n/i18n'
 
 /*
  * User settings stored in the backend, as JSON in the user `data` field, so
@@ -196,6 +198,7 @@ const saveUserConfig =
           // ones, so only roll back when nothing else is queued.
           if (isQueueCurrent(queue, getState()) && !queue.hasPendingChanges) {
             dispatch(setCachedUserData(queue.confirmedData))
+            notify(i18n.t('settings.saveError'), 'error')
           }
         }
       } while (queue.hasPendingChanges && isQueueCurrent(queue, getState()))

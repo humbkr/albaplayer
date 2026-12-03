@@ -3,10 +3,10 @@ import userEvent from '@testing-library/user-event'
 import theme from 'themes/lightGreen'
 import ProgressBar from 'modules/player/components/ProgressBar'
 import { renderWithProviders } from 'common/utils/testing/test-utils'
+import ResizeObserver from 'resize-observer-polyfill'
 
 // Required to test components using react-slider.
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-global.ResizeObserver = require('resize-observer-polyfill')
+globalThis.ResizeObserver = ResizeObserver
 
 const mockSeek = vi.fn()
 

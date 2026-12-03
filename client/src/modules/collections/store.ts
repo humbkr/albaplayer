@@ -14,9 +14,7 @@ export enum COLLECTION_SECTION {
 }
 
 export type CollectionType =
-  | COLLECTION_TYPE.tracks
-  | COLLECTION_TYPE.albums
-  | COLLECTION_TYPE.artists
+  COLLECTION_TYPE.tracks | COLLECTION_TYPE.albums | COLLECTION_TYPE.artists
 
 export type CollectionSelection = {
   currentCollection: string
