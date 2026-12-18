@@ -19,6 +19,7 @@ import useBreakpoints from 'common/utils/useLayoutBreakpoints'
 import { formatDuration } from 'common/utils/utils'
 import useLongPress from 'common/hooks/useLongPress'
 import useQueueItemContextualActions from 'modules/now_playing/hooks/useQueueItemContextualActions'
+import { markUserIntent } from 'modules/player/userIntent'
 
 type Props = {
   item: QueueItemDisplay
@@ -48,9 +49,11 @@ function NowPlayingQueueItem({ item, currentIndex, dragHandleProps }: Props) {
 
     if (isCurrent && isPlaying) {
       // Pause playback.
+      markUserIntent('queue', 'pause')
       dispatch(playerTogglePlayPause(false))
     } else if (isCurrent) {
       // Resume playback.
+      markUserIntent('queue', 'play')
       dispatch(playerTogglePlayPause(true))
     } else {
       dispatch(playItemFromQueue(item.position - 1))

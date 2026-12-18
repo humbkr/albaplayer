@@ -18,6 +18,10 @@ import { useInterval } from 'common/utils/useInterval'
 import useDelayedFlag from 'common/hooks/useDelayedFlag'
 import { useTranslation } from 'react-i18next'
 import { refreshToken } from 'modules/user/authApi'
+import { log } from 'modules/logs/logger'
+import { describeError } from 'modules/logs/sanitize'
+import { markUserIntent } from 'modules/player/userIntent'
+import usePlayerEventLog from 'modules/player/hooks/usePlayerEventLog'
 
 function getListeningVolume(volumeBarValue: number) {
   return volumeBarValue ** 2
@@ -60,7 +64,8 @@ export default function usePlayer() {
     dispatch(playerTogglePlayPause(true))
     try {
       await playerRef.current?.play()
-    } catch {
+    } catch (error) {
+      log.warn('player', 'play() was rejected', describeError(error))
       dispatch(playerTogglePlayPause(false))
     }
   }, [dispatch])
@@ -76,6 +81,7 @@ export default function usePlayer() {
   }, [dispatch])
 
   const handleTogglePlayPause = useCallback(async () => {
+    markUserIntent('ui', playing ? 'pause' : 'play')
     if (playing) {
       await onPause()
     } else {
@@ -159,6 +165,8 @@ export default function usePlayer() {
 
   const playerRef = useRef(audioElement)
 
+  usePlayerEventLog(audioElement)
+
   // Stall recovery state.
   const stallTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const recoveryAttemptsRef = useRef(0)
@@ -183,6 +191,10 @@ export default function usePlayer() {
     }
 
     if (recoveryAttemptsRef.current >= MAX_RECOVERY_ATTEMPTS) {
+      log.warn(
+        'player',
+        `Stall recovery gave up after ${MAX_RECOVERY_ATTEMPTS} attempts: pausing`
+      )
       dispatch(playerTogglePlayPause(false))
       recoveryAttemptsRef.current = 0
 
@@ -197,6 +209,10 @@ export default function usePlayer() {
         audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA
       ) {
         recoveryAttemptsRef.current += 1
+        log.info(
+          'player',
+          `Stall recovery attempt ${recoveryAttemptsRef.current}: refreshing the token, then re-buffering`
+        )
 
         // The stall may be caused by an expired auth token, so refresh it
         // before re-buffering.
@@ -205,16 +221,23 @@ export default function usePlayer() {
         // Cancelled during the refresh, or paused by the user meanwhile:
         // leave the shared audio element alone.
         if (stallTimeoutRef.current !== timeoutId || audio.paused) {
+          log.info('player', 'Stall recovery cancelled during the refresh')
+
           return
         }
 
         // Force re-buffering from the current position.
         // eslint-disable-next-line no-self-assign
         audio.currentTime = audio.currentTime
-        audio.play().catch(() => {
+        audio.play().catch((error) => {
           // A track change interrupts this play() with an AbortError: it
           // must not pause the new track.
           if (stallTimeoutRef.current === timeoutId) {
+            log.warn(
+              'player',
+              'Stall recovery play() was rejected: pausing',
+              describeError(error)
+            )
             dispatch(playerTogglePlayPause(false))
           }
         })
@@ -237,9 +260,8 @@ export default function usePlayer() {
     const nextStep = getNextQueueStep(state)
     if (nextStep !== null) {
       const audio = playerRef.current
-      const streamUrl = getStreamUrl(
-        state.queue.items[nextStep.position].track.id
-      )
+      const nextTrackId = state.queue.items[nextStep.position].track.id
+      const streamUrl = getStreamUrl(nextTrackId)
 
       recoveryAttemptsRef.current = 0
       authRetryRef.current = false
@@ -251,9 +273,18 @@ export default function usePlayer() {
       dispatch(playerSetDuration(0))
 
       startedStreamUrlRef.current = streamUrl
+      log.info('player', 'Starting the next track from the ended event', {
+        trackId: nextTrackId,
+      })
       audio.src = streamUrl
       // If it is blocked anyway, the track effect plays it once loaded.
-      audio.play().catch(() => {})
+      audio.play().catch((error) => {
+        log.info(
+          'player',
+          'Next track play() was rejected: retried once its info is loaded',
+          describeError(error)
+        )
+      })
     }
 
     dispatch(setNextTrack(true, nextStep))
@@ -272,7 +303,8 @@ export default function usePlayer() {
       0 < playerRef.current?.currentTime
 
     if (playing && !isPlaying && playerRef.current?.src) {
-      playerRef.current.play()?.catch(() => {
+      playerRef.current.play()?.catch((error) => {
+        log.warn('player', 'play() was rejected', describeError(error))
         dispatch(playerTogglePlayPause(false))
       })
     } else if (!playing && isPlaying) {
@@ -321,9 +353,16 @@ export default function usePlayer() {
 
         if (!authRetryRef.current) {
           authRetryRef.current = true
+          log.info(
+            'player',
+            'Recovering the stream: refreshing the token, then reloading',
+            { resumeAt }
+          )
           const refreshResult = await refreshToken()
 
           if (authRetryAbort.signal.aborted) {
+            log.info('player', 'Stream recovery cancelled: the track changed')
+
             return
           }
 
@@ -342,16 +381,34 @@ export default function usePlayer() {
             // Reloads the current source rather than track.src: it can be the
             // next track, started by handleTrackEnded before reaching the store.
             audio.load()
-            audio.play().catch(() => {
+            audio.play().catch((error) => {
               // A track change interrupts this play() with an AbortError: it
               // must not pause the new track.
               if (!authRetryAbort.signal.aborted) {
+                log.warn(
+                  'player',
+                  'Stream recovery play() was rejected: pausing',
+                  describeError(error)
+                )
                 dispatch(playerTogglePlayPause(false))
               }
             })
 
             return
           }
+
+          log.warn(
+            'player',
+            'Stream recovery failed: token refresh failed, pausing',
+            {
+              status: refreshResult.status,
+            }
+          )
+        } else {
+          log.warn(
+            'player',
+            'Stream failed again before playback resumed: pausing'
+          )
         }
 
         dispatch(playerTogglePlayPause(false))
@@ -374,12 +431,24 @@ export default function usePlayer() {
             EARLY_END_TOLERANCE_S
 
         if (endedEarly && !sameSpotAsLastEarlyEnd) {
+          log.warn(
+            'player',
+            'Playback ended before the end of the track: treated as a failed stream request',
+            { endedAt, duration: metadataDurationRef.current }
+          )
           earlyEndPositionRef.current = endedAt
           recoverStream(endedAt)
 
           return
         }
 
+        if (endedEarly) {
+          log.info(
+            'player',
+            'Ended early again at the same position: accepting the end of the track',
+            { endedAt, duration: metadataDurationRef.current }
+          )
+        }
         handleTrackEndedRef.current()
       }
 
@@ -451,23 +520,32 @@ export default function usePlayer() {
       // OS media controls must respect the playback lock while the next track
       // is being fetched. onPlay itself stays unguarded: it also auto-plays
       // the new track, which happens before loading is cleared.
+      // Also headset buttons and media keys: recorded as user actions, so a
+      // pause sent by headphones is not reported as an unexpected stop.
       navigator.mediaSession.setActionHandler('play', () => {
+        markUserIntent('media-session', 'play')
         if (!state().loading) {
           state().onPlay()
         }
       })
       navigator.mediaSession.setActionHandler('pause', () => {
+        markUserIntent('media-session', 'pause')
         if (!state().loading) {
           state().onPause()
         }
       })
-      navigator.mediaSession.setActionHandler('stop', () => state().onStop())
-      navigator.mediaSession.setActionHandler('previoustrack', () =>
+      navigator.mediaSession.setActionHandler('stop', () => {
+        markUserIntent('media-session', 'stop')
+        state().onStop()
+      })
+      navigator.mediaSession.setActionHandler('previoustrack', () => {
+        markUserIntent('media-session', 'previous track')
         state().handleSetPreviousTrack()
-      )
-      navigator.mediaSession.setActionHandler('nexttrack', () =>
+      })
+      navigator.mediaSession.setActionHandler('nexttrack', () => {
+        markUserIntent('media-session', 'next track')
         state().handleSetNextTrack()
-      )
+      })
       navigator.mediaSession.setActionHandler('seekbackward', null)
       navigator.mediaSession.setActionHandler('seekforward', null)
     }
