@@ -5,6 +5,7 @@ import {
   refreshToken,
 } from 'modules/user/authApi'
 import { logoutUser } from 'modules/user/services'
+import { log } from 'modules/logs/logger'
 
 export const processApiError = (response: any): string => {
   let result = 'Unknown error'
@@ -29,6 +30,13 @@ export async function getAuthAssetURL(url: string): Promise<string> {
   const uri = `${constants.BACKEND_BASE_URL}${url}`
 
   const response = await fetch(uri, { credentials: 'include' })
+
+  if (!response.ok) {
+    log.warn('network', 'Asset request failed', {
+      url,
+      status: response.status,
+    })
+  }
 
   if (!response.ok && response.status === 401 && !isSessionOver()) {
     // Try to get a new token.

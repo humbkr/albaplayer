@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useAppDispatch, useAppSelector } from 'store/hooks'
 import { playerTogglePlayPause } from 'modules/player/store/store'
+import { markUserIntent } from 'modules/player/userIntent'
 
 export default function usePlaybackKeys() {
   const dispatch = useAppDispatch()
@@ -13,6 +14,7 @@ export default function usePlaybackKeys() {
       e.preventDefault()
       // Playback is locked while the next track is being fetched.
       if (e.code === 'Space' && !loading) {
+        markUserIntent('keyboard', 'toggle play / pause')
         dispatch(playerTogglePlayPause())
       }
     }

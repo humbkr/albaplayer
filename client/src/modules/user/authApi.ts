@@ -2,6 +2,8 @@
 
 import constants from 'api/constants'
 import i18n from 'i18n/i18n'
+import { log } from 'modules/logs/logger'
+import { describeError } from 'modules/logs/sanitize'
 
 export type AuthApiResponse<T> = {
   status: number
@@ -67,12 +69,22 @@ async function requestTokenRefresh(): Promise<AuthApiResponse<undefined>> {
     await new Promise((resolve) => setTimeout(resolve, REFRESH_RETRY_DELAY))
     try {
       response = await fetchRefreshToken()
-    } catch {
+    } catch (error) {
+      log.warn('auth', 'Token refresh could not reach the server', {
+        error: describeError(error),
+      })
+
       return {
         status: NETWORK_ERROR_STATUS,
         error: i18n.t('common.errors.unknown'),
       }
     }
+  }
+
+  if (response.status === 200) {
+    log.info('auth', 'Token refreshed')
+  } else {
+    log.warn('auth', 'Token refresh rejected', { status: response.status })
   }
 
   return {
@@ -104,6 +116,7 @@ export const isRefreshTokenRejected = (status: number) =>
 
 export async function logout() {
   sessionOver = true
+  log.info('auth', 'Logging out')
   const response = await fetch(`${constants.BACKEND_BASE_URL}/auth/logout`, {
     method: 'POST',
     credentials: 'include',

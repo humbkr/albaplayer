@@ -7,6 +7,7 @@ import { userHasRole } from 'modules/user/utils'
 import { useTabs } from 'common/utils/useTabs'
 import LibrarySettings from 'modules/library/components/LibrarySettings'
 import UsersSettings from 'modules/user/scenes/UsersSettings'
+import LogsSettings from 'modules/logs/components/LogsSettings'
 import SettingsPageContainer from 'modules/settings/components/SettingsPageContainer'
 import { useGetUserQuery } from 'modules/user/api'
 import { useGetAppConfigQuery } from 'modules/settings/api'
@@ -29,6 +30,7 @@ function Administration() {
     [
       { id: 'library', label: t('settings.library.title') },
       { id: 'users', label: t('user.usersManagement.title') },
+      { id: 'logs', label: t('settings.logs.title') },
       { id: 'about', label: t('settings.about.title') },
     ],
     'library',
@@ -45,6 +47,7 @@ function Administration() {
       <TabsComponent />
       {currentTab === 'library' && <LibrarySettings />}
       {currentTab === 'users' && <UsersSettings />}
+      {currentTab === 'logs' && <LogsSettings />}
       {currentTab === 'about' && (
         <VersionNumber data-testid="settings-version">
           {t('settings.about.version', { version: info.version })}

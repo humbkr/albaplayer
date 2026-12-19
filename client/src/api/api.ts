@@ -9,6 +9,10 @@ import {
   refreshToken,
 } from 'modules/user/authApi'
 import { logoutUser } from 'modules/user/services'
+import { log } from 'modules/logs/logger'
+
+const operationName = (query: string) =>
+  query.match(/\b(?:query|mutation|subscription)\s+(\w+)/)?.[1] ?? 'unknown'
 
 export type GraphQLApiResponse = {
   status: number
@@ -35,6 +39,11 @@ export async function request(
   try {
     response.data = await graphQLClient.request(query, variables)
   } catch (error: any) {
+    log.warn('network', 'GraphQL request failed', {
+      operation: operationName(query),
+      status: error?.response?.status,
+      message: error?.message,
+    })
     if (error.response.status === 401 && !isSessionOver()) {
       // Try to get a new token.
       const refreshResult = await refreshToken()
@@ -112,6 +121,14 @@ const baseQueryWithReauth: (...args: any[]) => Promise<any> = async (
     } else if (isRefreshTokenRejected(refreshResult.status)) {
       await logoutUser()
     }
+  }
+
+  if (result.error) {
+    log.warn('network', 'API request failed', {
+      endpoint: args[1]?.endpoint,
+      code: result.error.errorCode,
+      message: result.error.message,
+    })
   }
 
   return result

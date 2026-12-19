@@ -31,7 +31,8 @@ function generateMenuItems(items: ContextualActionsItem[]): ReactNode[] {
           disabled={menuItem.disabled}
           onClick={(contexifyMenuItem) => {
             if (menuItem.action) {
-              menuItem.action(contexifyMenuItem.props.data)
+              // Menus shown without a props payload have no data to pass.
+              menuItem.action(contexifyMenuItem.props?.data)
             }
           }}
         >
