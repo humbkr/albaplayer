@@ -6,6 +6,7 @@ import LoadingScreen from 'common/components/layout/LoadingScreen'
 import Preferences from 'modules/settings/scenes/Preferences'
 import Collections from 'modules/collections/scenes/Collections'
 import Dashboard from 'modules/dashboard/scenes/Dashboard'
+import RecentlyAddedAlbumsPage from 'modules/dashboard/scenes/RecentlyAddedAlbumsPage'
 import { useAppSelector } from 'store/hooks'
 import type { Ref } from 'react'
 import Administration from 'modules/settings/scenes/Administration'
@@ -37,6 +38,10 @@ export default function MainPanel({ ref }: Props) {
           />
           <Route path={ROUTES.nowPlaying} element={<NowPlaying />} />
           <Route path={ROUTES.dashboard} element={<Dashboard />} />
+          <Route
+            path={ROUTES.dashboardRecentlyAdded}
+            element={<RecentlyAddedAlbumsPage />}
+          />
           <Route
             path={ROUTES.libraryBrowser}
             element={

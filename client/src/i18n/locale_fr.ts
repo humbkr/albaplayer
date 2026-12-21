@@ -199,6 +199,7 @@ const fr: Translation = {
     scanLibrary: 'Scanner la bibliothèque',
     randomAlbums: 'Albums random',
     recentlyAdded: 'Ajouté récemment',
+    seeMore: 'Voir plus',
   },
   library: {
     unknownArtist: 'Artiste inconnu',

@@ -19,6 +19,9 @@ vi.mock('modules/collections/scenes/Collections', () => ({
 vi.mock('modules/dashboard/scenes/Dashboard', () => ({
   default: () => <div data-testid="dashboard" />,
 }))
+vi.mock('modules/dashboard/scenes/RecentlyAddedAlbumsPage', () => ({
+  default: () => <div data-testid="dashboard-recently-added" />,
+}))
 vi.mock('modules/settings/scenes/Administration', () => ({
   default: () => <div data-testid="administration" />,
 }))

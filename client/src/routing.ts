@@ -14,6 +14,7 @@ const ROUTES = {
   // Legacy route, redirects to the playlists section of the collections.
   playlists: '/playlists',
   dashboard: '/inspiration',
+  dashboardRecentlyAdded: '/inspiration/recently-added',
   preferences: '/preferences',
   administration: '/administration',
 }
