@@ -29,7 +29,7 @@ const fr: Translation = {
   sidebar: {
     navigation: {
       nowPlaying: 'Liste de lecture',
-      libraryBrowser: 'Librairie',
+      libraryBrowser: 'Bibliothèque',
       collections: 'Collections',
       inspiration: 'Inspiration',
     },
@@ -90,7 +90,7 @@ const fr: Translation = {
       care: {
         fixDeadItems: 'Réparer les albums manquants...',
         description:
-          "répare une collection d'albums désynchronisée de la librairie, par exemple après avoir nettoyé puis reconstruit la librairie. Cela va tenter de retrouver vos albums et mettre à jour la collection.",
+          "répare une collection d'albums désynchronisée de la bibliothèque, par exemple après avoir nettoyé puis reconstruit la bibliothèque. Cela va tenter de retrouver vos albums et mettre à jour la collection.",
       },
     },
     artists: {
@@ -112,7 +112,7 @@ const fr: Translation = {
       care: {
         fixDeadItems: 'Réparer les artistes manquants...',
         description:
-          "répare une collection d'artistes désynchronisée de la librairie, par exemple après avoir nettoyé puis reconstruit la librairie. Cela va tenter de retrouver vos artistes et mettre à jour la collection.",
+          "répare une collection d'artistes désynchronisée de la bibliothèque, par exemple après avoir nettoyé puis reconstruit la bibliothèque. Cela va tenter de retrouver vos artistes et mettre à jour la collection.",
       },
     },
     playlists: {
@@ -135,7 +135,7 @@ const fr: Translation = {
       care: {
         fixDeadItems: 'Corriger les chansons manquantes...',
         description:
-          "Corriger une playlist qui s'est désynchronisée de la librairie, par exemple suite à une suppression et re-scan de celle-ci. Cette fonctionnalité va tenter de retrouver les chansons et de mettre à jour la playlist.",
+          "Corriger une playlist qui s'est désynchronisée de la bibliothèque, par exemple suite à une suppression et re-scan de celle-ci. Cette fonctionnalité va tenter de retrouver les chansons et de mettre à jour la playlist.",
       },
     },
   },
@@ -195,8 +195,8 @@ const fr: Translation = {
     removedFromCollection: '{{itemName}} retiré de la collection',
   },
   dashboard: {
-    noAlbumsFound: 'Aucun album trouvé dans la librairie.',
-    scanLibrary: 'Scanner la librairie',
+    noAlbumsFound: 'Aucun album trouvé dans la bibliothèque.',
+    scanLibrary: 'Scanner la bibliothèque',
     randomAlbums: 'Albums random',
     recentlyAdded: 'Ajouté récemment',
   },
@@ -204,7 +204,7 @@ const fr: Translation = {
     unknownArtist: 'Artiste inconnu',
     unknownAlbum: 'Album inconnu',
     unknownTitle: 'Chanson inconnue',
-    initializing: 'Initialisation de la librairie...',
+    initializing: 'Initialisation de la bibliothèque...',
     initialisationFailed:
       "L'initialisation a échouée, veuillez vérifier que votre serveur est accessible.",
   },
@@ -217,12 +217,12 @@ const fr: Translation = {
     },
     title: 'Réglages',
     library: {
-      title: 'Librairie',
+      title: 'Bibliothèque',
       stats:
-        'Il y a actuellement {{nbArtists}} artistes, {{nbAlbums}} albums, et {{nbTracks}} chansons dans la librairie.',
-      updateButton: 'Scanner la librairie',
+        'Il y a actuellement {{nbArtists}} artistes, {{nbAlbums}} albums, et {{nbTracks}} chansons dans la bibliothèque.',
+      updateButton: 'Scanner la bibliothèque',
       updateInProgress:
-        'La librairie est en train de se mettre à jour. Cela peut prendre quelques minutes.',
+        'La bibliothèque est en train de se mettre à jour. Cela peut prendre quelques minutes.',
       scanSteps: {
         counting: 'Comptage des fichiers...',
         scanning: '{{processed}} / {{total}} fichiers scannés',
@@ -234,14 +234,16 @@ const fr: Translation = {
         message_one: 'Le dernier scan a rencontré {{count}} erreur.',
         message_other: 'Le dernier scan a rencontré {{count}} erreurs.',
         detailsButton: 'Voir les détails',
-        modalTitle: 'Erreurs du scan de la librairie',
+        modalTitle: 'Erreurs du scan de la bibliothèque',
       },
-      clearButton: 'Vider la librairie',
+      clearButton: 'Vider la bibliothèque',
       clearConfirm:
-        'Etes-vous sûr(e) de vouloir vider la librairie ? Cette action ne peut pas être annulée.',
+        'Etes-vous sûr(e) de vouloir vider la bibliothèque ? Cette action ne peut pas être annulée.',
+    },
+    appearance: {
+      title: 'Apparence et comportement',
     },
     global: {
-      title: 'Général',
       theme: 'Thème',
       themeMode: 'Mode du thème',
       themeModes: {
@@ -265,7 +267,7 @@ const fr: Translation = {
       },
     },
     libraryBrowser: {
-      title: 'Librairie',
+      title: 'Bibliothèque',
       clickBehavior: {
         label: "Lors d'un double-click sur un item:",
         play: "Remplacer la liste de lecture courante et jouer l'item",
@@ -417,7 +419,7 @@ const fr: Translation = {
       },
       admin: {
         label: 'Admin',
-        description: 'Peut gérer les utilisateurs et rescanner la librairie',
+        description: 'Peut gérer les utilisateurs et rescanner la bibliothèque',
       },
       listener: {
         label: 'Auditeur',

@@ -233,8 +233,10 @@ const en: Translation = {
       clearConfirm:
         'Are you sure you wish to empty the library? This cannot be undone.',
     },
+    appearance: {
+      title: 'Appearance & Behaviour',
+    },
     global: {
-      title: 'Global',
       theme: 'Theme',
       themeMode: 'Theme mode',
       themeModes: {
