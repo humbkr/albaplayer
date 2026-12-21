@@ -87,8 +87,8 @@ const ActionButtonWrapper = styled.button<{ raised: boolean }>`
     ${(props) =>
       props.raised
         ? `
-      background-color: ${props.theme.buttons.color};
-      color: #fff;
+      background-color: ${props.theme.buttons.backgroundColorDisabled};
+      color: ${props.theme.buttons.colorDisabled};
   `
         : ''};
   }

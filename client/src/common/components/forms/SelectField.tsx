@@ -75,7 +75,7 @@ export default function SelectField<
             height: '30px',
             lineHeight: '13px',
             color: state.isSelected
-              ? theme.colors.inputBackground
+              ? theme.buttons.color
               : theme.colors.buttonBackground,
             backgroundColor: state.isSelected
               ? theme.colors.buttonBackground

@@ -236,6 +236,26 @@ const en: Translation = {
     global: {
       title: 'Global',
       theme: 'Theme',
+      themeMode: 'Theme mode',
+      themeModes: {
+        system: 'Same as the system',
+        light: 'Light',
+        dark: 'Dark',
+      },
+      highlightColor: 'Highlight color',
+      accessibility: 'Accessibility',
+      highContrast: 'High contrast',
+      highlightColors: {
+        teal: 'Teal',
+        cyan: 'Cyan',
+        green: 'Green',
+        blue: 'Blue',
+        indigo: 'Indigo',
+        purple: 'Purple',
+        pink: 'Pink',
+        red: 'Red',
+        orange: 'Orange',
+      },
     },
     libraryBrowser: {
       title: 'Library browser',

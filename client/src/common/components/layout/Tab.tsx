@@ -25,7 +25,7 @@ const Button = styled.button<{ active?: boolean }>`
   border: 0;
   color: ${(props) =>
     props.active
-      ? props.theme.colors.elementHighlightFocus
+      ? props.theme.colors.highlightText
       : props.theme.colors.textPrimary};
   font-weight: bold;
   font-size: 16px;
@@ -33,13 +33,13 @@ const Button = styled.button<{ active?: boolean }>`
   cursor: pointer;
 
   &:hover {
-    color: ${(props) => props.theme.colors.elementHighlightFocus};
+    color: ${(props) => props.theme.colors.highlightText};
   }
 `
 
 const ActiveIndicator = styled.div`
   height: 1px;
   width: 100%;
-  background-color: ${(props) => props.theme.colors.elementHighlightFocus};
+  background-color: ${(props) => props.theme.colors.highlightText};
   margin-bottom: -1px;
 `

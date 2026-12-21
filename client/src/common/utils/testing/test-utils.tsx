@@ -5,8 +5,10 @@ import type { PropsWithChildren, ReactElement } from 'react'
 import { Provider } from 'react-redux'
 import { makeStore } from 'store/store'
 import { StyleSheetManager, ThemeProvider } from 'styled-components'
-import themeDefault from 'themes/lightGreen'
+import { buildTheme } from 'themes'
 import isPropValid from '@emotion/is-prop-valid'
+
+const testTheme = buildTheme('light', 'teal')
 
 /**
  * This type extends the default options for
@@ -68,7 +70,7 @@ export const renderWithProviders = (
               : true
           }}
         >
-          <ThemeProvider theme={themeDefault}>{children}</ThemeProvider>
+          <ThemeProvider theme={testTheme}>{children}</ThemeProvider>
         </StyleSheetManager>
       </Provider>
     )

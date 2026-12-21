@@ -9,6 +9,10 @@ export declare global {
     elementHighlight: string
     elementHighlightFocus: string
     elementHighlightFocusTextColor: string
+    // Main text of a focused element (secondary texts use the color above).
+    elementHighlightFocusTextPrimary: string
+    // Highlight color used for texts and icons over the page background.
+    highlightText: string
     cardLightBackground: string
     cardDarkBackground: string
     cardDarkTextPrimary: string
@@ -64,6 +68,7 @@ declare module 'styled-components' {
       backgroundColor: string
       backgroundColorHover: string
       backgroundColorDisabled: string
+      colorDisabled: string
     }
 
     player: {

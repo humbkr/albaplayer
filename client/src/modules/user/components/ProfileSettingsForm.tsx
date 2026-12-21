@@ -166,7 +166,7 @@ const ChangePasswordButton = styled.button`
   cursor: pointer;
 
   &:hover {
-    color: ${({ theme }) => theme.colors.elementHighlightFocus};
+    color: ${({ theme }) => theme.colors.highlightText};
   }
 `
 const Actions = styled.div`

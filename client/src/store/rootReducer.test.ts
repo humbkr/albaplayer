@@ -61,7 +61,9 @@ describe('settings persistence', () => {
 
   it('restores the theme but not the library scan state after a page reload', async () => {
     const first = await createPersistedStore()
-    first.store.dispatch(setTheme('dark'))
+    first.store.dispatch(
+      setTheme({ mode: 'light', highlight: 'orange', highContrast: true })
+    )
     first.store.dispatch(
       setScanProgress({ step: 'SCANNING', filesProcessed: 3, filesTotal: 5 })
     )
@@ -71,9 +73,49 @@ describe('settings persistence', () => {
     const { store } = await createPersistedStore()
     const { settings } = store.getState()
 
-    expect(settings.theme).toBe('dark')
+    expect(settings.theme).toEqual({
+      mode: 'light',
+      highlight: 'orange',
+      highContrast: true,
+    })
     expect(settings.library.isUpdating).toBe(false)
     expect(settings.library.scanProgress.filesTotal).toBe(0)
     expect(settings.library.scanErrors).toEqual([])
+  })
+
+  it('converts a theme saved by a previous version into a mode and a highlight color', async () => {
+    localStorage.setItem(
+      'persist:settings',
+      JSON.stringify({
+        theme: JSON.stringify('darkOrange'),
+        _persist: JSON.stringify({ version: -1, rehydrated: true }),
+      })
+    )
+
+    const { store } = await createPersistedStore()
+
+    expect(store.getState().settings.theme).toEqual({
+      mode: 'dark',
+      highlight: 'orange',
+      highContrast: false,
+    })
+  })
+
+  it('disables the high contrast mode for a theme saved without it', async () => {
+    localStorage.setItem(
+      'persist:settings',
+      JSON.stringify({
+        theme: JSON.stringify({ mode: 'light', highlight: 'blue' }),
+        _persist: JSON.stringify({ version: 1, rehydrated: true }),
+      })
+    )
+
+    const { store } = await createPersistedStore()
+
+    expect(store.getState().settings.theme).toEqual({
+      mode: 'light',
+      highlight: 'blue',
+      highContrast: false,
+    })
   })
 })

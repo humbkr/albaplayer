@@ -243,6 +243,26 @@ const fr: Translation = {
     global: {
       title: 'Général',
       theme: 'Thème',
+      themeMode: 'Mode du thème',
+      themeModes: {
+        system: 'Identique au système',
+        light: 'Clair',
+        dark: 'Sombre',
+      },
+      highlightColor: "Couleur d'accentuation",
+      accessibility: 'Accessibilité',
+      highContrast: 'Contraste élevé',
+      highlightColors: {
+        teal: 'Bleu canard',
+        cyan: 'Cyan',
+        green: 'Vert',
+        blue: 'Bleu',
+        indigo: 'Indigo',
+        purple: 'Violet',
+        pink: 'Rose',
+        red: 'Rouge',
+        orange: 'Orange',
+      },
     },
     libraryBrowser: {
       title: 'Librairie',

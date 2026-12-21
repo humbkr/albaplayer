@@ -123,7 +123,7 @@ const EmptyState = styled.div`
   color: ${(props) => props.theme.colors.textSecondary};
 `
 const TextLink = styled(Link)`
-  color: ${(props) => props.theme.colors.elementHighlightFocus};
+  color: ${(props) => props.theme.colors.highlightText};
   text-decoration: none;
 
   &:hover {
