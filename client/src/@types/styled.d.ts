@@ -71,6 +71,11 @@ declare module 'styled-components' {
       colorDisabled: string
     }
 
+    actionBar: {
+      // Hover and active background of the buttons at the end of the top bar.
+      buttonBackgroundHover: string
+    }
+
     player: {
       buttons: {
         color: string

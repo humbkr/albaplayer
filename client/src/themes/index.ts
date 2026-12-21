@@ -131,6 +131,13 @@ export function buildTheme(
       colorDisabled: readableTextColor(colors.disabled),
     },
 
+    actionBar: {
+      // The light theme background is too bright over the dark top bar.
+      buttonBackgroundHover: isDark
+        ? colors.background
+        : `color-mix(in srgb, ${colors.background} 10%, transparent)`,
+    },
+
     player: {
       buttons: {
         color: colors.sidebarTextPrimary,
