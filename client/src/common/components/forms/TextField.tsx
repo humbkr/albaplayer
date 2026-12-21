@@ -28,9 +28,6 @@ function TextField({
         id={name}
         {...(register ? register(name, { required }) : {})}
         error={error}
-        // We need to stop propagation of the keydown event to prevent the space key from
-        // triggering the play/pause action in the player.
-        onKeyDown={(event) => event.stopPropagation()}
         {...rest}
       />
       {error && <Error role="alert">{error}</Error>}
