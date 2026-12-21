@@ -18,6 +18,9 @@ import type {
   CollectionItem,
 } from 'modules/collections/utils/collectionConfigs'
 import { getCollectionMenuId } from 'modules/collections/utils/collectionConfigs'
+import { COLLECTION_TYPE } from 'modules/collections/utils/constants'
+import AnimatedEQ from 'common/components/AnimatedEQ'
+import useIsTrackPlaying from 'modules/player/hooks/useIsTrackPlaying'
 
 type Props<TItem extends CollectionItem> = {
   config: CollectionConfig<TItem>
@@ -53,6 +56,11 @@ function CollectionItemComponent<TItem extends CollectionItem>({
   const subtitle = config.getItemSubtitle(item)
   const duration = config.getItemDuration?.(item)
   const selectedClassName = selected ? 'selected' : ''
+  const isPlaying = useIsTrackPlaying(
+    config.type === COLLECTION_TYPE.tracks
+      ? config.getItemEntityId(item)
+      : undefined
+  )
 
   const onDoubleClick = () => {
     switch (onClickBehavior) {
@@ -89,7 +97,14 @@ function CollectionItemComponent<TItem extends CollectionItem>({
       <DragHandle className={selectedClassName} {...dragHandleProps}>
         <Icon size={20}>drag_indicator</Icon>
       </DragHandle>
-      <Position className={selectedClassName}>{item.position}</Position>
+      <Position className={selectedClassName}>
+        {isPlaying && (
+          <PlayingIcon>
+            <AnimatedEQ />
+          </PlayingIcon>
+        )}
+        <ItemPosition isPlaying={isPlaying}>{item.position}</ItemPosition>
+      </Position>
       <div>
         <div>{title}</div>
         {subtitle && (
@@ -154,6 +169,11 @@ const DragHandle = styled.div`
     cursor: grabbing;
   }
 `
+// While playing, the position replaces the animated icon on hover only.
+const ItemPosition = styled.span<{ isPlaying: boolean }>`
+  ${(props) => (props.isPlaying ? 'display: none;' : '')}
+`
+const PlayingIcon = styled.div``
 const Wrapper = styled.div`
   display: grid;
   grid-template-columns: 28px 50px auto minmax(44px, max-content);
@@ -165,10 +185,15 @@ const Wrapper = styled.div`
     align-self: center;
   }
 
-  // On hover, the actions replace the duration.
+  // On hover, the actions replace the duration and the position replaces the
+  // playing icon.
   &:hover {
-    ${Duration} {
+    ${Duration}, ${PlayingIcon} {
       display: none;
+    }
+
+    ${ItemPosition} {
+      display: inline;
     }
 
     ${Actions} {

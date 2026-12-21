@@ -11,6 +11,8 @@ import useLongPress from 'common/hooks/useLongPress'
 import useTrackContextualActions from 'modules/browser/hooks/useTrackContextualActions'
 import { selectUserConfig } from 'modules/settings/userConfig'
 import { formatDuration } from 'common/utils/utils'
+import AnimatedEQ from 'common/components/AnimatedEQ'
+import useIsTrackPlaying from 'modules/player/hooks/useIsTrackPlaying'
 
 type Props = {
   item: Track
@@ -25,6 +27,7 @@ function TrackTeaser({ item, index, selected, onContextMenu }: Props) {
   )
 
   const { t } = useTranslation()
+  const isPlaying = useIsTrackPlaying(item.id)
   const [isActionsMenuOpen, setIsActionsMenuOpen] = useState(false)
   const actionItems = useTrackContextualActions()
   const handlers = useLongPress(() => {
@@ -71,7 +74,12 @@ function TrackTeaser({ item, index, selected, onContextMenu }: Props) {
       {...handlers()}
     >
       <TrackTeaserNumber className={selected ? 'selected' : ''}>
-        {item.number}
+        {isPlaying && (
+          <PlayingIcon>
+            <AnimatedEQ />
+          </PlayingIcon>
+        )}
+        <TrackNumber isPlaying={isPlaying}>{item.number}</TrackNumber>
       </TrackTeaserNumber>
       <TrackTeaserName>{item.title}</TrackTeaserName>
       {!!item.duration && (
@@ -100,6 +108,11 @@ const TrackTeaserNumber = styled.div`
   color: ${(props) => props.theme.colors.textSecondary};
   flex-shrink: 0;
 `
+// While playing, the number replaces the animated icon on hover only.
+const TrackNumber = styled.span<{ isPlaying: boolean }>`
+  ${(props) => (props.isPlaying ? 'display: none;' : '')}
+`
+const PlayingIcon = styled.div``
 const TrackTeaserName = styled.h2`
   display: table-cell;
   min-width: 0;
@@ -122,4 +135,14 @@ const TrackWrapper = styled.div`
   padding: 0 15px 0 0;
   cursor: pointer;
   user-select: none;
+
+  &:hover {
+    ${PlayingIcon} {
+      display: none;
+    }
+
+    ${TrackNumber} {
+      display: inline;
+    }
+  }
 `
