@@ -8,6 +8,7 @@ import { useAppSelector } from 'store/hooks'
 import { useAddAlbumDisc, usePlayAlbumDisc } from 'modules/browser/services'
 import ActionsMenu from 'common/components/ActionsMenu'
 import useLongPress from 'common/hooks/useLongPress'
+import useDoubleClick from 'common/hooks/useDoubleClick'
 import useDiscContextualActions from 'modules/browser/hooks/useDiscContextualActions'
 import { selectUserConfig } from 'modules/settings/userConfig'
 
@@ -58,6 +59,8 @@ export default function DiscSeparator({
     }
   }
 
+  const doubleClickHandlers = useDoubleClick(onDoubleClick)
+
   const onRightClick = (e: React.MouseEvent) => {
     e.preventDefault()
     onContextMenu(discNumber.toString(), index)
@@ -77,7 +80,7 @@ export default function DiscSeparator({
     <Container
       selected={selected}
       onContextMenu={onRightClick}
-      onDoubleClick={onDoubleClick}
+      {...doubleClickHandlers}
       {...handlers()}
     >
       {t('browser.album.disc', { disc: discNumber })}

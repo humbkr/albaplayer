@@ -8,6 +8,7 @@ import ActionButtonIcon from 'common/components/buttons/ActionButtonIcon'
 import ActionsMenu from 'common/components/ActionsMenu'
 import Icon from 'common/components/Icon'
 import useLongPress from 'common/hooks/useLongPress'
+import useDoubleClick from 'common/hooks/useDoubleClick'
 import { notify } from 'common/utils/notifications'
 import { formatDuration } from 'common/utils/utils'
 import { useAppSelector } from 'store/hooks'
@@ -76,6 +77,8 @@ function CollectionItemComponent<TItem extends CollectionItem>({
     }
   }
 
+  const doubleClickHandlers = useDoubleClick(onDoubleClick)
+
   const onRightClick = (e: React.MouseEvent) => {
     e.preventDefault()
     onContextMenu()
@@ -91,7 +94,7 @@ function CollectionItemComponent<TItem extends CollectionItem>({
   return (
     <Wrapper
       onContextMenu={onRightClick}
-      onDoubleClick={onDoubleClick}
+      {...doubleClickHandlers}
       {...handlers()}
     >
       <DragHandle className={selectedClassName} {...dragHandleProps}>
