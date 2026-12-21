@@ -11,6 +11,7 @@ import {
 } from 'redux-persist'
 import { graphqlAPISlice, restAPISlice } from 'api/api'
 import { setTheme } from 'modules/settings/store'
+import { themeSettingsFromLegacyName } from 'themes'
 import rootReducer from './rootReducer'
 import { migrateLegacyStorage } from './legacyStorage'
 
@@ -42,6 +43,6 @@ export const store = makeStore()
 const legacyTheme = migrateLegacyStorage()
 export const persistor = persistStore(store, null, () => {
   if (legacyTheme) {
-    store.dispatch(setTheme(legacyTheme))
+    store.dispatch(setTheme(themeSettingsFromLegacyName(legacyTheme)))
   }
 })

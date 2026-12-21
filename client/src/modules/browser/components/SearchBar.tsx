@@ -64,9 +64,6 @@ export default function SearchBar({ ref }: Props) {
           value={searchState.term}
           placeholder={t('common.search')}
           autoComplete="off"
-          // We need to stop propagation of the keydown event to prevent the space key from
-          // triggering the play/pause action in the player.
-          onKeyDown={(event) => event.stopPropagation()}
           onFocus={(event: React.FocusEvent<HTMLInputElement>) => {
             const input = event.target
             const len = input.value.length

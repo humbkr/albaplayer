@@ -16,6 +16,7 @@ import {
   collectionsInitialState,
 } from 'modules/collections/store'
 import { updateCollectionsConfig } from 'modules/settings/userConfig'
+import { playerInitialState } from 'modules/player/store/player.store'
 import CollectionItemComponent from '../../components/CollectionItemComponent'
 import CollectionListPane from '../../components/CollectionListPane'
 import CollectionDetailsPane from '../../components/CollectionDetailsPane'
@@ -77,6 +78,29 @@ describe('collection components', () => {
 
       expect(handleRemoveItem).toHaveBeenCalledWith(2)
     })
+
+    it('does not display an animated icon for an album collection item', () => {
+      const { config } = createTestAlbumCollectionConfig()
+      render(
+        <CollectionItemComponent
+          config={config}
+          item={testAlbumItems[0]}
+          handleRemoveItem={vi.fn()}
+          onContextMenu={vi.fn()}
+        />,
+        {
+          preloadedState: {
+            player: {
+              ...playerInitialState,
+              playing: true,
+              track: { id: 'album01', title: 'Track', src: '' },
+            },
+          },
+        }
+      )
+
+      expect(screen.queryByTestId('animated-eq-icon')).not.toBeInTheDocument()
+    })
   })
 
   describe('CollectionItemComponent with tracks', () => {
@@ -93,6 +117,54 @@ describe('collection components', () => {
 
       expect(screen.getByText('03:05')).toBeInTheDocument()
       expect(screen.getByText('Artist 1 - Album 1 (2001)')).toBeInTheDocument()
+    })
+
+    it('replaces the position with an animated icon while the track is playing', () => {
+      const { config } = createTestPlaylistCollectionConfig()
+      render(
+        <CollectionItemComponent
+          config={config}
+          item={testPlaylistItems[0]}
+          handleRemoveItem={vi.fn()}
+          onContextMenu={vi.fn()}
+        />,
+        {
+          preloadedState: {
+            player: {
+              ...playerInitialState,
+              playing: true,
+              track: testPlaylistItems[0].track,
+            },
+          },
+        }
+      )
+
+      expect(screen.getByTestId('animated-eq-icon')).toBeInTheDocument()
+      expect(screen.getByText('1')).not.toBeVisible()
+    })
+
+    it('displays the position while the track is paused', () => {
+      const { config } = createTestPlaylistCollectionConfig()
+      render(
+        <CollectionItemComponent
+          config={config}
+          item={testPlaylistItems[0]}
+          handleRemoveItem={vi.fn()}
+          onContextMenu={vi.fn()}
+        />,
+        {
+          preloadedState: {
+            player: {
+              ...playerInitialState,
+              playing: false,
+              track: testPlaylistItems[0].track,
+            },
+          },
+        }
+      )
+
+      expect(screen.getByText('1')).toBeInTheDocument()
+      expect(screen.queryByTestId('animated-eq-icon')).not.toBeInTheDocument()
     })
   })
 

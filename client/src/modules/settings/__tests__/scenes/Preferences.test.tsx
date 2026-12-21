@@ -33,9 +33,19 @@ describe('Preferences scene', () => {
       renderWithProviders(<Preferences />)
 
       expect(screen.getByText('settings.preferences.title')).toBeInTheDocument()
-      expect(screen.getByText('settings.global.title')).toBeInTheDocument()
+      expect(screen.getByText('settings.appearance.title')).toBeInTheDocument()
       expect(screen.getByText('user.profile.title')).toBeInTheDocument()
+    })
+
+    it('should display the theme, library browser and player settings in the appearance tab', () => {
+      renderWithProviders(<Preferences />)
+
       expect(screen.getByTestId('GlobalSettings')).toBeInTheDocument()
+      expect(screen.getByTestId('LibraryBrowserSettings')).toBeInTheDocument()
+      expect(screen.getByTestId('PlayerSettings')).toBeInTheDocument()
+      expect(
+        screen.queryByTestId('ProfileSettingsForm')
+      ).not.toBeInTheDocument()
     })
 
     it('should display profile settings if corresponding tab is selected', async () => {
@@ -44,22 +54,7 @@ describe('Preferences scene', () => {
       await userEvent.click(screen.getByText('user.profile.title'))
 
       expect(screen.getByTestId('ProfileSettingsForm')).toBeInTheDocument()
-    })
-
-    it('should display library browser settings if corresponding tab is selected', async () => {
-      renderWithProviders(<Preferences />)
-
-      await userEvent.click(screen.getByText('settings.libraryBrowser.title'))
-
-      expect(screen.getByTestId('LibraryBrowserSettings')).toBeInTheDocument()
-    })
-
-    it('should display player settings if corresponding tab is selected', async () => {
-      renderWithProviders(<Preferences />)
-
-      await userEvent.click(screen.getByText('settings.player.title'))
-
-      expect(screen.getByTestId('PlayerSettings')).toBeInTheDocument()
+      expect(screen.queryByTestId('GlobalSettings')).not.toBeInTheDocument()
     })
   })
 
@@ -72,7 +67,7 @@ describe('Preferences scene', () => {
       renderWithProviders(<Preferences />)
 
       expect(screen.getByText('settings.preferences.title')).toBeInTheDocument()
-      expect(screen.getByText('settings.global.title')).toBeInTheDocument()
+      expect(screen.getByText('settings.appearance.title')).toBeInTheDocument()
       expect(screen.queryByText('user.profile.title')).not.toBeInTheDocument()
       expect(screen.getByTestId('GlobalSettings')).toBeInTheDocument()
     })

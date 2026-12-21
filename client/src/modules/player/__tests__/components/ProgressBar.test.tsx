@@ -1,9 +1,11 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import theme from 'themes/lightGreen'
+import { buildTheme } from 'themes'
 import ProgressBar from 'modules/player/components/ProgressBar'
 import { renderWithProviders } from 'common/utils/testing/test-utils'
 import ResizeObserver from 'resize-observer-polyfill'
+
+const theme = buildTheme('light', 'teal')
 
 // Required to test components using react-slider.
 globalThis.ResizeObserver = ResizeObserver

@@ -66,7 +66,7 @@ const Button = styled.button`
   transition: background-color 0.15s ease-in-out;
 
   &:hover {
-    background-color: ${(props) => props.theme.colors.background};
+    background-color: ${(props) => props.theme.actionBar.buttonBackgroundHover};
   }
 `
 const PulsingIcon = styled(Icon)`

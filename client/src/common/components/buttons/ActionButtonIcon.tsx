@@ -49,7 +49,7 @@ const Wrapper = styled.button<{ noBackgroundOnHover?: boolean }>`
   color: inherit;
 
   &:hover {
-    color: ${(props) => props.theme.colors.elementHighlightFocus};
+    color: ${(props) => props.theme.colors.highlightText};
     background-color: ${(props) =>
       !props.noBackgroundOnHover
         ? props.theme.colors.buttonActionBackgroundHover

@@ -101,7 +101,7 @@ const Container = styled.div`
 `
 const UserButton = styled.button<{ active: boolean }>`
   background-color: ${(props) =>
-    props.active ? props.theme.colors.background : 'transparent'};
+    props.active ? props.theme.actionBar.buttonBackgroundHover : 'transparent'};
   color: ${(props) => props.theme.colors.sidebarTextPrimary};
   border: 0;
   border-radius: 3px;
@@ -116,7 +116,7 @@ const UserButton = styled.button<{ active: boolean }>`
   transition: background-color 0.15s ease-in-out;
 
   &:hover {
-    background-color: ${(props) => props.theme.colors.background};
+    background-color: ${(props) => props.theme.actionBar.buttonBackgroundHover};
   }
 `
 const Menu = styled.div<{ isOpen: boolean }>`

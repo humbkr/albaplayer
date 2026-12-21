@@ -207,6 +207,8 @@ const Wrapper = styled.div`
     ${VirtualListItem}.selected {
       ${(props) =>
         `background-color: ${props.theme.colors.elementHighlightFocus}`};
+      ${(props) =>
+        `color: ${props.theme.colors.elementHighlightFocusTextPrimary}`};
     }
 
     ${VirtualListItem} .selected {

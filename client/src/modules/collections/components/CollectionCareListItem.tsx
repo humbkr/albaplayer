@@ -85,7 +85,7 @@ const Result = styled.div`
   }
 `
 const Found = styled.div`
-  color: ${(props) => props.theme.colors.elementHighlightFocus};
+  color: ${(props) => props.theme.colors.highlightText};
 `
 const NotFound = styled.div`
   color: ${(props) => props.theme.colors.error};

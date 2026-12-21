@@ -194,6 +194,7 @@ const en: Translation = {
     scanLibrary: 'Scan library',
     randomAlbums: 'Random albums',
     recentlyAdded: 'Recently added',
+    seeMore: 'See more',
   },
   library: {
     unknownArtist: 'Unknown artist',
@@ -233,9 +234,31 @@ const en: Translation = {
       clearConfirm:
         'Are you sure you wish to empty the library? This cannot be undone.',
     },
+    appearance: {
+      title: 'Appearance & Behaviour',
+    },
     global: {
-      title: 'Global',
       theme: 'Theme',
+      themeMode: 'Theme mode',
+      themeModes: {
+        system: 'Same as the system',
+        light: 'Light',
+        dark: 'Dark',
+      },
+      highlightColor: 'Highlight color',
+      accessibility: 'Accessibility',
+      highContrast: 'High contrast',
+      highlightColors: {
+        teal: 'Teal',
+        cyan: 'Cyan',
+        green: 'Green',
+        blue: 'Blue',
+        indigo: 'Indigo',
+        purple: 'Purple',
+        pink: 'Pink',
+        red: 'Red',
+        orange: 'Orange',
+      },
     },
     libraryBrowser: {
       title: 'Library browser',

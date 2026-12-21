@@ -1,12 +1,14 @@
 import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { Mock } from 'vitest'
-import { BrowserRouter } from 'react-router'
+import { BrowserRouter, MemoryRouter, Route, Routes } from 'react-router'
 import { dashboardInitialState } from 'modules/dashboard/store'
 import RecentlyAddedAlbums from 'modules/dashboard/components/RecentlyAddedAlbums'
 import { libraryInitialState } from 'modules/library/store'
 import { useGetUserQuery } from 'modules/user/api'
 import { USER_ROLE_ADMIN, USER_ROLE_LISTENER } from 'modules/user/constants'
 import { renderWithProviders } from 'common/utils/testing/test-utils'
+import ROUTES from 'routing'
 
 vi.mock('modules/library/api', () => ({
   default: {
@@ -86,6 +88,26 @@ describe('dashboard - RecentlyAddedAlbums', () => {
 
     expect(screen.getByText('dashboard.recentlyAdded')).toBeInTheDocument()
     expect(screen.getAllByTestId('AlbumTeaserHorizontal').length).toBe(3)
+    expect(screen.getByText('dashboard.seeMore')).toBeInTheDocument()
+  })
+
+  it('should open the recently added albums page on "See more" click', async () => {
+    renderWithProviders(
+      <MemoryRouter initialEntries={[ROUTES.dashboard]}>
+        <Routes>
+          <Route path={ROUTES.dashboard} element={<RecentlyAddedAlbums />} />
+          <Route
+            path={ROUTES.dashboardRecentlyAdded}
+            element={<div data-testid="RecentlyAddedAlbumsPage" />}
+          />
+        </Routes>
+      </MemoryRouter>,
+      { preloadedState: mockState }
+    )
+
+    await userEvent.click(screen.getByText('dashboard.seeMore'))
+
+    expect(screen.getByTestId('RecentlyAddedAlbumsPage')).toBeInTheDocument()
   })
 
   it('should render correctly when no albums in the library and user cannot scan', () => {
@@ -103,6 +125,7 @@ describe('dashboard - RecentlyAddedAlbums', () => {
 
     expect(screen.getByText('dashboard.noAlbumsFound')).toBeInTheDocument()
     expect(screen.queryByText('dashboard.scanLibrary')).not.toBeInTheDocument()
+    expect(screen.queryByText('dashboard.seeMore')).not.toBeInTheDocument()
   })
 
   it('should render correctly when no albums in the library ans user can scan', () => {

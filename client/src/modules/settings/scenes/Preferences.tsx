@@ -14,12 +14,10 @@ function Preferences() {
 
   const { TabsComponent, currentTab } = useTabs(
     [
-      { id: 'global', label: t('settings.global.title') },
-      { id: 'library-browser', label: t('settings.libraryBrowser.title') },
-      { id: 'player', label: t('settings.player.title') },
+      { id: 'appearance', label: t('settings.appearance.title') },
       { id: 'profile', label: t('user.profile.title') },
     ],
-    'global',
+    'appearance',
     appConfig?.authEnabled === false ? ['profile'] : []
   )
 
@@ -27,9 +25,13 @@ function Preferences() {
     <SettingsPageContainer>
       <h1>{t('settings.preferences.title')}</h1>
       <TabsComponent />
-      {currentTab === 'global' && <GlobalSettings />}
-      {currentTab === 'library-browser' && <LibraryBrowserSettings />}
-      {currentTab === 'player' && <PlayerSettings />}
+      {currentTab === 'appearance' && (
+        <>
+          <GlobalSettings />
+          <LibraryBrowserSettings />
+          <PlayerSettings />
+        </>
+      )}
       {currentTab === 'profile' && <ProfileSettingsForm />}
     </SettingsPageContainer>
   )

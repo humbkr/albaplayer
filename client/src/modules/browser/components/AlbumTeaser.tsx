@@ -8,6 +8,7 @@ import { notify } from 'common/utils/notifications'
 import { useTranslation } from 'react-i18next'
 import ActionsMenu from 'common/components/ActionsMenu'
 import useLongPress from 'common/hooks/useLongPress'
+import useDoubleClick from 'common/hooks/useDoubleClick'
 import useAlbumContextualActions from 'modules/browser/hooks/useAlbumContextualActions'
 import { selectUserConfig } from 'modules/settings/userConfig'
 
@@ -51,6 +52,8 @@ function AlbumTeaser({ item, selected = false, index, onContextMenu }: Props) {
     }
   }
 
+  const doubleClickHandlers = useDoubleClick(onDoubleClick)
+
   const onRightClick = (e: React.MouseEvent) => {
     e.preventDefault()
     onContextMenu(item.id, index)
@@ -66,7 +69,7 @@ function AlbumTeaser({ item, selected = false, index, onContextMenu }: Props) {
   return (
     <AlbumTeaserWrapper
       onContextMenu={onRightClick}
-      onDoubleClick={onDoubleClick}
+      {...doubleClickHandlers}
       {...handlers()}
     >
       <div>

@@ -64,7 +64,8 @@ function LibraryBrowserSettings() {
   ]
 
   return (
-    <Block data-testid="settings-theme">
+    <Block data-testid="settings-library-browser">
+      <h2>{t('settings.libraryBrowser.title')}</h2>
       <FieldGroup>
         <SelectField
           label={t('settings.libraryBrowser.clickBehavior.label')}
@@ -101,6 +102,10 @@ export default LibraryBrowserSettings
 
 const Block = styled.div`
   margin-top: 30px;
+
+  > h2 {
+    margin-bottom: 15px;
+  }
 
   > p {
     margin-bottom: 10px;

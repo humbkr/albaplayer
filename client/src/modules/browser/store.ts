@@ -148,13 +148,14 @@ export const initArtists = (): AppThunk => (dispatch, getState) => {
   dispatch(libraryBrowserInitArtists(artists))
 }
 
+const SEARCH_MIN_LENGTH = 2
+
 export const search =
   (text: string): AppThunk =>
   (dispatch) => {
     dispatch(libraryBrowserSearchUpdateInput(text))
 
-    // Launch the search only if user has typed 3 or more characters.
-    if (text.length > 2) {
+    if (text.length >= SEARCH_MIN_LENGTH) {
       dispatch(searchFilter(text))
     } else if (text.length === 0) {
       // Reinitialise library browser.
@@ -175,7 +176,7 @@ export const setSearchFilter =
 
     dispatch(libraryBrowserSetFilter(filter))
 
-    if (term.length > 2) {
+    if (term.length >= SEARCH_MIN_LENGTH) {
       dispatch(searchFilter(term))
     }
   }

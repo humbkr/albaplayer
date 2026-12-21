@@ -34,6 +34,7 @@ function PlayerSettings() {
 
   return (
     <Block data-testid="settings-player">
+      <h2>{t('settings.player.title')}</h2>
       <FieldGroup>
         <SelectField
           label={t('settings.player.timeVisibility.label')}
@@ -61,4 +62,8 @@ export default PlayerSettings
 
 const Block = styled.div`
   margin-top: 30px;
+
+  > h2 {
+    margin-bottom: 15px;
+  }
 `

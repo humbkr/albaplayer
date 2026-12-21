@@ -6,20 +6,18 @@ import {
 } from 'styled-components'
 import MaterialIconsWoff2 from 'common/assets/fonts/MaterialIcons-Regular.woff2'
 import MaterialIconsTtf from 'common/assets/fonts/MaterialIcons-Regular.ttf'
-import getTheme from 'themes'
-import { useAppSelector } from 'store/hooks'
 import { NotificationsContainer } from 'common/utils/notifications'
 import isPropValid from '@emotion/is-prop-valid'
 import DesktopLayout from 'common/components/layout/Layout'
 import MobileLayout from 'common/components/layout/Layout.mobile'
 import { isMobileBrowser } from 'common/utils/isMobileBrowser'
 import CreateCollectionModalProvider from 'modules/collections/components/CreateCollectionModalProvider'
+import useAppTheme from 'modules/settings/hooks/useAppTheme'
 import info from '../package.json'
 import 'react-contexify/ReactContexify.css'
 
 function AlbaApp() {
-  const currentThemeName = useAppSelector((state) => state.settings.theme)
-  const theme = getTheme(currentThemeName)
+  const theme = useAppTheme()
   const isMobile = isMobileBrowser()
 
   // TODO: check the downside of utilizing the shouldForwardProp function vs transient props
@@ -32,7 +30,7 @@ function AlbaApp() {
             : true
         }}
       >
-        <ThemeProvider theme={theme?.config}>
+        <ThemeProvider theme={theme}>
           <GlobalStyle />
           <CreateCollectionModalProvider>
             {isMobile ? <MobileLayout /> : <DesktopLayout />}

@@ -1,5 +1,5 @@
 import { combineSlices } from '@reduxjs/toolkit'
-import { persistReducer } from 'redux-persist'
+import { createMigrate, persistReducer } from 'redux-persist'
 import storage from 'redux-persist/es/storage'
 import indexedDBStorage from 'store/indexedDBStorage'
 import { playerSlice, queueSlice } from 'modules/player/store/store'
@@ -9,6 +9,7 @@ import { browserSlice } from 'modules/browser/store'
 import { collectionsSlice } from 'modules/collections/store'
 import { settingsSlice } from 'modules/settings/store'
 import { dashboardSlice } from 'modules/dashboard/store'
+import { themeSettingsFromLegacyName } from 'themes'
 
 // Only persist the library data: transient flags like `isFetching` must
 // always start from their initial values, otherwise a page reload during a
@@ -41,6 +42,22 @@ const settingsPersistConfig = {
   key: 'settings',
   storage,
   whitelist: ['theme'],
+  version: 2,
+  migrate: createMigrate({
+    // The theme was the name of a fixed theme, it is now a mode and a
+    // highlight color.
+    1: (state: any) => ({
+      ...state,
+      theme:
+        typeof state?.theme === 'string'
+          ? themeSettingsFromLegacyName(state.theme)
+          : state?.theme,
+    }),
+    2: (state: any) => ({
+      ...state,
+      theme: state?.theme && { highContrast: false, ...state.theme },
+    }),
+  }),
 }
 
 // `combineSlices` automatically combines the reducers using

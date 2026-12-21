@@ -5,6 +5,8 @@ import libraryAPI from 'modules/library/api'
 import { processApiError } from 'api/helpers'
 import { getSettings } from 'api/api'
 import { createAppSlice } from 'store/createAppSlice'
+import type { ThemeSettings } from 'themes'
+import { defaultThemeSettings } from 'themes'
 
 type Settings = {
   libraryPath: string
@@ -35,7 +37,7 @@ export type SettingsStateType = {
     error: string
     config: Settings | object
   }
-  theme: string
+  theme: ThemeSettings
 }
 
 const initialScanProgress: ScanProgress = {
@@ -53,7 +55,7 @@ export const initialState: SettingsStateType = {
     error: '',
     config: {},
   },
-  theme: 'default',
+  theme: defaultThemeSettings,
 }
 
 const updateLibrary = createAsyncThunk('settings/updateLibrary', async () => {
@@ -85,7 +87,7 @@ export const settingsSlice = createAppSlice({
   name: 'settings',
   initialState,
   reducers: {
-    setTheme(state, action: PayloadAction<string>) {
+    setTheme(state, action: PayloadAction<ThemeSettings>) {
       state.theme = action.payload
     },
     setScanProgress(state, action: PayloadAction<ScanProgress>) {
